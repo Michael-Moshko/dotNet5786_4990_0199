@@ -7,3 +7,12 @@ public enum VehicleType
     Car,
     Truck
 }
+public enum OrderType
+{
+    Pots,
+    Pans,
+    Cutlery,
+    Glassware,
+    Textiles,
+    Electronics
+}

@@ -31,4 +31,8 @@ public record Courier
     /// Note: This should be properly encrypted in a production environment.
     /// </summary>
     public String Password { get; set; }
+    public Courier() : this(0, "", "", "", VehicleType.Bike, DateTime.Now, null, false)
+    {
+        Password = "";
+    }
 }
