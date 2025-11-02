@@ -1,6 +1,6 @@
 ﻿namespace DO;
 
-public enum VeicleType
+public enum VehicleType
 {
     Bike,
     Motorcycle,
