@@ -1,20 +1,34 @@
 ﻿using System.Globalization;
 
 namespace DO;
+
+/// <summary>
+/// Represents a courier in the delivery system.
+/// This record encapsulates all essential information about a courier employee.
+/// </summary>
+/// <param name="Id">Unique identifier for the courier</param>
+/// <param name="FullName">Full name of the courier</param>
+/// <param name="PhoneNumber">Contact phone number of the courier</param>
+/// <param name="Email">Email address of the courier</param>
+/// <param name="CourierType">Type of vehicle used by the courier</param>
+/// <param name="StartWorkTime">Date and time when the courier started working</param>
+/// <param name="MaxDistance">Maximum delivery distance the courier can travel (nullable)</param>
+/// <param name="IsActive">Indicates if the courier is currently active in the system</param>
 public record Courier
 (
     int Id,
     string FullName,
     string PhoneNumber,
     string Email,
-    VeicleType CourierType, 
+    VehicleType CourierType,
     DateTime StartWorkTime,
     double? MaxDistance = null,
     bool IsActive = false
 )
 {
-    public String Password { get; set; }///check initial pass and enc
-  ///  public Courier()
-  ///  {
-  ///  }
+    /// <summary>
+    /// Gets or sets the password for courier authentication.
+    /// Note: This should be properly encrypted in a production environment.
+    /// </summary>
+    public String Password { get; set; }
 }
