@@ -7,3 +7,11 @@ public enum VehicleType
     Car,
     Truck
 }
+public enum OrderStatus
+{
+    Delivered,
+    Cancelled,
+    CustomerUnfound,
+    RefusedByCustomer,
+    DeliveryFailed,
+}
