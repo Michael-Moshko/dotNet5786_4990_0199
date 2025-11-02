@@ -7,6 +7,15 @@ public enum VehicleType
     Car,
     Truck
 }
+public enum OrderStatus
+{
+    Delivered,
+    Cancelled,
+    CustomerUnfound,
+    RefusedByCustomer,
+    DeliveryFailed,
+}
+
 public enum OrderType
 {
     Pots,
