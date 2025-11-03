@@ -6,10 +6,13 @@ using System.Collections.Generic;
 public class CourierImplementation : ICourier
 {
     public void Create(Courier item)
-    {
-        
+    {     
+        if (Read(item.Id) != null)
+            throw new DuplicateWaitObjectException($"Courier with Id {item.Id} already exists.");
+        if (DataSource.s_Couriers != null)
+            DataSource.s_Couriers.Add(item);
     }
-  
+    
     public void Delete(int id)
     {
         if (DataSource.s_Couriers == null)
@@ -31,7 +34,6 @@ public class CourierImplementation : ICourier
             DataSource.s_Couriers.Clear();
     }
 
-
     public Courier? Read(int id)
     {
         if (DataSource.s_Couriers == null)
@@ -51,7 +53,7 @@ public class CourierImplementation : ICourier
     {
         if (DataSource.s_Couriers == null)
             return new List<DO.Courier>();
-        return new List<DO.Courier>(DataSource.s_Couriers);
+        return new List<DO.Courier>(DataSource.s_Couriers!);
     }
 
     public void Update(Courier item)
@@ -68,5 +70,4 @@ public class CourierImplementation : ICourier
         }
         throw new KeyNotFoundException($"Courier with Id {item.Id} not found.");
     }
-    
 }
