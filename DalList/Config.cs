@@ -1,37 +1,61 @@
 ﻿namespace Dal
 {
+    /// <summary>
+    /// Static configuration class that maintains system-wide settings and counters.
+    /// </summary>
     internal static class Config
     {
+        /// <summary>The initial order ID value.</summary>
         internal const int StartOrderId = 1;
+        /// <summary>The initial delivery ID value.</summary>
         internal const int StartDeliveryId = 1;
 
-        private static int s_nextOrderId = StartOrderId;       // private static: s_camelCase
-        private static int s_nextDeliveryId = StartDeliveryId; // private static: s_camelCase
+        private static int s_nextOrderId = StartOrderId;
+        private static int s_nextDeliveryId = StartDeliveryId;
 
+        /// <summary>Gets and increments the next available order ID.</summary>
         internal static int NextOrderId { get => s_nextOrderId++; }
+        /// <summary>Gets and increments the next available delivery ID.</summary>
         internal static int NextDeliveryId { get => s_nextDeliveryId++; }
 
+        /// <summary>Current system clock time, can be modified for testing purposes.</summary>
         internal static DateTime Clock { get; set; } = DateTime.Now;
 
+        /// <summary>The system manager's identifier.</summary>
         internal static int ManagerId;
+        /// <summary>The system manager's password.</summary>
         internal static string ManagerPassword;
 
+        /// <summary>The company's physical address.</summary>
         internal static string? CompanyAddress = null;
 
+        /// <summary>The company's geographical latitude coordinate.</summary>
         internal static double? Latitude = null;
+        /// <summary>The company's geographical longitude coordinate.</summary>
         internal static double? Longitude = null;
 
+        /// <summary>Maximum air distance in kilometers for delivery operations.</summary>
         internal static double? MaxAirDistanceKm = null;
 
+        /// <summary>Average speed in kilometers per hour for car deliveries.</summary>
         internal static double CarAverageSpeedKmh;
+        /// <summary>Average speed in kilometers per hour for motorcycle deliveries.</summary>
         internal static double MotorcycleAverageSpeedKmh;
+        /// <summary>Average speed in kilometers per hour for bicycle deliveries.</summary>
         internal static double BicycleAverageSpeedKmh;
+        /// <summary>Average speed in kilometers per hour for truck deliveries.</summary>
         internal static double TruckAverageSpeedKmh;
 
+        /// <summary>Maximum time range for supply operations.</summary>
         internal static TimeSpan MaxSupplyRange;
+        /// <summary>Time range considered for risk assessment.</summary>
         internal static TimeSpan RiskRange;
+        /// <summary>Time range threshold for inactivity detection.</summary>
         internal static TimeSpan InactivityRange;
 
+        /// <summary>
+        /// Resets configuration to initial values, clearing location data and resetting IDs.
+        /// </summary>
         internal static void Reset()
         {
             s_nextOrderId = StartOrderId;
@@ -42,7 +66,6 @@
             Latitude = null;
             Longitude = null;
             MaxAirDistanceKm = null;
-
         }
     }
 }
