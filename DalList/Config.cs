@@ -62,10 +62,23 @@
             s_nextDeliveryId = StartDeliveryId;
             Clock = DateTime.Now;
 
+            ManagerId = 0;
+            ManagerPassword = "";
+
             CompanyAddress = null;
             Latitude = null;
             Longitude = null;
             MaxAirDistanceKm = null;
+
+            CarAverageSpeedKmh = 50.0;
+            MotorcycleAverageSpeedKmh = 60.0;
+            BicycleAverageSpeedKmh = 15.0;
+            TruckAverageSpeedKmh = 40.0;
+
+            // Ranges
+            MaxSupplyRange = TimeSpan.FromHours(4);
+            RiskRange = TimeSpan.FromHours(1);
+            InactivityRange = TimeSpan.FromDays(7);
         }
     }
 }

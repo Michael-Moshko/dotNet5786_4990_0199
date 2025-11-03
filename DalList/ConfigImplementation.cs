@@ -8,9 +8,6 @@ public class ConfigImplementation : IConfig
         set => Config.Clock = value;
     }
 
-    public int NextOrderId => Config.NextOrderId;
-    public int NextDeliveryId => Config.NextDeliveryId;
-
     public int ManagerId
     {
         get => Config.ManagerId;

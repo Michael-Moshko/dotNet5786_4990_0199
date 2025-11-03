@@ -12,16 +12,6 @@ public interface IConfig
     DateTime Clock { get; set; }
 
     /// <summary>
-    /// Gets the next available order identifier
-    /// </summary>
-    int NextOrderId { get; }
-
-    /// <summary>
-    /// Gets the next available delivery identifier
-    /// </summary>
-    int NextDeliveryId { get; }
-
-    /// <summary>
     /// Gets or sets the manager's unique identifier
     /// </summary>
     int ManagerId { get; set; }

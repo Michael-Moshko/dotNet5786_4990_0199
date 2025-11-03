@@ -29,7 +29,6 @@ internal class Program
     /// </summary>
     static void Main(string[] args)
     {
-        // עטיפה כללית ב-try/catch (כדרישה; Exception בסיסי מספיק בשלב זה)
         try
         {
             Console.OutputEncoding = System.Text.Encoding.UTF8;
