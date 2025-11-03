@@ -1,8 +1,8 @@
 ﻿namespace DalTest;
 using System.Globalization;
 using DalApi;
-using Dal;          // מחלקות המימוש שלנו ב-DalList
-using DO;          // טיפוסי ה-DO
+using Dal;
+using DO;
 /// <summary>
 /// Console application for testing the Data Access Layer (DAL) implementation.
 /// Provides a command-line interface for CRUD operations on Couriers, Orders, and Deliveries.
@@ -79,7 +79,6 @@ internal class Program
         Console.WriteLine("\n-- Initialization (Stage 10 prerequisite) --");
         Initialization.Do(s_dalConfig, s_dalCourier, s_dalDelivery, s_dalOrder);
         Console.WriteLine("Done.");
-        // דוגמת אימות קצרה:
         Console.WriteLine($"Couriers:  {s_dalCourier!.ReadAll().Count}");
         Console.WriteLine($"Orders:    {s_dalOrder!.ReadAll().Count}");
         Console.WriteLine($"Deliveries:{s_dalDelivery!.ReadAll().Count}");
