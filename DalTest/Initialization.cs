@@ -1,7 +1,7 @@
-﻿using DalApi;
+﻿namespace DalTest;
+using DalApi;
 using DO;
 
-namespace DalTest;
 
 /// <summary>
 /// Static class responsible for initializing test data in the DAL layer.

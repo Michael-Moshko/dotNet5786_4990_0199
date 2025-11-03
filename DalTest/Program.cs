@@ -1,8 +1,8 @@
-﻿using System.Globalization;
+﻿namespace DalTest;
+using System.Globalization;
 using DalApi;
 using Dal;          // מחלקות המימוש שלנו ב-DalList
 using DO;          // טיפוסי ה-DO
-namespace DalTest;
 /// <summary>
 /// Console application for testing the Data Access Layer (DAL) implementation.
 /// Provides a command-line interface for CRUD operations on Couriers, Orders, and Deliveries.
