@@ -1,55 +1,67 @@
 ﻿namespace DO;
 
 /// <summary>
-/// Defines the types of vehicles available for delivery operations.
-/// Used to specify the mode of transport assigned to couriers.
+/// Defines the available vehicle types used in delivery operations.
+/// Each type corresponds to a different delivery capacity and speed.
 /// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><description><b>Bike</b> – For lightweight, short-distance deliveries</description></item>
+/// <item><description><b>Motorcycle</b> – For medium-speed, urban deliveries</description></item>
+/// <item><description><b>Car</b> – For standard-sized packages</description></item>
+/// <item><description><b>Truck</b> – For heavy or bulk deliveries</description></item>
+/// </list>
+/// </remarks>
 public enum VehicleType
 {
-    /// <summary>Small delivery vehicle suitable for light packages</summary>
     Bike,
-    /// <summary>Medium-speed vehicle for moderate-sized deliveries</summary>
     Motorcycle,
-    /// <summary>Standard vehicle for larger deliveries</summary>
     Car,
-    /// <summary>Large capacity vehicle for bulk deliveries</summary>
     Truck
 }
 
 /// <summary>
-/// Represents the possible states of an order's delivery attempt.
-/// Used to track the final outcome of delivery operations.
+/// Specifies all possible outcomes of an order’s delivery process.
+/// Helps track whether a delivery was successful, cancelled, or failed.
 /// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><description><b>Delivered</b> – Successfully completed delivery</description></item>
+/// <item><description><b>Cancelled</b> – Order cancelled before completion</description></item>
+/// <item><description><b>CustomerUnfound</b> – Recipient not found</description></item>
+/// <item><description><b>RefusedByCustomer</b> – Customer refused the delivery</description></item>
+/// <item><description><b>DeliveryFailed</b> – Other failure reason</description></item>
+/// </list>
+/// </remarks>
 public enum OrderStatus
 {
-    /// <summary>Order was successfully delivered to the customer</summary>
     Delivered,
-    /// <summary>Order was cancelled before delivery completion</summary>
     Cancelled,
-    /// <summary>Customer could not be located at the delivery address</summary>
     CustomerUnfound,
-    /// <summary>Customer was present but refused to accept the delivery</summary>
     RefusedByCustomer,
-    /// <summary>Delivery attempt failed due to other circumstances</summary>
-    DeliveryFailed,
+    DeliveryFailed
 }
 
 /// <summary>
-/// Categorizes the types of items available for ordering in the system.
-/// Used to classify orders and determine appropriate handling requirements.
+/// Classifies product categories available for ordering.
+/// Used to group and manage inventory according to product type.
 /// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><description><b>Pots</b> – Cooking vessels for stovetop use</description></item>
+/// <item><description><b>Pans</b> – Flat cooking vessels with handles</description></item>
+/// <item><description><b>Cutlery</b> – Eating and serving utensils</description></item>
+/// <item><description><b>Glassware</b> – Drinking and decorative glass items</description></item>
+/// <item><description><b>Textiles</b> – Fabric-based household products</description></item>
+/// <item><description><b>Electronics</b> – Electrical devices and appliances</description></item>
+/// </list>
+/// </remarks>
 public enum OrderType
 {
-    /// <summary>Cooking vessels for stovetop use</summary>
     Pots,
-    /// <summary>Flat cooking vessels with handles</summary>
     Pans,
-    /// <summary>Eating and serving utensils</summary>
     Cutlery,
-    /// <summary>Drinking vessels and decorative glass items</summary>
     Glassware,
-    /// <summary>Fabric-based household items</summary>
     Textiles,
-    /// <summary>Electronic devices and appliances</summary>
     Electronics
 }
