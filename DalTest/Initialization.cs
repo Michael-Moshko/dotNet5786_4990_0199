@@ -1,9 +1,6 @@
 ﻿namespace DalTest;
 using DalApi;
 using DO;
-namespace DalTest;
-using DalApi;
-using DO;
 using System.Runtime.InteropServices;
 using System.Xml.Linq;
 using Dal;
