@@ -8,7 +8,7 @@ using System.Collections.Generic;
 /// Implementation of the IDelivery interface for managing deliveries.
 /// Provides CRUD operations (Create, Read, Update, Delete) on a static list of deliveries.
 /// </summary>
-public class DeliveryImplementation : IDelivery
+internal class DeliveryImplementation : IDelivery
 {
     /// <summary>
     /// Adds a new delivery to the DataSource.

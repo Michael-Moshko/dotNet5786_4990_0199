@@ -8,7 +8,7 @@ using System.Collections.Generic;
 /// Implementation of the IOrder interface for managing orders.
 /// Provides CRUD operations (Create, Read, Update, Delete) on a static list of orders.
 /// </summary>
-public class OrderImplementation : IOrder
+internal class OrderImplementation : IOrder
 {
     /// <summary>
     /// Adds a new order to the DataSource.

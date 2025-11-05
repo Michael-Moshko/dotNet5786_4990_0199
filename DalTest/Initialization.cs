@@ -16,10 +16,11 @@ using Dal;
 
 public static class Initialization
 {
-    private static IConfig? s_dalConfig;
-    private static ICourier? s_dalCourier;
-    private static IOrder? s_dalOrder;
-    private static IDelivery? s_dalDelivery;
+    //private static IConfig? s_dalConfig;//stage1
+    //private static ICourier? s_dalCourier;//stage1
+    //private static IOrder? s_dalOrder;//stage1
+    //private static IDelivery? s_dalDelivery;//stage1
+    private static IDal? s_dal;//stage2
 
     private static readonly Random s_rand = new();
 
@@ -30,18 +31,21 @@ public static class Initialization
     // ===== Latitude and Longitude of Jaffa Street 100, Jerusalem, Israel - approximate shop location =====
     private static double ShopLatitude = 31.7761;   // Approximate latitude
     private static double ShopLongitude = 35.2110;  // Approximate longitude
-    public static void Do(ICourier dalCourier, IOrder dalOrder, IDelivery dalDelivery, IConfig dalConfig)
+    public static void Do(IDal dal)
     {
-        s_dalCourier = dalCourier ?? throw new NullReferenceException("DAL can not be null!");
-        s_dalOrder = dalOrder ?? throw new NullReferenceException("DAL can not be null!");
-        s_dalDelivery = dalDelivery ?? throw new NullReferenceException("DAL can not be null!");
-        s_dalConfig = dalConfig ?? throw new NullReferenceException("DAL can not be null!");
+        //s_dalCourier = dalCourier ?? throw new NullReferenceException("DAL can not be null!");//stage1
+        //s_dalOrder = dalOrder ?? throw new NullReferenceException("DAL can not be null!");//stage1
+        //s_dalDelivery = dalDelivery ?? throw new NullReferenceException("DAL can not be null!");//stage1
+        //s_dalConfig = dalConfig ?? throw new NullReferenceException("DAL can not be null!");//stage1
+        s_dal = dal ?? throw new NullReferenceException("DAL object can not be null!"); // stage 2
 
         Console.WriteLine("Reset Configuration values and List values...");
-        s_dalCourier.DeleteAll();
-        s_dalOrder.DeleteAll();
-        s_dalDelivery.DeleteAll();
-        s_dalConfig.Reset();
+        //s_dalCourier.DeleteAll();//stage1
+        //s_dalOrder.DeleteAll();//stage1
+        //s_dalDelivery.DeleteAll();//stage1
+        //s_dalConfig.Reset();//stage1
+        s_dal.ResetDB();//stage 2
+
 
         Console.WriteLine("Initializing Couriers list ...");
         createCouriers();
@@ -236,7 +240,7 @@ public static class Initialization
             OrderType orderType = GetOrderType(Description[index]);
 
             DateTime Start = new DateTime(1995, 1, 1);
-            DateTime Bdt = Start.AddDays(s_rand.Next((s_dalConfig.Clock - Start).Days));
+            DateTime Bdt = Start.AddDays(s_rand.Next((s_dal!.Config.Clock - Start).Days));
 
             string CustomerName = name;
             string CustomerPhone = PhoneNumbers[index];
@@ -254,7 +258,7 @@ public static class Initialization
             order.IsBreakable = isBreakable;
             order.Weight = weight;
             order.OrderType = orderType;
-            s_dalOrder!.Create(order);
+            s_dal!.Order.Create(order);
         }
     }
 
@@ -348,7 +352,7 @@ public static class Initialization
             int Id;
             do
                 Id = s_rand.Next(MIN_ID, MAX_ID);
-            while (s_dalCourier!.Read(Id) != null);
+            while (s_dal!.Courier!.Read(Id) != null);
 
             //most of the couriers are active, few are not
             bool IsActive = (Index < 14) ? true : false;
@@ -378,7 +382,7 @@ public static class Initialization
             }
 
             DateTime Start = new DateTime(1995, 1, 1);
-            DateTime Bdt = Start.AddDays(s_rand.Next((s_dalConfig.Clock - Start).Days));
+            DateTime Bdt = Start.AddDays(s_rand.Next((s_dal!.Config.Clock - Start).Days));
 
             var courier = new Courier(Id, Bdt);
             courier.FullName = courierName;
@@ -389,15 +393,15 @@ public static class Initialization
             courier.MaxDistance = MaxDistance;
             courier.IsActive = IsActive;
 
-            s_dalCourier!.Create(courier);
+            s_dal!.Courier.Create(courier);
         }
     }
 
     private static void createDeliveries()
     {
         //create deliveries for all orders in the system and use all couriers in the system
-        var allOrders = s_dalOrder.ReadAll();
-        var allCouriers = s_dalCourier.ReadAll();
+        var allOrders = s_dal!.Order.ReadAll();
+        var allCouriers = s_dal!.Courier.ReadAll();
 
         //create deliveries by this data
         foreach (var order in allOrders)
@@ -431,7 +435,7 @@ public static class Initialization
             }
 
             DateTime start = order.OrderTime;
-            DateTime StartDeliveryTime = start.AddMinutes(s_rand.Next((s_dalConfig.Clock - start).Minutes));
+            DateTime StartDeliveryTime = start.AddMinutes(s_rand.Next((s_dal!.Config.Clock - start).Minutes));
             DateTime EndDeliveryTime = StartDeliveryTime;
 
             //calc normal precentages for each status 
@@ -460,22 +464,22 @@ public static class Initialization
                 case OrderStatus.Delivered:
                 case OrderStatus.RefusedByCustomer:
                     {
-                        EndDeliveryTime = StartDeliveryTime.AddMinutes(s_rand.Next((s_dalConfig.Clock - StartDeliveryTime)
+                        EndDeliveryTime = StartDeliveryTime.AddMinutes(s_rand.Next((s_dal!.Config.Clock - StartDeliveryTime)
                             .Minutes));
-                        s_dalOrder.Delete(OrderId);
+                        s_dal!.Order.Delete(OrderId);
                         break;
                     }
                 case OrderStatus.Cancelled:
                     {
                         // Assuming cancellation happens before delivery starts
                         EndDeliveryTime = StartDeliveryTime;
-                        s_dalOrder.Delete(OrderId);
+                        s_dal!.Order.Delete(OrderId);
                         break;
                     }
                 case OrderStatus.CustomerUnfound:
                 case OrderStatus.DeliveryFailed:
                     {
-                        EndDeliveryTime = StartDeliveryTime.AddMinutes(s_rand.Next((s_dalConfig.Clock - StartDeliveryTime)
+                        EndDeliveryTime = StartDeliveryTime.AddMinutes(s_rand.Next((s_dal!.Config.Clock - StartDeliveryTime)
                             .Minutes));
                         break;
                     }
@@ -485,7 +489,7 @@ public static class Initialization
             var delivery = new Delivery(0, OrderId, RandCurrier.Id, vehicleType,
                                         StartDeliveryTime, EndDeliveryTime,
                                         distanceToShop, orderStatus);
-            s_dalDelivery!.Create(delivery);
+            s_dal!.Delivery!.Create(delivery);
         }
     }
 

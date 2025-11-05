@@ -8,7 +8,7 @@ using System.Collections.Generic;
 /// Implementation of the ICourier interface for managing couriers.
 /// Provides CRUD operations (Create, Read, Update, Delete) on a static list of couriers.
 /// </summary>
-public class CourierImplementation : ICourier
+internal class CourierImplementation : ICourier
 {
     /// <summary>
     /// Adds a new courier to the DataSource.
