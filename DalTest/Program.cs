@@ -7,6 +7,7 @@ using DO;
 /// Console application for testing the Data Access Layer (DAL) implementation.
 /// Provides a command-line interface for CRUD operations on Couriers, Orders, and Deliveries.
 /// </summary>
+/// === we use chat GPT to generate this file by the rules ===
 internal class Program
 {
     /// <summary>
@@ -20,9 +21,16 @@ internal class Program
     /// <summary>
     /// Enums for menu navigation
     /// </summary>
-    private enum MainMenu { Init = 1, Couriers, Orders, Deliveries, Config, Exit = 0 }
-    private enum CrudMenu { Create = 1, Read, ReadAll, Update, Delete, Back = 0 }
-    private enum ConfigMenu { ShowClock = 1, SetClock, ResetAll, Back = 0 }
+    private enum MainMenu { Couriers = 1, Orders, Deliveries, Config, Init, PrintAll, Reset, Exit = 0 }
+    private enum CrudMenu { Create = 1, Read, ReadAll, Update, Delete, DeleteAll, Back = 0 }
+    private enum ConfigMenu
+    {
+        ShowClock = 1, SetClockExact, AdvanceMinute, AdvanceHour,
+        AdvanceDay, ShowValue, SetManagerId, SetManagerPassword, SetCompanyAddress,
+        SetLatitude, SetLongitude, SetMaxAirDistanceKm, SetCarSpeed, SetMotorcycleSpeed,
+        SetBicycleSpeed, SetTruckSpeed, SetMaxSupplyRangeHours, SetRiskRangeHours,
+        SetInactivityRangeDays, ResetAll, Back = 0
+    }
 
     /// <summary>
     /// Main entry point of the application. Handles the main menu loop and global exception handling.
@@ -31,17 +39,11 @@ internal class Program
     {
         try
         {
-            Console.OutputEncoding = System.Text.Encoding.UTF8;
-            Console.Title = "DalTest - Manual CLI (Stage 1)";
-
             while (true)
             {
                 switch (ShowMainMenu())
                 {
-                    case MainMenu.Init:
-                        DoInitialization();
-                        Pause();
-                        break;
+
 
                     case MainMenu.Couriers:
                         RunCrudLoopForCouriers();
@@ -58,7 +60,30 @@ internal class Program
                     case MainMenu.Config:
                         RunConfigLoop();
                         break;
-
+                    case MainMenu.Init:
+                        DoInitialization();
+                        Pause();
+                        break;
+                    case MainMenu.PrintAll:
+                        Console.WriteLine("\n-- Couriers --");
+                        foreach (var co in s_dalCourier!.ReadAll())
+                            Console.WriteLine(co);
+                        Console.WriteLine("\n-- Orders --");
+                        foreach (var or in s_dalOrder!.ReadAll())
+                            Console.WriteLine(or);
+                        Console.WriteLine("\n-- Deliveries --");
+                        foreach (var de in s_dalDelivery!.ReadAll())
+                            Console.WriteLine(de);
+                        Pause();
+                        break;
+                    case MainMenu.Reset:
+                        s_dalCourier!.DeleteAll();
+                        s_dalOrder!.DeleteAll();
+                        s_dalDelivery!.DeleteAll();
+                        s_dalConfig!.Reset();
+                        Console.WriteLine("All data reset.");
+                        Pause();
+                        break;
                     case MainMenu.Exit:
                         return;
                 }
@@ -75,12 +100,8 @@ internal class Program
     /// </summary>
     private static void DoInitialization()
     {
-        Console.WriteLine("\n-- Initialization (Stage 10 prerequisite) --");
-        Initialization.Do(s_dalConfig, s_dalCourier, s_dalDelivery, s_dalOrder);
-        Console.WriteLine("Done.");
-        Console.WriteLine($"Couriers:  {s_dalCourier!.ReadAll().Count}");
-        Console.WriteLine($"Orders:    {s_dalOrder!.ReadAll().Count}");
-        Console.WriteLine($"Deliveries:{s_dalDelivery!.ReadAll().Count}");
+        Console.WriteLine("\n-- Initialization --");
+        Initialization.Do(s_dalCourier, s_dalOrder, s_dalDelivery, s_dalConfig);
     }
 
     /// <summary>
@@ -91,14 +112,16 @@ internal class Program
     {
         Console.WriteLine(@"
 ================= MAIN MENU =================
-1) Initialization (Stage 10 Do)
-2) Couriers (CRUD)
-3) Orders   (CRUD)
-4) Deliveries (CRUD)
-5) Config
+1) Couriers
+2) Orders
+3) Deliveries   
+4) Config 
+5) initialization
+6) Print All
+7) Reset All
 0) Exit
 ---------------------------------------------");
-        return (MainMenu)ReadInt("Choose: ", 0, 5);
+        return (MainMenu)ReadInt("Choose: ", 0, 7);
     }
 
     /// <summary>
@@ -115,9 +138,10 @@ internal class Program
 3) Read All
 4) Update (by Id)
 5) Delete (by Id)
+6) Delete All
 0) Back
 ---------------------");
-        return (CrudMenu)ReadInt("Choose: ", 0, 5);
+        return (CrudMenu)ReadInt("Choose: ", 0, 6);
     }
 
     /// <summary>
@@ -129,12 +153,30 @@ internal class Program
         {
             Console.WriteLine(@"
 ------ Config ------
-1) Show Clock
-2) Set Clock (yyyy-MM-dd HH:mm)
-3) Reset (Config + clear all lists)
-0) Back
+1)  Show Clock
+2)  Set Clock (exact: yyyy-MM-dd HH:mm)
+3)  Advance minute
+4)  Advance hour
+5)  Advance day
+6)  Show value (choose field)
+7)  Set ManagerId
+8)  Set ManagerPassword
+9)  Set CompanyAddress
+10) Set Latitude (nullable)
+11) Set Longitude (nullable)
+12) Set MaxAirDistanceKm (nullable)
+13) Set Car speed (km/h)
+14) Set Motorcycle speed (km/h)
+15) Set Bicycle speed (km/h)
+16) Set Truck speed (km/h)
+17) Set MaxSupplyRange (hours)
+18) Set RiskRange (hours)
+19) Set InactivityRange (days)
+20) Reset configuration
+0)  Back
 --------------------");
-            var choice = (ConfigMenu)ReadInt("Choose: ", 0, 3);
+
+            var choice = (ConfigMenu)ReadInt("Choose: ", 0, 20);
             if (choice == ConfigMenu.Back) return;
 
             try
@@ -142,35 +184,162 @@ internal class Program
                 switch (choice)
                 {
                     case ConfigMenu.ShowClock:
-                        Console.WriteLine($"Clock = {s_dalConfig!.Clock:yyyy-MM-dd HH:mm:ss}");
+                        Console.WriteLine(s_dalConfig!.Clock); // CW בלבד
                         break;
 
-                    case ConfigMenu.SetClock:
-                        var s = ReadString("Enter new clock (yyyy-MM-dd HH:mm): ");
-                        if (DateTime.TryParseExact(s, "yyyy-MM-dd HH:mm",
-                                CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
+                    case ConfigMenu.SetClockExact:
                         {
-                            s_dalConfig!.Clock = dt;
-                            Console.WriteLine("Clock updated.");
+                            var s = ReadString("Enter new clock (yyyy-MM-dd HH:mm): ");
+                            if (DateTime.TryParseExact(s, "yyyy-MM-dd HH:mm",
+                                CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
+                            {
+                                s_dalConfig!.Clock = dt;
+                                Console.WriteLine("Clock updated.");
+                            }
+                            else Console.WriteLine("Invalid format.");
+                            break;
                         }
-                        else Console.WriteLine("Invalid format.");
+
+                    case ConfigMenu.AdvanceMinute:
+                        s_dalConfig!.Clock = s_dalConfig.Clock.AddMinutes(1);
+                        Console.WriteLine("Clock +1 minute.");
+                        break;
+
+                    case ConfigMenu.AdvanceHour:
+                        s_dalConfig!.Clock = s_dalConfig.Clock.AddHours(1);
+                        Console.WriteLine("Clock +1 hour.");
+                        break;
+
+                    case ConfigMenu.AdvanceDay:
+                        s_dalConfig!.Clock = s_dalConfig.Clock.AddDays(1);
+                        Console.WriteLine("Clock +1 day.");
+                        break;
+
+                    case ConfigMenu.ShowValue:
+                        {
+                            Console.WriteLine(@"
+Which value?
+1) ManagerId
+2) ManagerPassword
+3) CompanyAddress
+4) Latitude
+5) Longitude
+6) MaxAirDistanceKm
+7) CarAverageSpeedKmh
+8) MotorcycleAverageSpeedKmh
+9) BicycleAverageSpeedKmh
+10) TruckAverageSpeedKmh
+11) MaxSupplyRange
+12) RiskRange
+13) InactivityRange
+0) Back");
+                            int sub = ReadInt("Choose: ", 0, 13);
+                            if (sub == 0) break;
+
+                            switch (sub)
+                            {
+                                case 1: Console.WriteLine(s_dalConfig!.ManagerId); break;
+                                case 2: Console.WriteLine(s_dalConfig!.ManagerPassword); break;
+                                case 3: Console.WriteLine(s_dalConfig!.CompanyAddress); break;
+                                case 4: Console.WriteLine(s_dalConfig!.Latitude); break;
+                                case 5: Console.WriteLine(s_dalConfig!.Longitude); break;
+                                case 6: Console.WriteLine(s_dalConfig!.MaxAirDistanceKm); break;
+                                case 7: Console.WriteLine(s_dalConfig!.CarAverageSpeedKmh); break;
+                                case 8: Console.WriteLine(s_dalConfig!.MotorcycleAverageSpeedKmh); break;
+                                case 9: Console.WriteLine(s_dalConfig!.BicycleAverageSpeedKmh); break;
+                                case 10: Console.WriteLine(s_dalConfig!.TruckAverageSpeedKmh); break;
+                                case 11: Console.WriteLine(s_dalConfig!.MaxSupplyRange); break;
+                                case 12: Console.WriteLine(s_dalConfig!.RiskRange); break;
+                                case 13: Console.WriteLine(s_dalConfig!.InactivityRange); break;
+                            }
+                            break;
+                        }
+
+                    case ConfigMenu.SetManagerId:
+                        s_dalConfig!.ManagerId = ReadInt("ManagerId: ");
+                        Console.WriteLine("OK.");
+                        break;
+
+                    case ConfigMenu.SetManagerPassword:
+                        s_dalConfig!.ManagerPassword = ReadString("ManagerPassword (allow empty): ", allowEmpty: true);
+                        Console.WriteLine("OK.");
+                        break;
+
+                    case ConfigMenu.SetCompanyAddress:
+                        {
+                            var addr = ReadString("CompanyAddress (allow empty => null): ", allowEmpty: true);
+                            s_dalConfig!.CompanyAddress = string.IsNullOrWhiteSpace(addr) ? null : addr;
+                            Console.WriteLine("OK.");
+                            break;
+                        }
+
+                    case ConfigMenu.SetLatitude:
+                        s_dalConfig!.Latitude = ReadNullableDouble("Latitude (empty => null): ");
+                        Console.WriteLine("OK.");
+                        break;
+
+                    case ConfigMenu.SetLongitude:
+                        s_dalConfig!.Longitude = ReadNullableDouble("Longitude (empty => null): ");
+                        Console.WriteLine("OK.");
+                        break;
+
+                    case ConfigMenu.SetMaxAirDistanceKm:
+                        s_dalConfig!.MaxAirDistanceKm = ReadNullableDouble("MaxAirDistanceKm (km; empty => null): ");
+                        Console.WriteLine("OK.");
+                        break;
+
+                    case ConfigMenu.SetCarSpeed:
+                        s_dalConfig!.CarAverageSpeedKmh = ReadDouble("Car speed (km/h): ");
+                        Console.WriteLine("OK.");
+                        break;
+
+                    case ConfigMenu.SetMotorcycleSpeed:
+                        s_dalConfig!.MotorcycleAverageSpeedKmh = ReadDouble("Motorcycle speed (km/h): ");
+                        Console.WriteLine("OK.");
+                        break;
+
+                    case ConfigMenu.SetBicycleSpeed:
+                        s_dalConfig!.BicycleAverageSpeedKmh = ReadDouble("Bicycle speed (km/h): ");
+                        Console.WriteLine("OK.");
+                        break;
+
+                    case ConfigMenu.SetTruckSpeed:
+                        s_dalConfig!.TruckAverageSpeedKmh = ReadDouble("Truck speed (km/h): ");
+                        Console.WriteLine("OK.");
+                        break;
+
+                    case ConfigMenu.SetMaxSupplyRangeHours:
+                        s_dalConfig!.MaxSupplyRange = TimeSpan.FromHours(ReadDouble("MaxSupplyRange (hours): "));
+                        Console.WriteLine("OK.");
+                        break;
+
+                    case ConfigMenu.SetRiskRangeHours:
+                        s_dalConfig!.RiskRange = TimeSpan.FromHours(ReadDouble("RiskRange (hours): "));
+                        Console.WriteLine("OK.");
+                        break;
+
+                    case ConfigMenu.SetInactivityRangeDays:
+                        s_dalConfig!.InactivityRange = TimeSpan.FromDays(ReadDouble("InactivityRange (days): "));
+                        Console.WriteLine("OK.");
                         break;
 
                     case ConfigMenu.ResetAll:
-                        Console.WriteLine("Resetting configuration & clearing lists...");
-                        s_dalConfig!.Reset();
-                        s_dalCourier!.DeleteAll();
-                        s_dalOrder!.DeleteAll();
-                        s_dalDelivery!.DeleteAll();
+                        Console.WriteLine("Resetting configuration");
+                        s_dalConfig!.Reset();      // איפוס תצורה
                         Console.WriteLine("Done.");
                         break;
                 }
             }
-            catch (Exception ex) { Console.WriteLine($"[ERROR] {ex.Message}"); }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ERROR] {ex.Message}");
+            }
 
             Pause();
         }
     }
+
+
 
     /// <summary>
     /// Handles the CRUD operations loop for Courier entities
@@ -196,9 +365,9 @@ internal class Program
                         {
                             int id = ReadInt("Id: ");
                             var found = s_dalCourier!.Read(id);
-                            Console.WriteLine(found is null ? "Not found." : found.ToString());
-                    }
-                    break;
+                            Console.WriteLine(found is null ? "Not found." : found);
+                        }
+                        break;
 
                     case CrudMenu.ReadAll:
                         foreach (var co in s_dalCourier!.ReadAll())
@@ -219,7 +388,13 @@ internal class Program
                         s_dalCourier!.Delete(ReadInt("Id to delete: "));
                         Console.WriteLine("Courier deleted.");
                         break;
+
+                    case CrudMenu.DeleteAll:
+                        s_dalCourier!.DeleteAll();
+                        Console.WriteLine("Deleted all");
+                        break;
                 }
+
             }
             catch (Exception ex) { Console.WriteLine($"[ERROR] {ex.Message}"); }
 
@@ -242,7 +417,7 @@ internal class Program
                 switch (ch)
                 {
                     case CrudMenu.Create:
-                        var o = ReadOrderFromUser(); // Id=0 → Auto-ID במימוש
+                        var o = ReadOrderFromUser();
                         s_dalOrder!.Create(o);
                         Console.WriteLine("Order created (auto-id).");
                         break;
@@ -251,9 +426,9 @@ internal class Program
                         {
                             int id = ReadInt("Id: ");
                             var found = s_dalOrder!.Read(id);
-                            Console.WriteLine(found is null ? "Not found." : found.ToString());
-                    }
-                    break;
+                            Console.WriteLine(found is null ? "Not found." : found);
+                        }
+                        break;
 
                     case CrudMenu.ReadAll:
                         foreach (var or in s_dalOrder!.ReadAll())
@@ -273,6 +448,11 @@ internal class Program
                     case CrudMenu.Delete:
                         s_dalOrder!.Delete(ReadInt("Id to delete: "));
                         Console.WriteLine("Order deleted.");
+                        break;
+
+                    case CrudMenu.DeleteAll:
+                        s_dalOrder!.DeleteAll();
+                        Console.WriteLine("Deleted all");
                         break;
                 }
             }
@@ -306,9 +486,9 @@ internal class Program
                         {
                             int id = ReadInt("Id: ");
                             var found = s_dalDelivery!.Read(id);
-                            Console.WriteLine(found is null ? "Not found." : found.ToString());
-                    }
-                    break;
+                            Console.WriteLine(found is null ? "Not found." : found);
+                        }
+                        break;
 
                     case CrudMenu.ReadAll:
                         foreach (var de in s_dalDelivery!.ReadAll())
@@ -328,6 +508,11 @@ internal class Program
                     case CrudMenu.Delete:
                         s_dalDelivery!.Delete(ReadInt("Id to delete: "));
                         Console.WriteLine("Delivery deleted.");
+                        break;
+
+                    case CrudMenu.DeleteAll:
+                        s_dalDelivery!.DeleteAll();
+                        Console.WriteLine("Deleted all");
                         break;
                 }
             }
@@ -359,7 +544,8 @@ internal class Program
         string pwd = ReadString("Password (optional; empty=auto): ", allowEmpty: true);
         if (string.IsNullOrWhiteSpace(pwd)) pwd = $"pw{id % 1000:000}";
 
-        return new Courier(id, name, phone, email, vType, start, maxDist, active) { Password = pwd };
+        return new Courier(id,start) { Password = pwd, FullName = name, Email = email, PhoneNumber = phone,
+                                    CourierType = vType, MaxDistance = maxDist, IsActive = active };
     }
 
     /// <summary>
@@ -379,11 +565,14 @@ internal class Program
         string custName = ReadString("CustomerName: ");
         string custPhone = ReadString("CustomerPhone: ");
         bool isBreakable = ReadBool("IsBreakable (y/n): ");
+        double weight = ReadDouble("Weight (kg): ");
         DateTime orderTime = ReadDateTime("OrderTime (yyyy-MM-dd HH:mm) [empty=Clock]: ", allowEmpty: true)
                              ?? s_dalConfig!.Clock;
         string? desc = ReadString("Description (optional): ", allowEmpty: true);
 
-        return new Order(id, type, address, lat, lon, custName, custPhone, isBreakable, orderTime, string.IsNullOrWhiteSpace(desc) ? null : desc);
+        return new Order(id, orderTime) { CustomerName = custName, CustomerPhone = custPhone, Address = address,
+                                        Latitude = lat, Longitude = lon, IsBreakable = isBreakable, Weight = weight,
+                                         Description = desc};
     }
 
     /// <summary>
@@ -444,10 +633,8 @@ internal class Program
         while (true)
         {
             Console.Write(prompt);
-            var s = Console.ReadLine();
-            if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double v))
+            if (double.TryParse(Console.ReadLine(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v))
                 return v;
-            Console.WriteLine("Invalid double. Use dot for decimals.");
         }
     }
 
@@ -475,7 +662,7 @@ internal class Program
         Console.Write(prompt);
         var s = Console.ReadLine();
         if (allowEmpty && string.IsNullOrWhiteSpace(s)) return null;
-        if (DateTime.TryParseExact(s, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
+        if (DateTime.TryParse(s, out DateTime dt))
             return dt;
         Console.WriteLine("Invalid datetime.");
         return ReadDateTime(prompt, allowEmpty);

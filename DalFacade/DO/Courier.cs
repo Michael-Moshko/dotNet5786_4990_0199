@@ -16,23 +16,29 @@ namespace DO;
 /// <param name="IsActive">Indicates if the courier is currently active in the system</param>
 public record Courier
 (
-    int Id,
-    string FullName,
-    string PhoneNumber,
-    string Email,
-    VehicleType CourierType,
-    DateTime StartWorkTime,
-    double? MaxDistance = null,
-    bool IsActive = false
+    int Id,     
+    DateTime StartWorkTime
 )
 {
     /// <summary>
     /// Gets or sets the password for courier authentication.
     /// Note: This should be properly encrypted in a production environment.
     /// </summary>
-    public String Password { get; set; }
-    public Courier() : this(0, "", "", "", VehicleType.Bike, DateTime.Now, null, false)
+    public string Password { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string PhoneNumber { get; set; } = "";
+    public string Email { get; set; } = "";
+    public VehicleType CourierType { get; set; } = VehicleType.Bike;
+    public double? MaxDistance { get; set; } = null;
+    public bool IsActive { get; set; } = false;
+    public Courier() : this(0, DateTime.Now)
     {
         Password = "";
+        FullName = "";
+        PhoneNumber = "";
+        Email = "";
+        CourierType = VehicleType.Bike;
+        MaxDistance = null;
+        IsActive = false;
     }
 }

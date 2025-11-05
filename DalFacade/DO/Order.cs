@@ -15,21 +15,30 @@
     /// <param name="Description">Optional description or additional notes for the order.</param>
     public record Order
     (
-        int Id,
-        OrderType OrderType,
-        string Address,
-        double Latitude,
-        double Longitude,
-        string CustomerName,
-        string CustomerPhone,
-        bool IsBreakable,
-        DateTime OrderTime,
-        string? Description = null
+        int Id,             
+        DateTime OrderTime
     )
     {
-        /// <summary>
-        /// Initializes a new instance of the Order record with default values.
-        /// </summary>
-        public Order() : this(0, OrderType.Pots, "", 0.0, 0.0, "", "", false, DateTime.Now, null) { }
+        public double Latitude { get; set; } = 0.0;
+        public double Longitude { get; set; } = 0.0;
+        public string Address { get; set; } = "";
+        public String? Description { get; set; } = null;
+        public OrderType OrderType { get; set; } = OrderType.Pots;
+        public string CustomerPhone { get; set; } = "";
+        public string CustomerName { get; set; } = "";
+        public bool IsBreakable { get; set; } = false;
+        public double Weight { get; set; } = 0.0;
+
+        public Order() : this(0, DateTime.Now) 
+        {
+            Description = null;
+            Latitude = 0.0;
+            Longitude = 0.0;
+            Address = "";
+            CustomerPhone = "";
+            CustomerName = "";
+            IsBreakable = false;
+            Weight = 0.0;
+        }
     }
 }
