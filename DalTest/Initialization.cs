@@ -37,7 +37,7 @@ public static class Initialization
         //s_dalOrder = dalOrder ?? throw new NullReferenceException("DAL can not be null!");//stage1
         //s_dalDelivery = dalDelivery ?? throw new NullReferenceException("DAL can not be null!");//stage1
         //s_dalConfig = dalConfig ?? throw new NullReferenceException("DAL can not be null!");//stage1
-        s_dal = dal ?? throw new NullReferenceException("DAL object can not be null!"); // stage 2
+        s_dal = dal ?? throw new DalInvalidDataOperationException("DAL object can not be null!"); // stage 2
 
         Console.WriteLine("Reset Configuration values and List values...");
         //s_dalCourier.DeleteAll();//stage1
@@ -511,18 +511,18 @@ public static class Initialization
         string[] parts = order.Split(':');
         if (parts.Length != 2)
         {
-            throw new ArgumentException("Invalid order format");
+            throw new DalInvalidDataOperationException("Invalid order format");
         }
 
         string product = parts[0].Trim();
         if (!int.TryParse(parts[1].Trim(), out int quantity))
         {
-            throw new ArgumentException("Invalid quantity");
+            throw new DalInvalidDataOperationException("Invalid quantity");
         }
 
         if (!productWeights.ContainsKey(product))
         {
-            throw new ArgumentException("Unknown product");
+            throw new DalInvalidDataOperationException("Unknown product");
         }
 
         // Calculate total weight
@@ -552,7 +552,7 @@ public static class Initialization
         }
         else
         {
-            throw new ArgumentException($"Unknown product: {product}");
+            throw new DalInvalidDataOperationException($"Unknown product: {product}");
         }
     }
 

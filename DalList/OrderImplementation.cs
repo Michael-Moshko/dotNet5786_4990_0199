@@ -21,7 +21,7 @@ internal class OrderImplementation : IOrder
     {
         // Check if an order with the same Id already exists
         if (Read(item.Id) != null)
-            throw new DuplicateWaitObjectException($"Order with Id {item.Id} already exists.");
+            throw new DalAlreadyExistsException($"Order with Id {item.Id} already exists.");
 
         // Add the order to the list if it exists
         if (DataSource.s_Orders != null)
@@ -37,7 +37,7 @@ internal class OrderImplementation : IOrder
     {
         // If the list is null, throw an exception
         if (DataSource.s_Orders == null)
-            throw new KeyNotFoundException($"Order with Id {id} not found.");
+            throw new DalDoesNotFoundException($"Order with Id {id} not found.");
 
         // Search for the order by Id and remove it
         for (int i = 0; i < DataSource.s_Orders.Count; i++)
@@ -50,7 +50,7 @@ internal class OrderImplementation : IOrder
         }
 
         // If not found, throw an exception
-        throw new KeyNotFoundException($"Order with Id {id} not found.");
+        throw new DalDoesNotFoundException($"Order with Id {id} not found.");
     }
 
     /// <summary>
@@ -99,7 +99,7 @@ internal class OrderImplementation : IOrder
     public void Update(Order item)
     {
         if (DataSource.s_Orders == null)
-            throw new KeyNotFoundException($"Order with Id {item.Id} not found.");
+            throw new DalDoesNotFoundException($"Order with Id {item.Id} not found.");
 
         // Find the order by Id and update it
         for (int i = 0; i < DataSource.s_Orders.Count; i++)
@@ -112,6 +112,6 @@ internal class OrderImplementation : IOrder
         }
 
         // If not found, throw an exception
-        throw new KeyNotFoundException($"Order with Id {item.Id} not found.");
+        throw new DalDoesNotFoundException($"Order with Id {item.Id} not found.");
     }
 }

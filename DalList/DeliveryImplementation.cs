@@ -21,7 +21,7 @@ internal class DeliveryImplementation : IDelivery
     {
         // Check if a delivery with the same Id already exists
         if (Read(item.Id) != null)
-            throw new DuplicateWaitObjectException($"Delivery with Id {item.Id} already exists.");
+            throw new DalAlreadyExistsException($"Delivery with Id {item.Id} already exists.");
 
         // Add the delivery to the list if it exists
         if (DataSource.s_Deliveries != null)
@@ -37,7 +37,7 @@ internal class DeliveryImplementation : IDelivery
     {
         // If the list is null, throw an exception
         if (DataSource.s_Deliveries == null)
-            throw new KeyNotFoundException($"Delivery with Id {id} not found.");
+            throw new DalDoesNotFoundException($"Delivery with Id {id} not found.");
 
         // Search for the delivery by Id and remove it
         for (int i = 0; i < DataSource.s_Deliveries.Count; i++)
@@ -50,7 +50,7 @@ internal class DeliveryImplementation : IDelivery
         }
 
         // If not found, throw an exception
-        throw new KeyNotFoundException($"Delivery with Id {id} not found.");
+        throw new DalDoesNotFoundException($"Delivery with Id {id} not found.");
     }
 
     /// <summary>
@@ -99,7 +99,7 @@ internal class DeliveryImplementation : IDelivery
     public void Update(Delivery item)
     {
         if (DataSource.s_Deliveries == null)
-            throw new KeyNotFoundException($"Delivery with Id {item.Id} not found.");
+            throw new DalDoesNotFoundException($"Delivery with Id {item.Id} not found.");
 
         // Find the delivery by Id and update it
         for (int i = 0; i < DataSource.s_Deliveries.Count; i++)
@@ -112,6 +112,6 @@ internal class DeliveryImplementation : IDelivery
         }
 
         // If not found, throw an exception
-        throw new KeyNotFoundException($"Delivery with Id {item.Id} not found.");
+        throw new DalDoesNotFoundException($"Delivery with Id {item.Id} not found.");
     }
 }
