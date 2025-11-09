@@ -2,6 +2,7 @@
 using DalApi;
 using DO;
 using System.Collections.Generic;
+using System.Linq;
 
 ///--- I give copilot the insturctors to complete the code below --- 
 /// <summary>
@@ -69,32 +70,26 @@ internal class OrderImplementation : IOrder
     /// <returns>The order if found; otherwise, null</returns>
     public Order? Read(int id)
     {
+        return DataSource.s_Orders?.FirstOrDefault(order => order.Id == id);
+    }
+    public Order? Read(Func<Order, bool> filter)
+    {
         if (DataSource.s_Orders == null)
             return null;
 
-        // Search the list for the order with the specified Id
-        foreach (DO.Order order in DataSource.s_Orders)
-        {
-            if (order.Id == id)
-                return order;
-        }
-
-        // Return null if not found
-        return null;
+        return DataSource.s_Orders.FirstOrDefault(filter);
     }
-
     /// <summary>
     /// Returns a list of all orders.
     /// </summary>
     /// <returns>A new list containing all orders, or an empty list if none exist</returns>
-    public List<Order> ReadAll()
-    {
-        if (DataSource.s_Orders == null)
-            return new List<DO.Order>();
-
-        // Return a copy of the list to prevent external modifications
-        return new List<DO.Order>(DataSource.s_Orders!);
-    }
+    public IEnumerable<Order> ReadAll(Func<Order, bool>? filter = null)
+    => filter != null
+            ? from item in DataSource.s_Orders
+              where filter(item)
+              select item
+            : from item in DataSource.s_Orders
+              select item;
 
     /// <summary>
     /// Updates an existing order in the DataSource.

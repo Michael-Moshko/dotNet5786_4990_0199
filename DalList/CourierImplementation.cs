@@ -2,6 +2,7 @@
 using DalApi;
 using DO;
 using System.Collections.Generic;
+using System.Linq;
 
 ///--- I give copilot the insturctors to complete the code below --- 
 /// <summary>
@@ -69,34 +70,28 @@ internal class CourierImplementation : ICourier
     /// <returns>The courier if found; otherwise, null</returns>
     public Courier? Read(int id)
     {
+        return DataSource.s_Couriers?
+            .FirstOrDefault(courier => courier.Id == id);
+    }
+    public Courier? Read(Func<Courier, bool> filter)
+    {
         if (DataSource.s_Couriers == null)
             return null;
 
-        // Search the list for the courier with the specified Id
-        foreach (DO.Courier courier in DataSource.s_Couriers)
-        {
-            if (courier.Id == id)
-            {
-                return courier;
-            }
-        }
-
-        // Return null if not found
-        return null;
+        return DataSource.s_Couriers.FirstOrDefault(filter);
     }
 
     /// <summary>
     /// Returns a list of all couriers.
     /// </summary>
     /// <returns>A new list containing all couriers, or an empty list if none exist</returns>
-    public List<Courier> ReadAll()
-    {
-        if (DataSource.s_Couriers == null)
-            return new List<DO.Courier>();
-
-        // Return a copy of the list to prevent external modifications
-        return new List<DO.Courier>(DataSource.s_Couriers!);
-    }
+    public IEnumerable<Courier> ReadAll(Func<Courier, bool>? filter = null)
+    => filter != null
+            ? from item in DataSource.s_Couriers
+              where filter(item)
+              select item
+            : from item in DataSource.s_Couriers
+              select item;
 
     /// <summary>
     /// Updates an existing courier in the DataSource.

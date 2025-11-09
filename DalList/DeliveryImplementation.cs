@@ -2,6 +2,7 @@
 using DalApi;
 using DO;
 using System.Collections.Generic;
+using System.Linq;
 
 ///--- I give copilot the insturctors to complete the code below --- 
 /// <summary>
@@ -69,32 +70,26 @@ internal class DeliveryImplementation : IDelivery
     /// <returns>The delivery if found; otherwise, null</returns>
     public Delivery? Read(int id)
     {
+        return DataSource.s_Deliveries?.FirstOrDefault(delivery => delivery.Id == id);
+    }
+    public Delivery? Read(Func<Delivery, bool> filter)
+    {
         if (DataSource.s_Deliveries == null)
             return null;
 
-        // Search the list for the delivery with the specified Id
-        foreach (DO.Delivery delivery in DataSource.s_Deliveries)
-        {
-            if (delivery.Id == id)
-                return delivery;
-        }
-
-        // Return null if not found
-        return null;
+        return DataSource.s_Deliveries.FirstOrDefault(filter);
     }
-
     /// <summary>
     /// Returns a list of all deliveries.
     /// </summary>
     /// <returns>A new list containing all deliveries, or an empty list if none exist</returns>
-    public List<Delivery> ReadAll()
-    {
-        if (DataSource.s_Deliveries == null)
-            return new List<DO.Delivery>();
-
-        // Return a copy of the list to prevent external modifications
-        return new List<DO.Delivery>(DataSource.s_Deliveries!);
-    }
+    public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? filter = null)
+    => filter != null
+            ? from item in DataSource.s_Deliveries
+              where filter(item)
+              select item
+            : from item in DataSource.s_Deliveries
+              select item;
 
     /// <summary>
     /// Updates an existing delivery in the DataSource.
