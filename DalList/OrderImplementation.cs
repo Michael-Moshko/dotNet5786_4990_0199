@@ -4,42 +4,47 @@ using DO;
 using System.Collections.Generic;
 using System.Linq;
 
-///--- I give copilot the insturctors to complete the code below --- 
 /// <summary>
-/// Implementation of the IOrder interface for managing orders.
-/// Provides CRUD operations (Create, Read, Update, Delete) on a static list of orders.
+/// Implementation of the IOrder interface for managing orders in a static list-based data store.
+/// This class provides CRUD (Create, Read, Update, Delete) operations for Order entities.
 /// </summary>
+/// <remarks>
+/// This implementation uses the DataSource.s_Orders static list as the underlying storage.
+/// All operations check for null data source and handle edge cases appropriately.
+/// </remarks>
 internal class OrderImplementation : IOrder
 {
     /// <summary>
-    /// Adds a new order to the DataSource.
-    /// Checks if an order with the same Id already exists to prevent duplicates.
+    /// Creates a new order in the data store.
     /// </summary>
-    /// <param name="item">The new order to add</param>
-    /// <exception cref="DuplicateWaitObjectException">Thrown if an order with the same Id already exists</exception>
+    /// <param name="item">The order to be created. Must have a unique ID.</param>
+    /// <exception cref="DuplicateWaitObjectException">Thrown when an order with the same ID already exists.</exception>
+    /// <remarks>
+    /// The method first checks for duplicates before adding the new order.
+    /// If the data source is null, the order will not be added.
+    /// </remarks>
     public void Create(Order item)
     {
-        // Check if an order with the same Id already exists
         if (Read(item.Id) != null)
             throw new DuplicateWaitObjectException($"Order with Id {item.Id} already exists.");
 
-        // Add the order to the list if it exists
         if (DataSource.s_Orders != null)
             DataSource.s_Orders.Add(item);
     }
 
     /// <summary>
-    /// Deletes an order by Id.
+    /// Deletes an order from the data store using its ID.
     /// </summary>
-    /// <param name="id">The Id of the order to delete</param>
-    /// <exception cref="KeyNotFoundException">Thrown if the list is null or the order is not found</exception>
+    /// <param name="id">The unique identifier of the order to delete.</param>
+    /// <exception cref="KeyNotFoundException">Thrown when either the data source is null or the specified order is not found.</exception>
+    /// <remarks>
+    /// The method performs a linear search through the orders list to find and remove the specified order.
+    /// </remarks>
     public void Delete(int id)
     {
-        // If the list is null, throw an exception
         if (DataSource.s_Orders == null)
             throw new KeyNotFoundException($"Order with Id {id} not found.");
 
-        // Search for the order by Id and remove it
         for (int i = 0; i < DataSource.s_Orders.Count; i++)
         {
             if (DataSource.s_Orders[i].Id == id)
@@ -49,29 +54,36 @@ internal class OrderImplementation : IOrder
             }
         }
 
-        // If not found, throw an exception
         throw new KeyNotFoundException($"Order with Id {id} not found.");
     }
 
     /// <summary>
-    /// Deletes all orders from the DataSource.
+    /// Removes all orders from the data store.
     /// </summary>
+    /// <remarks>
+    /// This operation is safe to call even if the data source is null.
+    /// </remarks>
     public void DeleteAll()
     {
-        // Clear the list if it exists
         if (DataSource.s_Orders != null)
             DataSource.s_Orders.Clear();
     }
 
     /// <summary>
-    /// Reads and returns an order by Id.
+    /// Retrieves an order by its unique identifier.
     /// </summary>
-    /// <param name="id">The Id of the order to read</param>
-    /// <returns>The order if found; otherwise, null</returns>
+    /// <param name="id">The ID of the order to retrieve.</param>
+    /// <returns>The matching order if found; null if not found or if the data source is null.</returns>
     public Order? Read(int id)
     {
         return DataSource.s_Orders?.FirstOrDefault(order => order.Id == id);
     }
+
+    /// <summary>
+    /// Retrieves the first order that matches the specified filter condition.
+    /// </summary>
+    /// <param name="filter">A predicate to evaluate against each order.</param>
+    /// <returns>The first matching order if found; null if no match is found or if the data source is null.</returns>
     public Order? Read(Func<Order, bool> filter)
     {
         if (DataSource.s_Orders == null)
@@ -79,12 +91,18 @@ internal class OrderImplementation : IOrder
 
         return DataSource.s_Orders.FirstOrDefault(filter);
     }
+
     /// <summary>
-    /// Returns a list of all orders.
+    /// Retrieves all orders that match the optional filter condition.
     /// </summary>
-    /// <returns>A new list containing all orders, or an empty list if none exist</returns>
+    /// <param name="filter">Optional predicate to filter orders. If null, returns all orders.</param>
+    /// <returns>An enumerable collection of orders matching the filter, or all orders if no filter is specified.</returns>
+    /// <remarks>
+    /// The method uses LINQ query syntax for filtering and selection.
+    /// If the data source is null, returns an empty enumerable.
+    /// </remarks>
     public IEnumerable<Order> ReadAll(Func<Order, bool>? filter = null)
-    => filter != null
+        => filter != null
             ? from item in DataSource.s_Orders
               where filter(item)
               select item
@@ -92,16 +110,18 @@ internal class OrderImplementation : IOrder
               select item;
 
     /// <summary>
-    /// Updates an existing order in the DataSource.
+    /// Updates an existing order in the data store.
     /// </summary>
-    /// <param name="item">The order object with updated information</param>
-    /// <exception cref="KeyNotFoundException">Thrown if the order is not found in the list</exception>
+    /// <param name="item">The order with updated information. The ID must match an existing order.</param>
+    /// <exception cref="KeyNotFoundException">Thrown when either the data source is null or the specified order is not found.</exception>
+    /// <remarks>
+    /// The method performs a linear search to find and replace the existing order with the updated version.
+    /// </remarks>
     public void Update(Order item)
     {
         if (DataSource.s_Orders == null)
             throw new KeyNotFoundException($"Order with Id {item.Id} not found.");
 
-        // Find the order by Id and update it
         for (int i = 0; i < DataSource.s_Orders.Count; i++)
         {
             if (DataSource.s_Orders[i].Id == item.Id)
@@ -111,7 +131,6 @@ internal class OrderImplementation : IOrder
             }
         }
 
-        // If not found, throw an exception
         throw new KeyNotFoundException($"Order with Id {item.Id} not found.");
     }
 }

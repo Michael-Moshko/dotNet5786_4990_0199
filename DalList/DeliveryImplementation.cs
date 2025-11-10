@@ -4,7 +4,6 @@ using DO;
 using System.Collections.Generic;
 using System.Linq;
 
-///--- I give copilot the insturctors to complete the code below --- 
 /// <summary>
 /// Implementation of the IDelivery interface for managing deliveries.
 /// Provides CRUD operations (Create, Read, Update, Delete) on a static list of deliveries.
@@ -72,6 +71,12 @@ internal class DeliveryImplementation : IDelivery
     {
         return DataSource.s_Deliveries?.FirstOrDefault(delivery => delivery.Id == id);
     }
+
+    /// <summary>
+    /// Reads and returns a delivery that matches the specified filter condition.
+    /// </summary>
+    /// <param name="filter">A function that defines the filter criteria</param>
+    /// <returns>The first delivery that matches the filter; otherwise, null</returns>
     public Delivery? Read(Func<Delivery, bool> filter)
     {
         if (DataSource.s_Deliveries == null)
@@ -79,10 +84,12 @@ internal class DeliveryImplementation : IDelivery
 
         return DataSource.s_Deliveries.FirstOrDefault(filter);
     }
+
     /// <summary>
-    /// Returns a list of all deliveries.
+    /// Returns a filtered list of all deliveries.
     /// </summary>
-    /// <returns>A new list containing all deliveries, or an empty list if none exist</returns>
+    /// <param name="filter">Optional predicate to filter the deliveries. If null, returns all deliveries.</param>
+    /// <returns>An enumerable collection of deliveries that match the filter condition</returns>
     public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? filter = null)
     => filter != null
             ? from item in DataSource.s_Deliveries
