@@ -29,7 +29,7 @@ internal class CourierImplementation : ICourier
     public void Create(Courier item)
     {
         if (Read(item.Id) != null)
-            throw new DuplicateWaitObjectException($"Courier with Id {item.Id} already exists.");
+            throw new DalAlreadyExistsException($"Courier with Id {item.Id} already exists.");
 
         if (DataSource.s_Couriers != null)
             DataSource.s_Couriers.Add(item);
@@ -49,7 +49,7 @@ internal class CourierImplementation : ICourier
     public void Delete(int id)
     {
         if (DataSource.s_Couriers == null)
-            throw new KeyNotFoundException($"Courier with Id {id} not found.");
+            throw new DalDoesNotFoundException($"Courier with Id {id} not found.");
 
         for (int i = 0; i < DataSource.s_Couriers.Count; i++)
         {
@@ -60,7 +60,8 @@ internal class CourierImplementation : ICourier
             }
         }
 
-        throw new KeyNotFoundException($"Courier with Id {id} not found.");
+        // If not found, throw an exception
+        throw new DalDoesNotFoundException($"Courier with Id {id} not found.");
     }
 
     /// <summary>
@@ -132,7 +133,7 @@ internal class CourierImplementation : ICourier
     public void Update(Courier item)
     {
         if (DataSource.s_Couriers == null)
-            throw new KeyNotFoundException($"Courier with Id {item.Id} not found.");
+            throw new DalDoesNotFoundException($"Courier with Id {item.Id} not found.");
 
         for (int i = 0; i < DataSource.s_Couriers.Count; i++)
         {
@@ -143,6 +144,7 @@ internal class CourierImplementation : ICourier
             }
         }
 
-        throw new KeyNotFoundException($"Courier with Id {item.Id} not found.");
+        // If not found, throw an exception
+        throw new DalDoesNotFoundException($"Courier with Id {item.Id} not found.");
     }
 }
