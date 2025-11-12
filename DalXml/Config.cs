@@ -35,10 +35,10 @@ namespace Dal
             get => XMLTools.GetConfigIntVal(s_data_config_xml, "ManagerId");
             set => XMLTools.SetConfigIntVal(s_data_config_xml, "ManagerId", value);
         }
-        internal static int ManagerPassword
+        internal static string ManagerPassword
         {
-            get => XMLTools.GetConfigIntVal(s_data_config_xml, "ManagerPassword");
-            set => XMLTools.SetConfigIntVal(s_data_config_xml, "ManagerPassword", value);
+            get => XMLTools.GetConfigStringVal(s_data_config_xml, "ManagerPassword");
+            set => XMLTools.SetConfigStringVal(s_data_config_xml, "ManagerPassword", value);
         }
         internal static string? CompanyAddress
         {
@@ -55,6 +55,69 @@ namespace Dal
             get => XMLTools.GetConfigDoubleVal(s_data_config_xml, "Longitude");
             set => XMLTools.SetConfigDoubleVal(s_data_config_xml, "Longitude", value);
         }
+        internal static double? MaxAirDistanceKm
+        {
+            get => XMLTools.GetConfigDoubleVal(s_data_config_xml, "MaxAirDistanceKm");
+            set => XMLTools.SetConfigDoubleVal(s_data_config_xml, "MaxAirDistanceKm", value);
+        }
+        internal static double CarAverageSpeedKmh
+        {
+            get => XMLTools.GetConfigDoubleVal(s_data_config_xml, "CarAverageSpeedKmh");
+            set => XMLTools.SetConfigDoubleVal(s_data_config_xml, "CarAverageSpeedKmh", value);
+        }
+        internal static double MotorcycleAverageSpeedKmh
+        {
+            get => XMLTools.GetConfigDoubleVal(s_data_config_xml, "MotorcycleAverageSpeedKmh");
+            set => XMLTools.SetConfigDoubleVal(s_data_config_xml, "MotorcycleAverageSpeedKmh", value);
+        }
+        internal static double BicycleAverageSpeedKmh
+        {
+            get => XMLTools.GetConfigDoubleVal(s_data_config_xml, "BicycleAverageSpeedKmh");
+            set => XMLTools.SetConfigDoubleVal(s_data_config_xml, "BicycleAverageSpeedKmh", value);
+        }
+        internal static double TruckAverageSpeedKmh
+        {
+            get => XMLTools.GetConfigDoubleVal(s_data_config_xml, "TruckAverageSpeedKmh");
+            set => XMLTools.SetConfigDoubleVal(s_data_config_xml, "TruckAverageSpeedKmh", value);
+        }
+        internal static TimeSpan MaxSupplyRange
+        {
+            get => XMLTools.GetConfigTimeSpanVal(s_data_config_xml, "MaxSupplyRange");
+            set => XMLTools.SetConfigTimeSpanVal(s_data_config_xml, "MaxSupplyRange", value);
+        }
+        internal static TimeSpan RiskRange
+        {
+            get => XMLTools.GetConfigTimeSpanVal(s_data_config_xml, "RiskRange");
+            set => XMLTools.SetConfigTimeSpanVal(s_data_config_xml, "RiskRange", value);
+        }
+        internal static TimeSpan InactivityRange
+        {
+            get => XMLTools.GetConfigTimeSpanVal(s_data_config_xml, "InactivityRange");
+            set => XMLTools.SetConfigTimeSpanVal(s_data_config_xml, "InactivityRange", value);
+        }
 
+        internal static void Reset()
+        {
+            NextOrderId = 1;
+            NextDeliveryId = 1;
+            Clock = DateTime.Now;
+            ManagerId = 0;
+            ManagerPassword = "";
 
+            CompanyAddress = null;
+            Latitude = null;
+            Longitude = null;
+            MaxAirDistanceKm = null;
+
+            CarAverageSpeedKmh = 50.0;
+            MotorcycleAverageSpeedKmh = 60.0;
+            BicycleAverageSpeedKmh = 15.0;
+            TruckAverageSpeedKmh = 40.0;
+
+            // Ranges
+            MaxSupplyRange = TimeSpan.FromHours(4);
+            RiskRange = TimeSpan.FromHours(1);
+            InactivityRange = TimeSpan.FromDays(7);
+        }
     }
+}

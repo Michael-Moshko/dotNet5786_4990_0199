@@ -1,3 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <config>
+	<NextOrderID>1</NextOrderID>
+	<NextDeliveryId>1</NextDeliveryId>
+	<Clock>41</Clock>
+	<MsnsgerId>0</MsnsgerId>
+	<ManagerPassword>""</ManagerPassword>
+	<MaxSupplyRange>4</MaxSupplyRange>
+	<RiskRange>1</RiskRange>
+	<InactivityRange>7</InactivityRange>
 </config>
