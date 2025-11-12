@@ -17,7 +17,7 @@ internal class ConfigImplementation : IConfig
     public string? ManagerPassword
     {
         get => Config.ManagerPassword;
-        set => Config.ManagerPassword = value;
+        set => Config.ManagerPassword = value !;
     }
 
     public string? CompanyAddress
