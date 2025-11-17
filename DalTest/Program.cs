@@ -17,7 +17,8 @@ internal class Program
     //private static ICourse? s_dalCourse = new CourseImlementation(); //stage 1
     //private static ILink? s_dalLink = new LinkImplementation(); //stage 1
     //private static IConfig? s_dalConfig = new ConfigImplementation(); //stage 1
-    static readonly IDal s_dal = new DalList(); //stage 2
+    //static readonly IDal s_dal = new DalList(); //stage 2
+    static readonly IDal s_dal = new DalXml(); //stage 3
 
     /// <summary>
     /// Enums for menu navigation
@@ -544,8 +545,7 @@ internal class Program
         string pwd = ReadString("Password (optional; empty=auto): ", allowEmpty: true);
         if (string.IsNullOrWhiteSpace(pwd)) pwd = $"pw{id % 1000:000}";
 
-        return new Courier(id,start) { Password = pwd, FullName = name, Email = email, PhoneNumber = phone,
-                                    CourierType = vType, MaxDistance = maxDist, IsActive = active };
+        return new Courier(id, pwd, name, phone, email, vType, start, maxDist, active);
     }
 
     /// <summary>
@@ -570,9 +570,7 @@ internal class Program
                              ?? s_dal!.Config.Clock;
         string? desc = ReadString("Description (optional): ", allowEmpty: true);
 
-        return new Order(id, orderTime) { CustomerName = custName, CustomerPhone = custPhone, Address = address,
-                                        Latitude = lat, Longitude = lon, IsBreakable = isBreakable, Weight = weight,
-                                         Description = desc};
+        return new Order(id, orderTime, lat, lon, address, desc, type, custPhone, custName, isBreakable, weight);
     }
 
     /// <summary>

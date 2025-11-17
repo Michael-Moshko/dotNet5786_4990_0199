@@ -1,3 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ArrayOfOrder>
+<ArrayOfOrder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Order>
+    <Id>0</Id>
+    <OrderTime>2025-11-17T19:24:00</OrderTime>
+    <Latitude>12345</Latitude>
+    <Longitude>54321</Longitude>
+    <Address>Tirza 18 Ramat Gan</Address>
+    <Description>5 headphones</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>0545892003</CustomerPhone>
+    <CustomerName>Yossi Moshko</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>30</Weight>
+  </Order>
 </ArrayOfOrder>

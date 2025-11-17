@@ -8,6 +8,9 @@ sealed public class DalList : IDal
     public IConfig Config { get; } = new ConfigImplementation();
     public void ResetDB()
     {
+        Order.DeleteAll();
+        Courier.DeleteAll();
+        Delivery.DeleteAll();
         Config.Reset();
     }
 }

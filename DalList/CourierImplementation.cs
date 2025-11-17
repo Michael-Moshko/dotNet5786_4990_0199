@@ -30,9 +30,7 @@ internal class CourierImplementation : ICourier
     {
         if (Read(item.Id) != null)
             throw new DalAlreadyExistsException($"Courier with Id {item.Id} already exists.");
-
-        if (DataSource.s_Couriers != null)
-            DataSource.s_Couriers.Add(item);
+        DataSource.s_Couriers?.Add(item);
     }
 
     /// <summary>
@@ -72,8 +70,7 @@ internal class CourierImplementation : ICourier
     /// </remarks>
     public void DeleteAll()
     {
-        if (DataSource.s_Couriers != null)
-            DataSource.s_Couriers.Clear();
+        DataSource.s_Couriers?.Clear();
     }
 
     /// <summary>

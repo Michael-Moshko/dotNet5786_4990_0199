@@ -16,3 +16,9 @@
     public class DalInvalidDataOperationException (string? message): Exception(message){ }
 
     public class DalXMLFileLoadCreateException (string? message): Exception(message) { }
+
+
+    /// <summary>
+    /// Exception thrown when data format is invalid or cannot be parsed.
+    /// </summary>
+    public class FormatExceptions (string? message): Exception(message) { }

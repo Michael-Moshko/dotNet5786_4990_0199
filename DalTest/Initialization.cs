@@ -249,15 +249,19 @@ public static class Initialization
             double Latitude = Latitudes[index];
             double Longitude = Longitudes[index++];
 
-            var order = new Order(Id, Bdt);
-            order.Address = Address;
-            order.Latitude = Latitude;
-            order.Longitude = Longitude;
-            order.CustomerName = CustomerName;
-            order.CustomerPhone = CustomerPhone;
-            order.IsBreakable = isBreakable;
-            order.Weight = weight;
-            order.OrderType = orderType;
+            var order = new Order(
+                Id: Id,
+                OrderTime: Bdt,
+                Latitude: Latitude,
+                Longitude: Longitude,
+                Address: Address,
+                Description: Description[index],
+                OrderType: orderType,
+                CustomerPhone: CustomerPhone,
+                CustomerName: CustomerName,
+                IsBreakable: isBreakable,
+                Weight: weight
+            );
             s_dal!.Order.Create(order);
         }
     }
@@ -384,15 +388,18 @@ public static class Initialization
             DateTime Start = new DateTime(1995, 1, 1);
             DateTime Bdt = Start.AddDays(s_rand.Next((s_dal!.Config.Clock - Start).Days));
 
-            var courier = new Courier(Id, Bdt);
-            courier.FullName = courierName;
-            courier.Email = Email;
-            courier.Password = Password;
-            courier.PhoneNumber = PhoneNumber;
-            courier.CourierType = VehicleType;
-            courier.MaxDistance = MaxDistance;
-            courier.IsActive = IsActive;
-
+            var courier = new Courier
+                (
+                  Id, 
+                  Password, 
+                  courierName, 
+                  PhoneNumber, 
+                  Email, 
+                  VehicleType, 
+                  Bdt, 
+                  MaxDistance, 
+                  IsActive
+                );
             s_dal!.Courier.Create(courier);
         }
     }
