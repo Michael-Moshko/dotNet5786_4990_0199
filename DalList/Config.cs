@@ -1,5 +1,4 @@
-﻿namespace Dal
-{
+﻿namespace Dal;
     /// <summary>
     /// Static configuration class that maintains system-wide settings and counters.
     /// </summary>
@@ -81,4 +80,4 @@
             InactivityRange = TimeSpan.FromDays(7);
         }
     }
-}
+

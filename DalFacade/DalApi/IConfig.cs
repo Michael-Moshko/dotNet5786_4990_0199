@@ -19,7 +19,7 @@ public interface IConfig
     /// <summary>
     /// Gets or sets the manager's authentication password
     /// </summary>
-    string? ManagerPassword { get; set; }
+    string ManagerPassword { get; set; }
 
     /// <summary>
     /// Gets or sets the company's physical address
