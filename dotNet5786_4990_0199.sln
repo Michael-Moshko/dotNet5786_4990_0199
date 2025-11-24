@@ -21,11 +21,15 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "xml", "xml", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 	ProjectSection(SolutionItems) = preProject
 		xml\couriers.xml = xml\couriers.xml
-		xml\dal-config.xml = xml\dal-config.xml
+		dal-config.xml = dal-config.xml
 		xml\data-config.xml = xml\data-config.xml
 		xml\deliverys.xml = xml\deliverys.xml
 		xml\orders.xml = xml\orders.xml
 	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BL", "BL\BL.csproj", "{D2719596-014E-4D34-AC1D-98EB2104DBCB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlTest", "BlTest\BlTest.csproj", "{8ED0BB5D-7E17-4043-AF8C-1F07DDE34F4E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -53,6 +57,14 @@ Global
 		{45CEFC7E-5FA3-44FD-98D8-33BDF021D84C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{45CEFC7E-5FA3-44FD-98D8-33BDF021D84C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{45CEFC7E-5FA3-44FD-98D8-33BDF021D84C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D2719596-014E-4D34-AC1D-98EB2104DBCB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D2719596-014E-4D34-AC1D-98EB2104DBCB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D2719596-014E-4D34-AC1D-98EB2104DBCB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D2719596-014E-4D34-AC1D-98EB2104DBCB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8ED0BB5D-7E17-4043-AF8C-1F07DDE34F4E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8ED0BB5D-7E17-4043-AF8C-1F07DDE34F4E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8ED0BB5D-7E17-4043-AF8C-1F07DDE34F4E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8ED0BB5D-7E17-4043-AF8C-1F07DDE34F4E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
