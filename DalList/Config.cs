@@ -1,14 +1,13 @@
 ﻿namespace Dal;
-
-/// <summary>
-/// Static configuration class that maintains system-wide settings and counters.
-/// </summary>
-internal static class Config
-{
-    /// <summary>The initial order ID value.</summary>
-    internal const int StartOrderId = 1;
-    /// <summary>The initial delivery ID value.</summary>
-    internal const int StartDeliveryId = 1;
+    /// <summary>
+    /// Static configuration class that maintains system-wide settings and counters.
+    /// </summary>
+    internal static class Config
+    {
+        /// <summary>The initial order ID value.</summary>
+        internal const int StartOrderId = 1;
+        /// <summary>The initial delivery ID value.</summary>
+        internal const int StartDeliveryId = 1;
 
     private static int s_nextOrderId = StartOrderId;
     private static int s_nextDeliveryId = StartDeliveryId;
@@ -75,9 +74,10 @@ internal static class Config
         BicycleAverageSpeedKmh = 15.0;
         TruckAverageSpeedKmh = 40.0;
 
-        // Ranges
-        MaxSupplyRange = TimeSpan.FromHours(4);
-        RiskRange = TimeSpan.FromHours(1);
-        InactivityRange = TimeSpan.FromDays(7);
+            // Ranges
+            MaxSupplyRange = TimeSpan.FromHours(4);
+            RiskRange = TimeSpan.FromHours(1);
+            InactivityRange = TimeSpan.FromDays(7);
+        }
     }
-}
+

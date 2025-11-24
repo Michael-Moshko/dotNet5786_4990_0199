@@ -31,15 +31,19 @@ public static class Initialization
     // ===== Latitude and Longitude of Jaffa Street 100, Jerusalem, Israel - approximate shop location =====
     private static double ShopLatitude = 31.7761;   // Approximate latitude
     private static double ShopLongitude = 35.2110;  // Approximate longitude
-    public static void Do(IDal dal)
+
+    //public static void Do(IDal dal) //stage2
+    public static void Do() //stage4
     {
         //s_dalCourier = dalCourier ?? throw new NullReferenceException("DAL can not be null!");//stage1
         //s_dalOrder = dalOrder ?? throw new NullReferenceException("DAL can not be null!");//stage1
         //s_dalDelivery = dalDelivery ?? throw new NullReferenceException("DAL can not be null!");//stage1
         //s_dalConfig = dalConfig ?? throw new NullReferenceException("DAL can not be null!");//stage1
-        s_dal = dal ?? throw new DalInvalidDataOperationException("DAL object can not be null!"); // stage 2
-
+        //s_dal = dal ?? throw new DalInvalidDataOperationException("DAL object can not be null!"); // stage 2
+        
+        s_dal = DalApi.Factory.Get; //stage 4
         Console.WriteLine("Reset Configuration values and List values...");
+        
         //s_dalCourier.DeleteAll();//stage1
         //s_dalOrder.DeleteAll();//stage1
         //s_dalDelivery.DeleteAll();//stage1

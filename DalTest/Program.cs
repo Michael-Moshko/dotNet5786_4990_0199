@@ -18,7 +18,8 @@ internal class Program
     //private static ILink? s_dalLink = new LinkImplementation(); //stage 1
     //private static IConfig? s_dalConfig = new ConfigImplementation(); //stage 1
     //static readonly IDal s_dal = new DalList(); //stage 2
-    static readonly IDal s_dal = new DalXml(); //stage 3
+    //static readonly IDal s_dal = new DalXml(); //stage 3
+    static readonly IDal s_dal = Factory.Get; //stage 4
 
     /// <summary>
     /// Enums for menu navigation
@@ -104,7 +105,8 @@ internal class Program
     {
         Console.WriteLine("\n-- Initialization --");
         //Initialization.Do(s_dalStudent, s_dalCourse, s_dalLink, s_dalConfig); //stage 1
-        Initialization.Do(s_dal); //stage 2
+        //Initialization.Do(s_dal); //stage 2
+        Initialization.Do(); //stage 4
 
     }
 

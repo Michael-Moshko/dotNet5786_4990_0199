@@ -2,6 +2,9 @@
 using DalApi;
 sealed public class DalXml : IDal
 {
+    private static readonly Lazy<IDal> lazyInstance = new(() => new DalXml());
+    public static IDal Instance => lazyInstance.Value;
+    private DalXml() { }
     public ICourier Courier { get; } = new CourierImplementation();
     public IConfig Config { get; } = new ConfigImplementation();
     public IOrder Order { get; } = new OrderImplementation();
