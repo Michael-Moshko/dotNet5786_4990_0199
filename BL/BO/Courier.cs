@@ -12,7 +12,9 @@ public class Courier
     public DateTime StartWorkTime { get; init; }
     public double? MaxDistance { get; set; }
     public bool IsActive { get; set; }
-
+    public int AmountOfDeliveriesMade { get; set; }
+    public int AmountOfDeliveriesMadeLate { get; set; }
+    public BO.OrderInProgress? CourierOrderInProgress { get; set; }
 
     //public override string ToString() => this.ToStringProperty();//to 7c part
 }
