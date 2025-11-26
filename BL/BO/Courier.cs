@@ -47,5 +47,5 @@ public class Courier
     /// <summary>Gets or sets the order the courier is currently delivering, if any.</summary>
     public BO.OrderInProgress? CourierOrderInProgress { get; set; }
 
-    //public override string ToString() => this.ToStringProperty();//to 7c part
+    public override string ToString() => this.ToStringProperty();
 }
