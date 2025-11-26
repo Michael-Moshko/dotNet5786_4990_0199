@@ -25,3 +25,10 @@ public enum OrderType
     Textiles,
     Electronics
 }
+
+public enum ScheduleStatus
+{
+    OnTime,
+    InRisk,
+    Late
+}
