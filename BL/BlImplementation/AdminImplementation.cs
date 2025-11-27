@@ -1,7 +1,7 @@
 ﻿using BlApi;
 namespace BlImplementation;
 
-internal class AdminImplementation
+internal class AdminImplementation : IAdmin
 {
 
 }

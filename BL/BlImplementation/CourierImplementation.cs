@@ -1,7 +1,7 @@
 ﻿using BlApi;
 namespace BlImplementation;
 
-internal class CourierImplementation
+internal class CourierImplementation : ICourier
 {
 
 }

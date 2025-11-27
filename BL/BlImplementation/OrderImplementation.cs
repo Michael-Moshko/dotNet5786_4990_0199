@@ -1,7 +1,7 @@
 ﻿using BlApi
 namespace BlImplementation;
 
-internal class OrderImplementation
+internal class OrderImplementation : IOrder
 {
 
 }
