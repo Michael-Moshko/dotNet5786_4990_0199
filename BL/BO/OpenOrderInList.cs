@@ -61,7 +61,7 @@ public class OpenOrderInList
     /// <summary>
     /// Remaining time window until the delivery deadline.
     /// </summary>
-    public TimeSpan HowManyTimeStays { get; set; }
+    public TimeSpan HowManyTimeLeft { get; set; }
 
     /// <summary>
     /// The latest acceptable delivery time (deadline) for the order.

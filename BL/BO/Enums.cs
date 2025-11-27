@@ -146,3 +146,30 @@ public enum CourierInListSortBy
     TotalOrdersDeliveredLate,
     IdOfOrderInDelivery
 }
+public enum ClosedDeliveryInListSortBy
+{
+    DeliveryId,
+    OrderId,
+    OrderType,
+    OrderAddress,
+    CourierType,
+    DeliveryDistanceByCourier,
+    DeliveryTotalTime,
+    OrderEndStatus
+}
+public enum OpenOrderInListSortBy
+{
+    CourierId,
+    OrderId,
+    OrderType,
+    Weight,
+    IsBreakable,
+    DeliveryAddress,
+    DeliveryAirDistance,
+    DeliveryDistanceByCourier,
+    ActualTimeEstimate,
+    ScheduleStatusNow,
+    HowManyTimeLeft,
+    LongestDeliveryTime
+}
+
