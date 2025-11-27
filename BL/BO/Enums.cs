@@ -113,3 +113,27 @@ public enum ScheduleStatus
     /// </summary>
     Late
 }
+public enum TimeUnit { MINUTE, HOUR, DAY, MONTH, YEAR }
+
+public enum OrderInListFilterBy
+{
+    None = 0,
+    DeliveryId,
+    OrderId,
+    OrderType,
+    OrderStatus,
+    ScheduleStatus
+}
+public enum OrderInListSortBy
+{
+    None = 0,
+    OrderId,
+    DeliveryId,
+    OrderType,
+    AirDistance,
+    OrderStatus,
+    ScheduleStatus,
+    TimeLeft,
+    CompletionTime,
+    NumberOfOrders
+}

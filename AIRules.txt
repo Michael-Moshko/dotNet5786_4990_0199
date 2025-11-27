@@ -1,0 +1,37 @@
+
+---
+rules number: 1
+
+Summary of Guidelines for Implementing Logic Helper Classes (BL) for DO Entities
+1. Interaction Between BL and DAL
+Each helper class in the Business Logic (BL) layer must contain a private field of type IDal.
+All BL methods access the data layer only via the DAL interfaces.
+BL methods receive DO objects from DAL, convert them to BO objects, and return them to the Presentation Layer (PL).
+In the opposite direction, BL methods receive BO objects from PL, convert them to DO objects, and send them to DAL for querying or updating the database.
+
+2. LINQ Usage Requirements
+You must use both types of LINQ syntax:
+Extension methods (Select, Where, GroupBy, etc.).
+LINQ query syntax (from ... where ... select ...).
+
+Query-syntax LINQ must include at least once:
+let
+select new
+Grouping (group ... by)
+Sorting (orderby)
+
+3. Restrictions
+Do NOT use foreach loops when LINQ can be used instead.
+Only allowed if LINQ cannot express the same logic.
+The BL layer must not store any objects or collections of:
+DO entities
+BO entities
+Only operations are allowed; data is stored exclusively in DAL.
+
+4. Error Handling
+Each BL method must wrap DAL calls in try/catch.
+When catching a DO exception, the BL must:
+Wrap it inside a new BO exception
+Throw the BO exception upward toward the PL.
+---
+
