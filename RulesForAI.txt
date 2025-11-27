@@ -14,10 +14,6 @@ You must use both types of LINQ syntax:
 Extension methods (Select, Where, GroupBy, etc.).
 LINQ query syntax (from ... where ... select ...).
 
-Mandatory:
-At least 4 occurrences of each type (extension and query syntax).
-Must use lambda expressions wherever appropriate.
-
 Query-syntax LINQ must include at least once:
 let
 select new
