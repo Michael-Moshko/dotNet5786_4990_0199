@@ -117,7 +117,6 @@ public enum TimeUnit { MINUTE, HOUR, DAY, MONTH, YEAR }
 
 public enum OrderInListFilterBy
 {
-    None = 0,
     DeliveryId,
     OrderId,
     OrderType,
@@ -126,7 +125,6 @@ public enum OrderInListFilterBy
 }
 public enum OrderInListSortBy
 {
-    None = 0,
     OrderId,
     DeliveryId,
     OrderType,
@@ -136,4 +134,15 @@ public enum OrderInListSortBy
     TimeLeft,
     CompletionTime,
     NumberOfOrders
+}
+
+public enum CourierInListSortBy
+{ 
+    CourierId,
+    CourierName,
+    VehicleType,
+    IsActive,
+    TotalOrdersDeliveredInTime,
+    TotalOrdersDeliveredLate,
+    IdOfOrderInDelivery
 }
