@@ -7,9 +7,9 @@ internal interface IOrder
 {
     int[] GetOrderSummary(int requesterId);
     IEnumerable<BO.OrderInList> GetOrdersList(int requesterId,
-        BO.OrderInListFilterBy? filterBy = null,
-        object? filterValue = null,
-        BO.OrderInListSortBy? sortBy = null);
+        BO.OrderInListFilterBy? filterBy,
+        object? filterValue,
+        BO.OrderInListSortBy? sortBy);
     BO.Order GetOrderDetails(int orderId, int requesterId);
     void UpdateOrderDetails(BO.Order order, int requesterId);
     void CancelOrder(int orderId, int requesterId);
@@ -20,11 +20,11 @@ internal interface IOrder
     IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesList(
         int requesterId,
         int courierId,
-        OrderType? filterByType = null,
-        BO.ClosedDeliveryInListSortBy? sortBy = null);
+        OrderType? filterByType,
+        BO.ClosedDeliveryInListSortBy? sortBy);
     IEnumerable<BO.OpenOrderInList> GetOpenOrdersForCourierSelection(
     int requesterId,                    
     int courierId,                      
     bool onlyWithinPersonalMaxDistance,
-    BO.OpenOrderInListSortBy? sortBy = null);
+    BO.OpenOrderInListSortBy? sortBy);
 }
