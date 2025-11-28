@@ -61,23 +61,23 @@
         s_nextDeliveryId = StartDeliveryId;
         Clock = DateTime.Now;
 
-        ManagerId = 0;
-        ManagerPassword = "";
+        ManagerId = 123;
+        ManagerPassword = "manager123";
 
-        CompanyAddress = null;
-        Latitude = null;
-        Longitude = null;
-        MaxAirDistanceKm = null;
+        CompanyAddress = "Jaffa 100, Jerusalem";
+        Latitude = 31.786167934785087;
+        Longitude = 35.2126803;
+        MaxAirDistanceKm = 100;
 
         CarAverageSpeedKmh = 50.0;
         MotorcycleAverageSpeedKmh = 60.0;
         BicycleAverageSpeedKmh = 15.0;
         TruckAverageSpeedKmh = 40.0;
 
-            // Ranges
-            MaxSupplyRange = TimeSpan.FromHours(4);
-            RiskRange = TimeSpan.FromHours(1);
-            InactivityRange = TimeSpan.FromDays(7);
+        // Ranges
+        MaxSupplyRange = TimeSpan.FromDays(1);
+        RiskRange = TimeSpan.FromHours(6);
+        InactivityRange = TimeSpan.FromDays(2);
         }
     }
 

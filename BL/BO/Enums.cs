@@ -173,3 +173,12 @@ public enum OpenOrderInListSortBy
     LongestDeliveryTime
 }
 
+public enum HowTheOrderIsDone
+{
+    Opened,
+    InProgress,
+    Delivered,
+    RefusedToTake,
+    Cancelled
+}
+

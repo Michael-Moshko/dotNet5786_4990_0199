@@ -30,7 +30,7 @@ public class OrderInProgress
     public string? OrderDocumentation { get; set; }
     
     /// <summary>Gets or sets the delivery destination address.</summary>
-    public string OrderAdress { get; set; }
+    public string OrderAddress { get; set; }
     
     /// <summary>Gets or sets the total weight of the order in appropriate units.</summary>
     public double OrderWeight { get; set; }
@@ -63,7 +63,7 @@ public class OrderInProgress
     public DateTime LongestDeliveryTime { get; set; }
     
     /// <summary>Gets or sets the current outcome status of the order.</summary>
-    public OrderStatus OrderStatusNow { get; set; }
+    public HowTheOrderIsDone OrderStatusNow { get; set; }
     
     /// <summary>Gets or sets whether the delivery is on schedule, at risk, or late.</summary>
     public ScheduleStatus ScheduleStatusNow { get; set; }

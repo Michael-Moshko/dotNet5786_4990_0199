@@ -15,25 +15,36 @@ internal class CourierImplementation : ICourier
 
     IEnumerable<BO.CourierInList> GetAllCouriers(int UserId, bool? IsActive, BO.CourierInListSortBy? courierInListSortBy)
     {
-        if (IsActive == null)
-            return courierInListSortBy;
+        var allCouriersInList = CourierManager.CreateEnumerableForCourierInList();
+          
+        return courierInListSortBy switch
+        {
+            BO.CourierInListSortBy.CourierId => allCouriersInList.OrderBy(c => c.CourierID),
+            BO.CourierInListSortBy.CourierName => allCouriersInList.OrderBy(c => c.CourierName),
+            BO.CourierInListSortBy.VehicleType => allCouriersInList.OrderBy(c => c.CourierType),
+            BO.CourierInListSortBy.IsActive => allCouriersInList.OrderByDescending(c => c.IsActive),
+            BO.CourierInListSortBy.TotalOrdersDeliveredInTime => allCouriersInList.OrderByDescending(c => c.TotalOrdersDeliveredInTime),
+            BO.CourierInListSortBy.TotalOrdersDeliveredLate => allCouriersInList.OrderBy(c => c.TotalOrdersDeliveredLate),
+            BO.CourierInListSortBy.IdOfOrderInDelivery => allCouriersInList.OrderBy(c => c.IdOfOrderInDelivery.HasValue).ThenBy(c => c.IdOfOrderInDelivery),
+            _ => allCouriersInList.OrderBy(c => c.CourierID)
+        };
     }
 
-    IEnumerable<BO.Courier> RequestCourier(int RequesterId, int CourierId)
+    BO.Courier? RequestCourier(int RequesterId, int CourierId)
     {
-
+        return CourierManager.CreateCourier(CourierId) ?? throw new ArgumentException("Courier not found");
     }
 
     void UpdateCourier(int RequesterId, BO.Courier courier)
     {
-
+        CourierManager.UpdateCourier(RequesterId, courier.Id, courier);
     }
     void DeleteCourier(int RequesterId, int CourierId)
     {
-
+        CourierManager.DeleteCourier(CourierId);
     }
     void AddCourier(int RequesterId, BO.Courier courier)
     {
-
+        CourierManager.AddNewCourier(courier);
     }
 }
