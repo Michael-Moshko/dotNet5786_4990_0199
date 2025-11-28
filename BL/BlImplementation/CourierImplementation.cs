@@ -4,7 +4,7 @@ namespace BlImplementation;
 
 internal class CourierImplementation : ICourier
 {
-    string TryToEnterTheSystem(string? UserName, int? UserPassword)
+    public string TryToEnterTheSystem(string? UserName, int? UserPassword)
     {
         if (UserName is null || UserPassword is null)
         {
@@ -13,7 +13,7 @@ internal class CourierImplementation : ICourier
         return CourierManager.GetUserType(UserPassword.Value);
     }
 
-    IEnumerable<BO.CourierInList> GetAllCouriers(int UserId, bool? IsActive, BO.CourierInListSortBy? courierInListSortBy)
+    public IEnumerable<BO.CourierInList> GetAllCouriers(int UserId, bool? IsActive, BO.CourierInListSortBy? courierInListSortBy)
     {
         var allCouriersInList = CourierManager.CreateEnumerableForCourierInList();
           
@@ -30,20 +30,20 @@ internal class CourierImplementation : ICourier
         };
     }
 
-    BO.Courier? RequestCourier(int RequesterId, int CourierId)
+    public BO.Courier? RequestCourier(int RequesterId, int CourierId)
     {
         return CourierManager.CreateCourier(CourierId) ?? throw new ArgumentException("Courier not found");
     }
 
-    void UpdateCourier(int RequesterId, BO.Courier courier)
+    public void UpdateCourier(int RequesterId, BO.Courier courier)
     {
         CourierManager.UpdateCourier(RequesterId, courier.Id, courier);
     }
-    void DeleteCourier(int RequesterId, int CourierId)
+    public void DeleteCourier(int RequesterId, int CourierId)
     {
         CourierManager.DeleteCourier(CourierId);
     }
-    void AddCourier(int RequesterId, BO.Courier courier)
+    public void AddCourier(int RequesterId, BO.Courier courier)
     {
         CourierManager.AddNewCourier(courier);
     }
