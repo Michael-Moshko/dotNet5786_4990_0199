@@ -390,8 +390,6 @@ internal static class CourierManager
         s_dal.Courier.Create(doCourier);
     }
 
-
-
     private static bool IsValidIsraeliId(int id)
     {
         string idStr = id.ToString();
