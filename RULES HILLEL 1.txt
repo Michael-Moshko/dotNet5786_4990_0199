@@ -1,0 +1,30 @@
+For each data entity (DO entity - not BO entity), we will define and implement a separate logical helper class for the logical management of the data entity. The helper class will contain static helper methods for:
+Repeated code (more efficient to group it into a separate method)
+Code with complex logic (more readable to extract it into a separate method)
+Code for internal use that is not part of the public interface, for example:
+A method for updating periodic status - a method that is run after each update of the system clock and checks whether there are any attributes of entities that need to be updated according to the advancement of time on the clock
+A method for performing some kind of simulation (imaging) - a method that will be run as part of the simulator built in phase 7 of the project. For example, a method that will simulate a situation of registering for courses and giving grades over time.
+The auxiliary methods that we will now implement will essentially implement all the logic of our system, they are the ones that will check logical correctness, run queries (some of them complex) before performing operations towards the data layer (DAL) to verify the validity of the operation, etc.
+
+General guidelines for defining and implementing logical auxiliary class methods for a DO data entity:
+From the implementation, calls will be made to the data layer (DAL) interface methods
+Each implementing auxiliary class will define a private field of type IDal through which the methods will refer to the various DAL interfaces and activate appropriate methods.
+The methods will refer to the lower layer through the DAL interfaces, receive DO objects from it and turn them into BO objects that they will return as a return value of the method, upwards to the PL display layer.
+And in the opposite direction, the methods will receive as parameters BO objects from the upper layer PL, will transform them into DO objects which will be sent through the DAL interfaces to query/update the database.
+When implementing the auxiliary methods, LINQ syntax must be used using the two options we learned for implementation:
+Using extension methods defined in the Enumerable class (extending the collections that inherit from IEnumerable)
+Using the linqToObject query syntax
+However, it is mandatory to use the above 2 options with at least 4 instances of each type!
+In implementing the auxiliary methods, it is forbidden to use the foreach loop in places where query syntax and/or extension methods can be used (preferably in a chain)
+That is, only if it is not possible to use them then we will approve using the foreach loop
+In implementing the auxiliary methods, it is mandatory to use lambda expressions in the appropriate places.
+In linqToObject, it is mandatory to use at least once:
+let
+select new
+grouping
+sorting
+In the BL layer, it is prohibited to hold objects or collections of objects of any type of entities (data entities or logical entities, not even BO entities) but Only actions!! The objects are stored in the DAL layer in the end.
+The methods will wrap DAL calls in a try/catch block and catch DO exceptions. DO exceptions will be sent as inner exceptions inside new BO exceptions that will be thrown upwards to the display.
+A hot recommendation - do not add using namespace BO/DO at the top of the implementation file, this is so that you are forced to specify the DO/DO namespace before each name of a logical entity type or data entity. These methods use 2 types of entities and they have identical names, so it can be very confusing. This will make it easier for you to distinguish between a logical entity and a data entity.
+For example: distinguish between BO.Student and DO.Student.
+Sometimes, while working, the namespace is added automatically, this can happen several times, a hot recommendation - always remove it.

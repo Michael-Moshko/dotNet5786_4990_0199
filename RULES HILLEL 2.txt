@@ -1,0 +1,43 @@
+General guidelines for the methods of the logical service entities
+All methods of the interfaces of all entities will receive the requester's ID in the first parameter
+If the requester is not allowed to perform the request, an exception will be thrown accordingly
+In some methods, this is only the manager
+In some methods, this is only the specific delegate
+In some methods, this is either the manager or the specific delegate
+In all implementations of the methods of the interfaces of the service of all entities:
+Only format and value broker checks will be performed as they will also be performed in the display layer later
+It is strictly forbidden to use data entity (DO) types and refer to the data layer (DAL) in any way within implementations of the interfaces of all logical service entities
+The appropriate helper methods of the appropriate XxxxManager helper classes will be invoked in order to obtain the required result
+If required, we will initialize the result before returning it
+Methods in the appropriate XxxxManager helper classes:
+They are allowed to work with DO entities and contact the DAL data layer
+They will perform all the logical checks, the logic of assembling the objects of the logical entities, and the data processing
+They will return the results (when required) as objects or general collections (<>IEnumerable) of logical entities only
+All the following instructions speak in the language of logical service entity methods, but refer to the overall functionality along with what is done in the helper methods in the corresponding XxxxManager classes that are available in the implementations of the methods of the logical service interfaces
+In each method of requesting a collection/list of objects of each logical entity:
+In requests to the data layer (ReadAll) to obtain the relevant entity details
+Compiles the collection of objects of the required logical entity from this data
+In each method of requesting details or updating details of an object or other appropriate unique methods that need data from the data layer, of each logical entity:, of each logical entity, In appropriate requests to the data layer (Read) to obtain details for the requested entity object from the appropriate data entities
+If the entity object with the required identifier does not exist in the data layer - an appropriate logical layer exception will be thrown
+In each method of requesting details of each logical entity:
+Creates (from the details received) an object of the logical entity type appropriate for return
+In each method of adding or updating details of each logical entity, the correctness of all values ??in terms of format must be checked (again - do not rely on the display layer checks). For example:
+Mobile phone - a string of exactly 10 digits starting with the digit 0
+Email in a correct structure
+Values ??of required length
+In each method of adding each logical entity, after completing all logical checks:
+From all the details received, creates the object to be returned with all the necessary information
+From the details of the logical object, creates a new object of type The corresponding data entity
+Attempts to request a new object (Create) for the corresponding entity in the data layer
+If a data entity object with the identifier already exists - an appropriate logical layer exception will be thrown
+In each method of updating details of each logical entity, after checking the correctness of the formats as above:
+The details of the corresponding data entity object must be requested from the data layer
+It must be checked that the changed values ??are allowed to be changed (depending on the requester) and that the values ??are logically correct. For example:
+For a courier: only the administrator will be able to update whether the courier is active or not
+For an order: the address has changed and is correct - a real address in the world that has longitude and latitude (following which the longitude and latitude attribute in the logical entity object will also be updated and as a result - in the corresponding data entity object)
+Creates an object of the corresponding data entity type from the data object received earlier with all the values ??changed accordingly
+Attempts to request an update (Update) of the corresponding data entity object
+In each method of each logical entity that checks the logical validity of the request - if the request is invalid - an appropriate logical exception is thrown
+For advanced stages (stage 5 and above) - in many methods that deal with updating entities that affect other screens that are currently open, it will be necessary to "notify" the relevant screens of an update so that they are updated automatically
+This is related to the use of the Observer design pattern in the display layer and the logical layer
+For example: when a handling order selection screen is open for a courier that displays the list of open orders tailored to that courier. If the shipping type and/or personal maximum distance are updated on a single courier screen - then the update method will "notify" the display layer (to the handling order selection screen) of the change, so that the display layer can update the list of orders according to the update
