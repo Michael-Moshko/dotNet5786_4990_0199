@@ -1,5 +1,8 @@
 ﻿using DalApi;
 namespace Helpers;
+/// <summary>
+/// I used copilot to all of those methods, I gave him the method signatures and what I want to do in each method
+/// </summary>
 internal static class CourierManager
 {
     private static IDal s_dal = Factory.Get; //stage 4
