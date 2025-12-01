@@ -1,110 +1,103 @@
-﻿using DalApi;
+﻿using BlApi;
+using BO;
+using DalApi;
 using DO;
 namespace Helpers;
 internal static class OrderManager
 {
     private static IDal s_dal = Factory.Get; //stage 4
 
+    private static TimeSpan CalculateTimeRemaining(int orderId)
+    {
+        // Get the order
+        var order = s_dal.Order.Read(orderId);
+        if (order is null)
+            return TimeSpan.Zero;
+
+        // Get all deliveries for this order
+        var deliveries = s_dal.Delivery
+            .ReadAll(d => d.OrderId == orderId)
+            .OrderBy(d => d.StartDeliveryTime)
+            .ToList();
+
+        // Get the last delivery (most recent)
+        var lastDelivery = deliveries.LastOrDefault();
+
+        // If no delivery exists or delivery has ended (closed order), return 00:00:00
+        if (lastDelivery is null || lastDelivery.EndDeliveryTime is not null)
+            return TimeSpan.Zero;
+
+        // For open orders, calculate time from order start time
+        DateTime maxDeliveryTime = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
+        DateTime now = AdminManager.Now;
+
+        TimeSpan remaining = maxDeliveryTime - now;
+
+        // Return zero if time has already passed
+        return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
+    }
+
     internal static BO.Order GetOrderDetails(int orderId, int requesterId)
     {
         DO.Order doOrder;
-        doOrder = s_dal.Order.Read(orderId);
+        doOrder = s_dal.Order.Read(orderId) ?? throw new Exception($"Order with id={orderId} does not exist");
+
+        // Get coordinates from address if not already set
+        var coordinatesTask = Tools.GetCoordinatesFromAddressAsync(doOrder.Address);
+        var coordinates = coordinatesTask.GetAwaiter().GetResult();
+        double latitude = doOrder.Latitude != 0 ? doOrder.Latitude : (coordinates?.Latitude ?? 0);
+        double longitude = doOrder.Longitude != 0 ? doOrder.Longitude : (coordinates?.Longitude ?? 0);
+      
         return new BO.Order()
         {
-            Id = doOrder.Id,
-            OrderTime = doOrder.OrderTime,
-            Latitude = doOrder.Latitude,
-            Longitude = doOrder.Longitude,
+            OrderId = doOrder.Id,
+            OrderOpenTime = doOrder.OrderTime,
+            Latitude = latitude,
+            Longitude = longitude,
             Address = doOrder.Address,
             Description = doOrder.Description,
             OrderType = (BO.OrderType)doOrder.OrderType,
             CustomerPhone = doOrder.CustomerPhone,
             CustomerName = doOrder.CustomerName,
             IsBreakable = doOrder.IsBreakable,
-            Weight = doOrder.Weight
+            Weight = doOrder.Weight,
+            AirDistance = Tools.CalculateAirDistance(
+                doOrder.Latitude,
+                doOrder.Longitude,
+                s_dal.Config.Latitude,
+                s_dal.Config.Longitude),
+            EstimateDeliveryTime = CalculateEstimatedDeliveryTime(orderId),
+            MaxDeliveryTime = CalculateMaxDeliveryTime(orderId),
+            OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(orderId),
+            ScheduleStatus = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(
+                s_dal.Delivery.ReadAll(d => d.OrderId == orderId)
+                .OrderBy(d => d.StartDeliveryTime)
+                .LastOrDefault()!),
+            TimeLeft = CalculateTimeRemaining(orderId),
+            DeliveriesOfThisOrder = GetDeliveriesForOrder(orderId),
         };
     }
-    internal static void UpdateOrder(BO.Order order, int requesterId)
-    {
-        DO.Order doOrder = new()
-        {
-            Id = order.Id,
-            OrderTime = order.OrderTime,
-            Latitude = order.Latitude,
-            Longitude = order.Longitude,
-            Address = order.Address,
-            Description = order.Description,
-            OrderType = (DO.OrderType)order.OrderType,
-            CustomerPhone = order.CustomerPhone,
-            CustomerName = order.CustomerName,
-            IsBreakable = order.IsBreakable,
-            Weight = order.Weight
-        };
-        s_dal.Order.Update(doOrder);
-    }
-    /**************************************************/
-    internal static void CancelOrder(int orderId, int requesterId)
-    {
-        var order = s_dal.Order.Read(orderId)
-                   ?? throw new Exception($"Order with id={orderId} does not exist");
 
-        var deliveries = s_dal.Delivery
-            .ReadAll(d => d.OrderId == orderId)
-            .OrderBy(d => d.StartDeliveryTime)
-            .ToList();
-
-        var lastDelivery = deliveries.LastOrDefault();
-
-        bool isOpen = lastDelivery is null;
-        bool isInTreatment = lastDelivery is not null && lastDelivery.EndDeliveryTime is null;
-        bool isSupplied = lastDelivery is not null && lastDelivery.Status == OrderStatus.Delivered;
-
-        if (!isOpen && !isInTreatment || isSupplied)
-            throw new Exception("Illegal cancel request: order is already closed and cannot be cancelled.");
-
-        DateTime now = AdminManager.Now;
-
-        if (isOpen)
-        {
-            var dummyDelivery = new Delivery(
-                Id: 0,                     
-                OrderId: orderId,
-                CourierId: 0,              
-                shippingType: VehicleType.Bike,
-                StartDeliveryTime: now,    
-                EndDeliveryTime: now,      
-                DelvieryDistance: null,    
-                Status: OrderStatus.Cancelled 
-            );
-
-            s_dal.Delivery.Create(dummyDelivery);
-        }
-        else 
-        {
-            var updatedDelivery = lastDelivery! with
-            {
-                EndDeliveryTime = now,          
-                Status = OrderStatus.Cancelled  
-            };
-
-            s_dal.Delivery.Update(updatedDelivery);
-        }
-
-        // requesterId כרגע לא בשימוש – בפרק הרשאות/חריגות תוסיף בדיקות לפי הת\"ז של המבקש
-    }
-    /**************************************************/
     internal static void DeleteOrder(int orderId, int requesterId)
     {
         throw new InvalidOperationException("Orders cannot be deleted from the system.");
     }
+
+
     internal static void AddOrder(BO.Order order, int requesterId)
     {
+        // Get coordinates from address if not already set
+        var coordinatesTask = Tools.GetCoordinatesFromAddressAsync(order.Address);
+        var coordinates = coordinatesTask.GetAwaiter().GetResult();
+        double latitude = order.Latitude != 0 ? order.Latitude : (coordinates?.Latitude ?? 0);
+        double longitude = order.Longitude != 0 ? order.Longitude : (coordinates?.Longitude ?? 0);
+
         DO.Order doOrder = new()
         {
-            Id = order.Id,
-            OrderTime = order.OrderTime,
-            Latitude = order.Latitude,
-            Longitude = order.Longitude,
+            Id = order.OrderId,
+            OrderTime = order.OrderOpenTime, 
+            Latitude = latitude,
+            Longitude = longitude,
             Address = order.Address,
             Description = order.Description,
             OrderType = (DO.OrderType)order.OrderType,
@@ -114,33 +107,7 @@ internal static class OrderManager
             Weight = order.Weight
         };
         s_dal.Order.Create(doOrder);
-    }
-    internal static void CompleteOrderHandling(int requesterId, int courierId, int deliveryId)
-    {
-        // 1. להביא את המשלוח מה-DAL
-        var delivery = s_dal.Delivery.Read(deliveryId)
-                      ?? throw new Exception($"Delivery with id={deliveryId} does not exist");
-
-        // 2. בדיקה שהוא שייך לשליח הנכון
-        if (delivery.CourierId != courierId)
-            throw new Exception("Courier is not allowed to complete this delivery.");
-
-        // 3. בדיקה שהמשלוח עדיין פעיל (לא הושלם / לא בוטל כבר)
-        if (delivery.EndDeliveryTime is not null)
-            throw new Exception("Delivery is already completed and cannot be completed again.");
-
-        // 4. סיום המשלוח כ'סופק' לפי שעון המערכת
-        DateTime now = AdminManager.Now;
-
-        var updated = delivery with
-        {
-            EndDeliveryTime = now,
-            Status = OrderStatus.Delivered
-        };
-
-        s_dal.Delivery.Update(updated);
-    }
-
+    }   
     internal static void ChooseOrderForTreatment(int requesterId, int courierId, int orderId)
     {
         // Step 1: Validate that the order exists
@@ -175,20 +142,378 @@ internal static class OrderManager
         // Step 6: Get current system time from AdminManager
         DateTime now = AdminManager.Now;
 
+
         // Step 7: Create a new delivery record with the order and courier
         var newDelivery = new DO.Delivery(
-            Id: 0,                                      // Will be auto-generated by Create
+            Id: 0,                                   
             OrderId: orderId,
             CourierId: courierId,
-            shippingType: courier.CourierType,          // Use courier's vehicle type
+            shippingType: (DO.VehicleType)courier.CourierType,
             StartDeliveryTime: now,                     // Entry time for handling
             EndDeliveryTime: null,                      // Not finished yet
-            DelvieryDistance: null,                     // Not determined yet
+            DelvieryDistance: courier.MaxDistance,                    
             Status: DO.OrderStatus.DeliveryFailed       // Default status, will be updated when completed
         );
 
         // Step 8: Attempt to create the delivery in the data layer
         s_dal.Delivery.Create(newDelivery);
     }
+    private static DateTime? CalculateEstimatedDeliveryTime(int orderId)
+    {
+        // Get all deliveries for this order
+        var deliveries = s_dal.Delivery
+            .ReadAll(d => d.OrderId == orderId)
+            .OrderBy(d => d.StartDeliveryTime)
+            .ToList();
 
+        // Get the last delivery (most recent)
+        var activeDelivery = deliveries.LastOrDefault();
+
+        // If no delivery exists or delivery has ended, return null
+        if (activeDelivery is null || activeDelivery.EndDeliveryTime is not null)
+            return null;
+
+        // Get the order details to calculate distance
+        var order = s_dal.Order.Read(orderId);
+        if (order is null)
+            return null;
+
+        // Calculate air distance from company to delivery location
+        double airDistanceKm = Tools.CalculateAirDistance(
+            s_dal.Config.Latitude ?? 0,
+            s_dal.Config.Longitude ?? 0,
+            order.Latitude,
+            order.Longitude);
+
+        // Get average speed based on vehicle type
+        double averageSpeedKmh = activeDelivery.shippingType switch
+        {
+            DO.VehicleType.Car => s_dal.Config.CarAverageSpeedKmh,
+            DO.VehicleType.Motorcycle => s_dal.Config.MotorcycleAverageSpeedKmh,
+            DO.VehicleType.Bike => s_dal.Config.BicycleAverageSpeedKmh,
+            DO.VehicleType.Truck => s_dal.Config.TruckAverageSpeedKmh,
+            _ => s_dal.Config.BicycleAverageSpeedKmh
+        };
+
+        // Calculate estimated time in hours
+        double estimatedHours = airDistanceKm / averageSpeedKmh;
+
+        // Add estimated time to delivery start time
+        DateTime estimatedDeliveryTime = activeDelivery.StartDeliveryTime.AddHours(estimatedHours);
+
+        return estimatedDeliveryTime;
+    }
+    private static DateTime? CalculateMaxDeliveryTime(int orderId)
+    {
+        // Get all deliveries for this order
+        var deliveries = s_dal.Delivery
+            .ReadAll(d => d.OrderId == orderId)
+            .OrderBy(d => d.StartDeliveryTime)
+            .ToList();
+
+        // Get the last delivery (most recent)
+        var activeDelivery = deliveries.LastOrDefault();
+
+        // If no delivery exists or delivery has ended, return null
+        if (activeDelivery is null || activeDelivery.EndDeliveryTime is not null)
+            return null;
+
+        // Calculate max delivery time based on start time + configured max supply range
+        DateTime maxDeliveryTime = activeDelivery.StartDeliveryTime.Add(s_dal.Config.MaxSupplyRange);
+
+        return maxDeliveryTime;
+    }
+
+    private static List<BO.DeliveryPerOrderInList> GetDeliveriesForOrder(int orderId)
+    {
+        return s_dal.Delivery
+            .ReadAll(d => d.OrderId == orderId)
+            .OrderBy(d => d.StartDeliveryTime)
+            .Select(delivery => new BO.DeliveryPerOrderInList
+            {
+                DeliveryId = delivery.Id,
+                CourierId = delivery.CourierId,
+                CourierName = s_dal.Courier.ReadAll()
+                    .FirstOrDefault(c => c.Id == delivery.CourierId)?.FullName,
+                DeliveryType = (BO.VehicleType)delivery.shippingType,
+                StartDeliverTime = delivery.StartDeliveryTime,
+                EndOrderStatus = (BO.OrderStatus?)delivery.Status,
+                EndDeliverTime = delivery.EndDeliveryTime
+            })
+            .ToList();
+    }
+    internal static int[] GetOrderSummary()
+    {
+        // Array size: 5 OrderStatus values × 3 ScheduleStatus values = 15
+        int[] summary = new int[15];
+
+        // Get all orders
+        var allOrders = s_dal.Order.ReadAll();
+
+        // Group orders by their OrderStatus and ScheduleStatus combination
+        var groupedOrders = allOrders
+            .Select(order =>
+            {
+                var deliveries = s_dal.Delivery
+                    .ReadAll(d => d.OrderId == order.Id)
+                    .OrderBy(d => d.StartDeliveryTime)
+                    .ToList();
+
+                var lastDelivery = deliveries.LastOrDefault();
+
+                var orderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id);
+                var scheduleStatus = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(lastDelivery!);
+
+                return new { OrderStatus = orderStatus, ScheduleStatus = scheduleStatus };
+            })
+            .GroupBy(x => new { x.OrderStatus, x.ScheduleStatus });
+
+        // Populate the summary array from grouped results
+        foreach (var group in groupedOrders)
+        {
+            int orderStatusIndex = (int)group.Key.OrderStatus;
+            int scheduleStatusIndex = (int)group.Key.ScheduleStatus;
+            int arrayIndex = (orderStatusIndex * 3) + scheduleStatusIndex;
+
+            summary[arrayIndex] = group.Count();
+        }
+
+        return summary;
+    }
+   
+    private static TimeSpan CalculateCompletionTime(int orderId)
+    {
+        // Get the order
+        var order = s_dal.Order.Read(orderId);
+        if (order is null)
+            return TimeSpan.Zero;
+
+        // Get all deliveries for this order
+        var deliveries = s_dal.Delivery
+            .ReadAll(d => d.OrderId == orderId)
+            .OrderBy(d => d.StartDeliveryTime)
+            .ToList();
+
+        // Get the last delivery (most recent)
+        var lastDelivery = deliveries.LastOrDefault();
+
+        // If no delivery exists or delivery hasn't ended (order is still open/in treatment), return 00:00:00
+        if (lastDelivery is null || lastDelivery.EndDeliveryTime is null)
+            return TimeSpan.Zero;
+
+        // Calculate the difference between order start time and delivery end time
+        TimeSpan completionTime = lastDelivery.EndDeliveryTime.Value - order.OrderTime;
+
+        // Ensure non-negative value
+        return completionTime > TimeSpan.Zero ? completionTime : TimeSpan.Zero;
+    }
+   
+    private static IEnumerable<BO.OrderInList> ConvertToOrderInList(IEnumerable<DO.Order> orders)
+    {
+        return orders.Select(order =>
+        {
+            // Get all deliveries for this order, sorted by start time
+            var deliveries = s_dal.Delivery
+                .ReadAll(d => d.OrderId == order.Id)
+                .OrderBy(d => d.StartDeliveryTime)
+                .ToList();
+
+            // Get the most recent delivery
+            var lastDelivery = deliveries.LastOrDefault();
+                   
+            // Build the OrderInList object
+            return new BO.OrderInList
+            {              
+                OrderId = order.Id,
+                DeliveryId = lastDelivery?.Id,
+                OrderType = (BO.OrderType)order.OrderType,
+                OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id),              
+                ScheduleStatus = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatus(order.OrderTime),
+                TimeLeft = CalculateTimeRemaining(order.Id),
+                AirDistance = Tools.CalculateAirDistance(
+                    order.Latitude,
+                    order.Longitude,
+                    s_dal.Config.Latitude ?? 0,
+                    s_dal.Config.Longitude ?? 0),
+                CompletionTime = CalculateCompletionTime(order.Id),
+                NumberOfOrders = s_dal.Delivery.ReadAll(d => d.OrderId == order.Id).Count()
+                
+            };
+        });      
+    }
+    internal static void UpdateOrderDetails(BO.Order order, int requesterId)
+    {
+        // Step 1: Validate that the order exists
+        var existingOrder = s_dal.Order.Read(order.OrderId)
+            ?? throw new Exception($"Order with id={order.OrderId} does not exist");
+
+        // Step 2: Check if requester is a courier (couriers are not allowed to update orders)
+        var isCourier = s_dal.Courier.ReadAll().Any(c => c.Id == requesterId);
+        if (isCourier)
+            throw new UnauthorizedAccessException($"Courier with id={requesterId} is not authorized to update orders");
+
+        // Step 3: Validate requester is the manager
+        if (requesterId != s_dal.Config.ManagerId)
+            throw new UnauthorizedAccessException($"User with id={requesterId} is not authorized to update orders. Only the manager can update orders.");
+
+        // Step 4: Validate that immutable fields have not been changed
+        if (order.OrderId != existingOrder.Id)
+            throw new InvalidOperationException($"Order ID cannot be changed. Original: {existingOrder.Id}, Attempted: {order.OrderId}");
+
+        if (order.OrderOpenTime != existingOrder.OrderTime)
+            throw new InvalidOperationException($"Order time cannot be changed. Original: {existingOrder.OrderTime}, Attempted: {order.OrderOpenTime}");
+
+        // Get coordinates from address if not already set
+        var coordinatesTask = Tools.GetCoordinatesFromAddressAsync(order.Address);
+        var coordinates = coordinatesTask.GetAwaiter().GetResult();
+        double latitude = order.Latitude != 0 ? order.Latitude : (coordinates?.Latitude ?? 0);
+        double longitude = order.Longitude != 0 ? order.Longitude : (coordinates?.Longitude ?? 0);
+
+        // Step 5: Create updated order with only allowed fields changed
+        var updatedOrder = new DO.Order(
+            Id: existingOrder.Id,                           // Cannot change
+            OrderTime: existingOrder.OrderTime,             // Cannot change
+            Latitude: latitude,                             // Allowed to change
+            Longitude: longitude,                           // Allowed to change
+            Address: order.Address,                         // Allowed to change
+            Description: order.Description,                 // Allowed to change
+            OrderType: (DO.OrderType)order.OrderType,       // Allowed to change
+            CustomerPhone: order.CustomerPhone,             // Allowed to change
+            CustomerName: order.CustomerName,               // Allowed to change
+            IsBreakable: order.IsBreakable,                 // Allowed to change
+            Weight: order.Weight                            // Allowed to change
+        );
+
+        // Step 6: Update the order in the DAL
+        s_dal.Order.Update(updatedOrder);
+    }
+    internal static void CancelOrder(int orderId, int requesterId)
+    {
+        // Step 1: Validate that the order exists
+        var order = s_dal.Order.Read(orderId)
+                   ?? throw new Exception($"Order with id={orderId} does not exist");
+
+        // Step 2: Get all deliveries for this order
+        var deliveries = s_dal.Delivery
+            .ReadAll(d => d.OrderId == orderId)
+            .OrderBy(d => d.StartDeliveryTime)
+            .ToList();
+
+        // Step 3: Get the last delivery (most recent)
+        var lastDelivery = deliveries.LastOrDefault();
+
+        // Step 4: Determine order state
+        bool isOpen = lastDelivery is null;
+        bool isInTreatment = lastDelivery is not null && lastDelivery.EndDeliveryTime is null;
+        bool isClosed = lastDelivery is not null && lastDelivery.EndDeliveryTime is not null;
+
+        // Step 5: If order is closed, throw exception
+        if (isClosed)
+            throw new InvalidOperationException($"Order with id={orderId} is already closed and cannot be cancelled");
+
+        // Step 6: Get current system time
+        DateTime now = AdminManager.Now;
+
+        // Step 7: Handle cancellation based on order state
+        if (isOpen)
+        {
+            // Order is open without delivery - create new delivery with cancelled status
+            var cancelledDelivery = new DO.Delivery(
+                Id: 0,                                  // Auto-generated
+                OrderId: orderId,
+                CourierId: 0,                           // No courier assigned
+                shippingType: DO.VehicleType.Bike,      // Default vehicle type
+                StartDeliveryTime: now,                 // Start and end are the same
+                EndDeliveryTime: now,                   // Immediate cancellation
+                DelvieryDistance: null,                 // No distance travelled
+                Status: DO.OrderStatus.Cancelled        // Cancelled status
+            );
+
+            s_dal.Delivery.Create(cancelledDelivery);
+        }
+        else if (isInTreatment)
+        {
+            // Order is in treatment - update existing delivery to cancelled
+            var updatedDelivery = lastDelivery! with
+            {
+                EndDeliveryTime = now,
+                Status = DO.OrderStatus.Cancelled
+            };
+
+            s_dal.Delivery.Update(updatedDelivery);
+        }
+    }
+    internal static void CompleteDelivery(int courierId, int deliveryId)
+    {
+        // Step 1: Validate that the delivery exists
+        var delivery = s_dal.Delivery.ReadAll()
+            .FirstOrDefault(d => d.Id == deliveryId)
+            ?? throw new Exception($"Delivery with id={deliveryId} does not exist");
+
+        // Step 2: Validate that the courier is assigned to this delivery
+        if (delivery.CourierId != courierId)
+            throw new UnauthorizedAccessException($"Courier with id={courierId} is not assigned to delivery with id={deliveryId}");
+
+        // Step 3: Validate that the delivery is not already completed
+        if (delivery.EndDeliveryTime is not null)
+            throw new InvalidOperationException($"Delivery with id={deliveryId} is already completed");
+
+        // Step 4: Get current system time
+        DateTime now = AdminManager.Now;
+
+        // Step 5: Update the delivery with end time and status
+        var updatedDelivery = delivery with
+        {
+            EndDeliveryTime = now,
+            Status = DO.OrderStatus.Delivered
+        };
+
+        // Step 6: Update the delivery in the data layer
+        s_dal.Delivery.Update(updatedDelivery);
+    }
+    internal static IEnumerable<BO.OrderInList> GetFilteredOrdersList(
+        BO.OrderInListFilterBy? filterBy,
+        object? filterValue)
+    {
+        // Get all orders
+        var allOrders = s_dal.Order.ReadAll();
+
+        // Filter orders that have at least one delivery
+        var ordersWithDeliveries = allOrders.Where(order =>
+            s_dal.Delivery.ReadAll(d => d.OrderId == order.Id).Any());
+
+        // Apply additional filtering based on the filter criteria
+        IEnumerable<DO.Order> filteredOrders = filterBy switch
+        {
+            BO.OrderInListFilterBy.DeliveryId when filterValue is int deliveryId =>
+                ordersWithDeliveries.Where(order =>
+                    s_dal.Delivery.ReadAll(d => d.OrderId == order.Id)
+                        .Any(d => d.Id == deliveryId)),
+
+            BO.OrderInListFilterBy.OrderType when filterValue is BO.OrderType orderType =>
+                ordersWithDeliveries.Where(order =>
+                    (BO.OrderType)order.OrderType == orderType),
+
+            BO.OrderInListFilterBy.OrderStatus when filterValue is BO.OrderStatus orderStatus =>
+                ordersWithDeliveries.Where(order =>
+                    (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id) == orderStatus),
+
+            BO.OrderInListFilterBy.ScheduleStatus when filterValue is BO.ScheduleStatus scheduleStatus =>
+                ordersWithDeliveries.Where(order =>
+                {
+                    var lastDelivery = s_dal.Delivery
+                        .ReadAll(d => d.OrderId == order.Id)
+                        .OrderBy(d => d.StartDeliveryTime)
+                        .LastOrDefault();
+                    return (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(lastDelivery!) == scheduleStatus;
+                }),
+
+            null => ordersWithDeliveries,
+
+            _ => ordersWithDeliveries
+        };
+
+        // Convert to OrderInList using the existing method
+        return ConvertToOrderInList(filteredOrders);
+    }
 }

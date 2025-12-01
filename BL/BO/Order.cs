@@ -19,7 +19,7 @@ namespace BO;
 public class Order
 {
     /// <summary>Gets the unique identifier for this order.</summary>
-    public int Id { get; init; }
+    public int OrderId { get; init; }
     
     /// <summary>Gets or sets the product category for this order.</summary>
     public OrderType OrderType { get; set;}
@@ -52,13 +52,13 @@ public class Order
     public double Weight { get; set; }
     
     /// <summary>Gets the timestamp when the order was placed.</summary>
-    public DateTime OrderTime { get; init; }
+    public DateTime OrderOpenTime { get; init; }
     
     /// <summary>Gets or sets the estimated delivery time for this order.</summary>
     public DateTime? EstimateDeliveryTime { get; set; }
     
     /// <summary>Gets or sets the maximum acceptable delivery time before the order is considered late.</summary>
-    public DateTime? MaxDelivertTime { get; set; }
+    public DateTime? MaxDeliveryTime { get; set; }
     
     /// <summary>Gets or sets the current delivery outcome status of the order.</summary>
     public OrderStatus OrderStatus { get; set; }
@@ -70,7 +70,7 @@ public class Order
     public TimeSpan TimeLeft { get; set; }
     
     /// <summary>Gets or sets the collection of all delivery attempts made for this order.</summary>
-    public List<DeliveryPerOrderInList> Deliveries { get; set; }
+    public List<DeliveryPerOrderInList>? DeliveriesOfThisOrder { get; set; }
     
-    //public override string ToString() => this.ToStringProperty();//to 7c part
+    public override string ToString() => this.ToStringProperty();//to 7c part
 }

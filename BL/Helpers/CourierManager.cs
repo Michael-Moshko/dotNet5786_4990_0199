@@ -28,14 +28,7 @@ internal static class CourierManager
         // Default case - not found
         throw new UnauthorizedAccessException("User not found or invalid credentials");
     }
-    internal static TimeSpan GetDeliveryDuration(DO.Delivery delivery)
-    {
-        if (delivery.EndDeliveryTime.HasValue)
-        {
-            return delivery.EndDeliveryTime.Value - delivery.StartDeliveryTime;
-        }
-        return TimeSpan.Zero;
-    }
+    
 
     internal static (int onTime, int late) GetDeliveryStats(int courierId)
     {
@@ -51,7 +44,7 @@ internal static class CourierManager
         
         foreach (var delivery in courierDeliveries)
         {
-            var duration = GetDeliveryDuration(delivery);
+            var duration = Tools.GetDeliveryDuration(delivery);
             
             if (duration <= maxSupplyRange)
             {
@@ -64,8 +57,6 @@ internal static class CourierManager
         } 
         return (deliveredOnTime, deliveredLate);
     }
-
-
 
     internal static BO.CourierInList CreateCourierInList(DO.Courier courier)
     {
@@ -124,7 +115,7 @@ internal static class CourierManager
             return null;
         }
         var order = s_dal.Order.Read(deliveryInProgress.OrderId);
-        var deliveryAirDistance = CalculateAirDistance(order.Latitude, order.Longitude);
+        var deliveryAirDistance = Tools.CalculateAirDistance(order.Latitude, order.Longitude, s_dal.Config.Latitude, s_dal.Config.Longitude);
 
         return new BO.OrderInProgress
         {
@@ -135,7 +126,7 @@ internal static class CourierManager
             OrderAddress = order.Address,
             OrderWeight = order.Weight,
             IsOrderBreakable = order.IsBreakable,
-            DeliveryAirDistance = CalculateAirDistance(order.Latitude, order.Longitude),
+            DeliveryAirDistance = Tools.CalculateAirDistance(order.Latitude, order.Longitude, s_dal.Config.Latitude, s_dal.Config.Longitude),
             DeliveryDistanceByCourier = deliveryInProgress.DelvieryDistance ?? 0.0, 
             DeliverName = order.CustomerName,
             DeliverPhone = order.CustomerPhone,
@@ -150,41 +141,8 @@ internal static class CourierManager
             ScheduleStatusNow = CalculateScheduleStatus(deliveryInProgress.StartDeliveryTime),
             HowManyTimeStays = CalculateTimeRemaining(deliveryInProgress.StartDeliveryTime)
         };
-    }
+    } 
     
-
-    internal static double CalculateAirDistance(double targetLatitude, double targetLongitude)
-    {
-        var companyLatitude = s_dal.Config.Latitude;
-        var companyLongitude = s_dal.Config.Longitude;
-    
-        if (!companyLatitude.HasValue || !companyLongitude.HasValue)
-        {
-            throw new InvalidOperationException("Company coordinates are not configured");
-        }
-    
-        // Haversine formula for calculating distance between two coordinates
-        const double earthRadiusKm = 6371.0;
-    
-        var dLat = DegreesToRadians(targetLatitude - companyLatitude.Value);
-        var dLon = DegreesToRadians(targetLongitude - companyLongitude.Value);
-    
-        var lat1Rad = DegreesToRadians(companyLatitude.Value);
-        var lat2Rad = DegreesToRadians(targetLatitude);
-    
-        var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
-                Math.Sin(dLon / 2) * Math.Sin(dLon / 2) * 
-                Math.Cos(lat1Rad) * Math.Cos(lat2Rad);
-    
-        var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
-    
-        return earthRadiusKm * c;
-    }
-    private static double DegreesToRadians(double degrees)
-    {
-        return degrees * Math.PI / 180.0;
-    }
-
     internal static DateTime CalculateEstimatedDeliveryTime(DateTime startTime, BO.VehicleType vehicleType, double airDistance)
     {
         var averageSpeedKmh = vehicleType switch
@@ -341,19 +299,19 @@ internal static class CourierManager
         }
         
         // Validate Israeli ID (must be 9 digits and pass checksum)
-        if (!IsValidIsraeliId(courier.Id))
+        if (!Tools.IsValidIsraeliId(courier.Id))
         {
             throw new ArgumentException($"Invalid Israeli ID: {courier.Id}");
         }
         
         // Validate Israeli phone number (starts with 0, exactly 10 digits)
-        if (!IsValidIsraeliPhone(courier.Phone))
+        if (!Tools.IsValidIsraeliPhone(courier.Phone))
         {
             throw new ArgumentException($"Invalid Israeli phone number format: {courier.Phone}. Must start with 0 and contain exactly 10 digits");
         }
         
         // Validate email format
-        if (!IsValidEmail(courier.Email))
+        if (!Tools.IsValidEmail(courier.Email))
         {
             throw new ArgumentException($"Invalid email format: {courier.Email}");
         }
@@ -388,56 +346,6 @@ internal static class CourierManager
         
         // Add to database
         s_dal.Courier.Create(doCourier);
-    }
-
-    private static bool IsValidIsraeliId(int id)
-    {
-        string idStr = id.ToString();
-        
-        // Must be exactly 9 digits
-        if (idStr.Length != 9 || !idStr.All(char.IsDigit))
-        {
-            return false;
-        }
-        
-        // Israeli ID checksum algorithm
-        int sum = 0;
-        for (int i = 0; i < 9; i++)
-        {
-            int digit = int.Parse(idStr[i].ToString());
-            int step = ((i % 2) + 1) * digit;
-            sum += step > 9 ? step - 9 : step;
-        }
-        
-        return sum % 10 == 0;
-    }
-
-    private static bool IsValidIsraeliPhone(string phone)
-    {
-        // Remove any whitespace or dashes
-        string cleanPhone = new string(phone.Where(char.IsDigit).ToArray());
-        
-        // Must start with 0 and have exactly 10 digits
-        return cleanPhone.Length == 10 && cleanPhone.StartsWith("0");
-    }
-
-    private static bool IsValidEmail(string email)
-    {
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            return false;
-        }
-        
-        try
-        {
-            // Basic email validation using regex pattern
-            var emailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
-            return System.Text.RegularExpressions.Regex.IsMatch(email, emailPattern);
-        }
-        catch
-        {
-            return false;
-        }
     }
 
     internal static void UpdateCourier(int requesterId, int courierId, BO.Courier courier)
@@ -479,13 +387,13 @@ internal static class CourierManager
         }
         
         // Validate phone number
-        if (!IsValidIsraeliPhone(courier.Phone))
+        if (!Tools.IsValidIsraeliPhone(courier.Phone))
         {
             throw new ArgumentException($"Invalid Israeli phone number format: {courier.Phone}. Must start with 0 and contain exactly 10 digits");
         }
         
         // Validate email format
-        if (!IsValidEmail(courier.Email))
+        if (!Tools.IsValidEmail(courier.Email))
         {
             throw new ArgumentException($"Invalid email format: {courier.Email}");
         }

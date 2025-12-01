@@ -7,14 +7,23 @@ namespace BlImplementation;
 internal class OrderImplementation : IOrder
 {
     public int[] GetOrderSummary(int requesterId)
-        => OrderManager.GetOrderSummary(requesterId);
+        => OrderManager.GetOrderSummary();
 
     public IEnumerable<OrderInList> GetOrdersList(
         int requesterId,
         OrderInListFilterBy? filterBy,
         object? filterValue,
         OrderInListSortBy? sortBy)
-        => OrderManager.GetOrdersList(requesterId, filterBy, filterValue, sortBy);
+    {
+        if (filterValue is not null && filterBy.HasValue)
+        {
+            return OrderManager.GetFilteredOrdersList(requesterId, filterBy.Value);
+        }
+        else
+        {
+            return OrderManager.GetSortedOrdersList(requesterId, sortBy);
+        }
+    }
 
     public Order GetOrderDetails(int orderId, int requesterId)
         => OrderManager.GetOrderDetails(orderId, requesterId);
@@ -32,7 +41,7 @@ internal class OrderImplementation : IOrder
         => OrderManager.AddOrder(order, requesterId);
 
     public void CompleteOrderHandling(int requesterId, int courierId, int deliveryId)
-        => OrderManager.CompleteOrderHandling(requesterId, courierId, deliveryId);
+        => OrderManager.CompleteDelivery(courierId, deliveryId);
 
     public void ChooseOrderForTreatment(int requesterId, int courierId, int orderId)
         => OrderManager.ChooseOrderForTreatment(requesterId, courierId, orderId);

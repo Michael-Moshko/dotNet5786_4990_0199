@@ -117,11 +117,12 @@ public enum TimeUnit { MINUTE, HOUR, DAY, MONTH, YEAR }
 
 public enum OrderInListFilterBy
 {
-    DeliveryId,
     OrderId,
+    DeliveryId,
     OrderType,
     OrderStatus,
-    ScheduleStatus
+    ScheduleStatus,
+    IsBreakable,
 }
 public enum OrderInListSortBy
 {
@@ -132,8 +133,6 @@ public enum OrderInListSortBy
     OrderStatus,
     ScheduleStatus,
     TimeLeft,
-    CompletionTime,
-    NumberOfOrders
 }
 
 public enum CourierInListSortBy

@@ -20,12 +20,12 @@ public class DeliveryPerOrderInList
     /// <summary>
     /// Gets the unique identifier for the assigned courier.
     /// </summary>
-    public int CourierId { get; init; }
+    public int? CourierId { get; init; }
     
     /// <summary>
     /// Gets the name of the courier assigned to this delivery.
     /// </summary>
-    public string CourierName { get; init; }
+    public string? CourierName { get; init; }
     
     /// <summary>
     /// Gets the type of vehicle used for this delivery.
@@ -40,12 +40,12 @@ public class DeliveryPerOrderInList
     /// <summary>
     /// Gets the final status of the order after delivery attempt.
     /// </summary>
-    public OrderStatus EndOrderStatus { get; init; }
+    public OrderStatus? EndOrderStatus { get; init; }
     
     /// <summary>
     /// Gets the date and time when the delivery was completed or ended.
     /// </summary>
-    public DateTime EndDeliverTime { get; init; }
+    public DateTime? EndDeliverTime { get; init; }
 
-    //public override string ToString() => this.ToStringProperty();//to 7c part
+    public override string ToString() => this.ToStringProperty();//to 7c part
 }
