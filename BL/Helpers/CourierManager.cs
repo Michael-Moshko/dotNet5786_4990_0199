@@ -1,4 +1,5 @@
 ﻿using DalApi;
+using System.Runtime.InteropServices;
 namespace Helpers;
 /// <summary>
 /// I used copilot to all of those methods, I gave him the method signatures and what I want to do in each method
@@ -6,8 +7,14 @@ namespace Helpers;
 internal static class CourierManager
 {
     private static IDal s_dal = Factory.Get; //stage 4
-    internal static string GetUserType(int userId)
+    internal static string GetUserType(int userId, string? userPassword)
     {
+        // Validate input
+        if (string.IsNullOrEmpty(userPassword))
+        {
+            throw new UnauthorizedAccessException("Password is required");
+        }
+        
         // Get all couriers from DAL
         var allCouriers = s_dal.Courier.ReadAll();
         
@@ -16,12 +23,24 @@ internal static class CourierManager
         
         if (courier != null)
         {
+            // Decode the stored password and compare
+            var decodedPassword = DecodePassword(courier.Password);
+            if (decodedPassword != userPassword)
+            {
+                throw new UnauthorizedAccessException("Invalid credentials");
+            }
             return "Courier";
         }
         
         // Check if the user is a manager
         if (s_dal.Config.ManagerId == userId)
         {
+            // Decode the stored manager password and compare
+            var decodedManagerPassword = DecodePassword(s_dal.Config.ManagerPassword);
+            if (decodedManagerPassword != userPassword)
+            {
+                throw new UnauthorizedAccessException("Invalid credentials");
+            }
             return "Manager";
         }
         
@@ -29,7 +48,6 @@ internal static class CourierManager
         throw new UnauthorizedAccessException("User not found or invalid credentials");
     }
     
-
     internal static (int onTime, int late) GetDeliveryStats(int courierId)
     {
         var allDeliveries = s_dal.Delivery.ReadAll();
@@ -57,7 +75,6 @@ internal static class CourierManager
         } 
         return (deliveredOnTime, deliveredLate);
     }
-
     internal static BO.CourierInList CreateCourierInList(DO.Courier courier)
     {
         var (onTime, late) = GetDeliveryStats(courier.Id);
@@ -242,7 +259,6 @@ internal static class CourierManager
         // Delivered on time with comfortable margin
         return BO.ScheduleStatus.OnTime;
     }
-
     internal static BO.HowTheOrderIsDone CalculateOrderStatus(int orderId)
     {
         // Get the delivery record for this order
@@ -429,5 +445,191 @@ internal static class CourierManager
         // Update in database
         s_dal.Courier.Update(updatedCourier);
     }
+    internal static void UpdatePassword(int courierId, string password)
+    {
+        // Validate password input
+        if (string.IsNullOrEmpty(password))
+        {
+            throw new ArgumentException("Password cannot be null or empty", nameof(password));
+        }
+        
+        // Validate password security requirements
+        if (!IsPasswordSecure(password))
+        {
+            throw new ArgumentException(
+                "Password must be at least 8 characters long and contain at least one uppercase letter, " +
+                "one lowercase letter, one digit, and one special character", 
+                nameof(password));
+        }
+        
+        // Retrieve existing courier
+        var existingCourier = s_dal.Courier.ReadAll()
+            .FirstOrDefault(c => c.Id == courierId);
+        
+        if (existingCourier == null)
+        {
+            throw new ArgumentException($"Courier with ID {courierId} does not exist");
+        }
+        
+        // Encode the new password
+        var encodedPassword = EncodePassword(password);
+        
+        // Create updated courier with new password
+        var updatedCourier = new DO.Courier(
+            Id: existingCourier.Id,
+            Password: encodedPassword,
+            FullName: existingCourier.FullName,
+            PhoneNumber: existingCourier.PhoneNumber,
+            Email: existingCourier.Email,
+            CourierType: existingCourier.CourierType,
+            StartWorkTime: existingCourier.StartWorkTime,
+            MaxDistance: existingCourier.MaxDistance,
+            IsActive: existingCourier.IsActive
+        );
+        
+        // Update in database
+        s_dal.Courier.Update(updatedCourier);
+    }
+    internal static void DeactivateInactiveCouriers()
+    {
+        var allCouriers = s_dal.Courier.ReadAll();
+        var inactivityRange = s_dal.Config.InactivityRange;
+        var currentTime = s_dal.Config.Clock;
+        
+        foreach (var courier in allCouriers)
+        {
+            // Skip already inactive couriers
+            if (!courier.IsActive)
+            {
+                continue;
+            }
+            
+            // Get all deliveries for this courier
+            var courierDeliveries = s_dal.Delivery.ReadAll()
+                .Where(d => d.CourierId == courier.Id)
+                .OrderByDescending(d => d.EndDeliveryTime ?? d.StartDeliveryTime);
+            
+            // Check if courier has an open delivery (currently working)
+            var hasOpenDelivery = courierDeliveries.Any(d => !d.EndDeliveryTime.HasValue);
+            
+            if (hasOpenDelivery)
+            {
+                // Courier is currently working, so they're active
+                continue;
+            }
+            
+            // Determine the time to compare against
+            DateTime lastActivityTime;
+            
+            var lastDelivery = courierDeliveries.FirstOrDefault();
+            if (lastDelivery != null && lastDelivery.EndDeliveryTime.HasValue)
+            {
+                // Use the end time of the last delivery
+                lastActivityTime = lastDelivery.EndDeliveryTime.Value;
+            }
+            else
+            {
+                // No deliveries made, use start work time
+                lastActivityTime = courier.StartWorkTime;
+            }
+            
+            // Calculate time since last activity
+            var timeSinceLastActivity = currentTime - lastActivityTime;
+            
+            // If inactive period exceeded, deactivate the courier
+            if (timeSinceLastActivity >= inactivityRange)
+            {
+                var updatedCourier = new DO.Courier(
+                    Id: courier.Id,
+                    Password: courier.Password,
+                    FullName: courier.FullName,
+                    PhoneNumber: courier.PhoneNumber,
+                    Email: courier.Email,
+                    CourierType: courier.CourierType,
+                    StartWorkTime: courier.StartWorkTime,
+                    MaxDistance: courier.MaxDistance,
+                    IsActive: false
+                );
+                
+                s_dal.Courier.Update(updatedCourier);
+            }
+        }
+    }
+   
+    internal static bool IsPasswordSecure(string password)
+    {
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            return false;
+        }
+        
+        // Minimum length requirement
+        if (password.Length < 8)
+        {
+            return false;
+        }
+        
+        // Check for at least one uppercase letter
+        if (!password.Any(char.IsUpper))
+        {
+            return false;
+        }
+        
+        // Check for at least one lowercase letter
+        if (!password.Any(char.IsLower))
+        {
+            return false;
+        }
+        
+        // Check for at least one digit
+        if (!password.Any(char.IsDigit))
+        {
+            return false;
+        }
+        
+        // Check for at least one special character
+        if (!password.Any(c => !char.IsLetterOrDigit(c)))
+        {
+            return false;
+        }
+        
+        return true;
+    }
+    internal static string EncodePassword(string password)
+    {
+        if (string.IsNullOrEmpty(password))
+        {
+            throw new ArgumentException("Password cannot be null or empty", nameof(password));
+        }
+        
+        // Convert password to bytes
+        var passwordBytes = System.Text.Encoding.UTF8.GetBytes(password);
+        
+        // Encode to Base64
+        return Convert.ToBase64String(passwordBytes);
+    }
+
+    internal static string DecodePassword(string encodedPassword)
+    {
+        if (string.IsNullOrEmpty(encodedPassword))
+        {
+            throw new ArgumentException("Encoded password cannot be null or empty", nameof(encodedPassword));
+        }
+        
+        try
+        {
+            // Decode from Base64
+            var passwordBytes = Convert.FromBase64String(encodedPassword);
+            
+            // Convert bytes back to string
+            return System.Text.Encoding.UTF8.GetString(passwordBytes);
+        }
+        catch (FormatException)
+        {
+            throw new ArgumentException("Invalid encoded password format", nameof(encodedPassword));
+        }
+    }
+
+
 }
 

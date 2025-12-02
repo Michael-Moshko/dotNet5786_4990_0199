@@ -23,8 +23,8 @@ internal interface IOrder
         OrderType? filterByType,
         BO.ClosedDeliveryInListSortBy? sortBy);
     IEnumerable<BO.OpenOrderInList> GetOpenOrdersForCourierSelection(
-    int requesterId,                    
-    int courierId,                      
-    bool onlyWithinPersonalMaxDistance,
-    BO.OpenOrderInListSortBy? sortBy);
+        int requesterId,
+        int courierId,
+        OrderType? orderTypeToFilterBy,
+        OpenOrderInListSortBy? sortBy);
 }

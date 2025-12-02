@@ -5,7 +5,8 @@ using DO;
 namespace Helpers;
 internal static class OrderManager
 {
-    private static IDal s_dal = Factory.Get; //stage 4
+    // Fix for CS0104: Explicitly qualify Factory to resolve ambiguity
+    private static IDal s_dal = DalApi.Factory.Get; //stage 4
 
     private static TimeSpan CalculateTimeRemaining(int orderId)
     {
@@ -43,11 +44,10 @@ internal static class OrderManager
         doOrder = s_dal.Order.Read(orderId) ?? throw new Exception($"Order with id={orderId} does not exist");
 
         // Get coordinates from address if not already set
-        var coordinatesTask = Tools.GetCoordinatesFromAddressAsync(doOrder.Address);
-        var coordinates = coordinatesTask.GetAwaiter().GetResult();
+        var coordinates = Tools.GetCoordinatesFromAddress(doOrder.Address);
         double latitude = doOrder.Latitude != 0 ? doOrder.Latitude : (coordinates?.Latitude ?? 0);
         double longitude = doOrder.Longitude != 0 ? doOrder.Longitude : (coordinates?.Longitude ?? 0);
-      
+
         return new BO.Order()
         {
             OrderId = doOrder.Id,
@@ -87,15 +87,14 @@ internal static class OrderManager
     internal static void AddOrder(BO.Order order, int requesterId)
     {
         // Get coordinates from address if not already set
-        var coordinatesTask = Tools.GetCoordinatesFromAddressAsync(order.Address);
-        var coordinates = coordinatesTask.GetAwaiter().GetResult();
+        var coordinates = Tools.GetCoordinatesFromAddress(order.Address);
         double latitude = order.Latitude != 0 ? order.Latitude : (coordinates?.Latitude ?? 0);
         double longitude = order.Longitude != 0 ? order.Longitude : (coordinates?.Longitude ?? 0);
 
         DO.Order doOrder = new()
         {
             Id = order.OrderId,
-            OrderTime = order.OrderOpenTime, 
+            OrderTime = order.OrderOpenTime,
             Latitude = latitude,
             Longitude = longitude,
             Address = order.Address,
@@ -107,7 +106,7 @@ internal static class OrderManager
             Weight = order.Weight
         };
         s_dal.Order.Create(doOrder);
-    }   
+    }
     internal static void ChooseOrderForTreatment(int requesterId, int courierId, int orderId)
     {
         // Step 1: Validate that the order exists
@@ -142,20 +141,22 @@ internal static class OrderManager
         // Step 6: Get current system time from AdminManager
         DateTime now = AdminManager.Now;
 
+        // Step 7: Calculate actual route distance based on courier vehicle type
+        double? actualDistance = CalculateActualRouteDistance(courierId, orderId);
 
-        // Step 7: Create a new delivery record with the order and courier
+        // Step 8: Create a new delivery record with the order and courier
         var newDelivery = new DO.Delivery(
-            Id: 0,                                   
+            Id: 0,
             OrderId: orderId,
             CourierId: courierId,
             shippingType: (DO.VehicleType)courier.CourierType,
             StartDeliveryTime: now,                     // Entry time for handling
             EndDeliveryTime: null,                      // Not finished yet
-            DelvieryDistance: courier.MaxDistance,                    
-            Status: DO.OrderStatus.DeliveryFailed       // Default status, will be updated when completed
+            DelvieryDistance: actualDistance,           // Use calculated route distance
+            Status: null       // Default status, will be updated when completed
         );
 
-        // Step 8: Attempt to create the delivery in the data layer
+        // Step 9: Attempt to create the delivery in the data layer
         s_dal.Delivery.Create(newDelivery);
     }
     private static DateTime? CalculateEstimatedDeliveryTime(int orderId)
@@ -280,7 +281,7 @@ internal static class OrderManager
 
         return summary;
     }
-   
+
     private static TimeSpan CalculateCompletionTime(int orderId)
     {
         // Get the order
@@ -307,7 +308,7 @@ internal static class OrderManager
         // Ensure non-negative value
         return completionTime > TimeSpan.Zero ? completionTime : TimeSpan.Zero;
     }
-   
+
     private static IEnumerable<BO.OrderInList> ConvertToOrderInList(IEnumerable<DO.Order> orders)
     {
         return orders.Select(order =>
@@ -320,14 +321,14 @@ internal static class OrderManager
 
             // Get the most recent delivery
             var lastDelivery = deliveries.LastOrDefault();
-                   
+
             // Build the OrderInList object
             return new BO.OrderInList
-            {              
+            {
                 OrderId = order.Id,
                 DeliveryId = lastDelivery?.Id,
                 OrderType = (BO.OrderType)order.OrderType,
-                OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id),              
+                OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id),
                 ScheduleStatus = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatus(order.OrderTime),
                 TimeLeft = CalculateTimeRemaining(order.Id),
                 AirDistance = Tools.CalculateAirDistance(
@@ -337,9 +338,9 @@ internal static class OrderManager
                     s_dal.Config.Longitude ?? 0),
                 CompletionTime = CalculateCompletionTime(order.Id),
                 NumberOfOrders = s_dal.Delivery.ReadAll(d => d.OrderId == order.Id).Count()
-                
+
             };
-        });      
+        });
     }
     internal static void UpdateOrderDetails(BO.Order order, int requesterId)
     {
@@ -364,8 +365,7 @@ internal static class OrderManager
             throw new InvalidOperationException($"Order time cannot be changed. Original: {existingOrder.OrderTime}, Attempted: {order.OrderOpenTime}");
 
         // Get coordinates from address if not already set
-        var coordinatesTask = Tools.GetCoordinatesFromAddressAsync(order.Address);
-        var coordinates = coordinatesTask.GetAwaiter().GetResult();
+        var coordinates = Tools.GetCoordinatesFromAddress(order.Address);
         double latitude = order.Latitude != 0 ? order.Latitude : (coordinates?.Latitude ?? 0);
         double longitude = order.Longitude != 0 ? order.Longitude : (coordinates?.Longitude ?? 0);
 
@@ -471,49 +471,176 @@ internal static class OrderManager
         // Step 6: Update the delivery in the data layer
         s_dal.Delivery.Update(updatedDelivery);
     }
-    internal static IEnumerable<BO.OrderInList> GetFilteredOrdersList(
-        BO.OrderInListFilterBy? filterBy,
-        object? filterValue)
+    internal static IEnumerable<BO.OrderInList> GetAllOrdersList()
     {
-        // Get all orders
+        // Read all orders from DAL
         var allOrders = s_dal.Order.ReadAll();
 
-        // Filter orders that have at least one delivery
-        var ordersWithDeliveries = allOrders.Where(order =>
-            s_dal.Delivery.ReadAll(d => d.OrderId == order.Id).Any());
+        // Convert to OrderInList using the existing helper method
+        return ConvertToOrderInList(allOrders);
+    }
+    internal static IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesForCourier(int courierId)
+    {
+        // Get all closed deliveries for this courier (where EndDeliveryTime is not null)
+        var closedDeliveries = s_dal.Delivery
+            .ReadAll(d => d.CourierId == courierId && d.EndDeliveryTime != null)
+            .OrderByDescending(d => d.EndDeliveryTime);
 
-        // Apply additional filtering based on the filter criteria
-        IEnumerable<DO.Order> filteredOrders = filterBy switch
+        // Convert each delivery to ClosedDeliveryInList
+        return closedDeliveries.Select(delivery =>
         {
-            BO.OrderInListFilterBy.DeliveryId when filterValue is int deliveryId =>
-                ordersWithDeliveries.Where(order =>
-                    s_dal.Delivery.ReadAll(d => d.OrderId == order.Id)
-                        .Any(d => d.Id == deliveryId)),
+            // Get the associated order
+            var order = s_dal.Order.Read(delivery.OrderId);
 
-            BO.OrderInListFilterBy.OrderType when filterValue is BO.OrderType orderType =>
-                ordersWithDeliveries.Where(order =>
-                    (BO.OrderType)order.OrderType == orderType),
+            return new BO.ClosedDeliveryInList
+            {
+                DeliveryId = delivery.Id,
+                OrderId = delivery.OrderId,
+                OrderType = order != null ? (BO.OrderType)order.OrderType : BO.OrderType.Pots,
+                OrderAddress = order?.Address ?? string.Empty,
+                DeliveryTotalTime = delivery.EndDeliveryTime!.Value - delivery.StartDeliveryTime,
+                OrderEndStatus = (BO.OrderStatus)delivery.Status,
+                CourierType = (BO.VehicleType)delivery.shippingType,
+                DeliveryDistanceByCourier = delivery.DelvieryDistance
+            };
+        });
+    }
+    internal static IEnumerable<BO.OpenOrderInList> GetOpenOrdersForCourierSelection(
+        int courierId,
+        bool onlyWithinPersonalMaxDistance)
+    {
+        // Step 1: Get courier details
+        var courier = s_dal.Courier.ReadAll()
+            .FirstOrDefault(c => c.Id == courierId)
+            ?? throw new Exception($"Courier with id={courierId} does not exist");
 
-            BO.OrderInListFilterBy.OrderStatus when filterValue is BO.OrderStatus orderStatus =>
-                ordersWithDeliveries.Where(order =>
-                    (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id) == orderStatus),
+        // Step 2: Read all orders
+        var allOrders = s_dal.Order.ReadAll();
 
-            BO.OrderInListFilterBy.ScheduleStatus when filterValue is BO.ScheduleStatus scheduleStatus =>
-                ordersWithDeliveries.Where(order =>
-                {
-                    var lastDelivery = s_dal.Delivery
-                        .ReadAll(d => d.OrderId == order.Id)
-                        .OrderBy(d => d.StartDeliveryTime)
-                        .LastOrDefault();
-                    return (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(lastDelivery!) == scheduleStatus;
-                }),
+        // Step 3: Filter orders that are in Open status
+        var openOrders = allOrders
+            .Where(order => (BO.HowTheOrderIsDone)CourierManager.CalculateOrderStatus(order.Id) == BO.HowTheOrderIsDone.Opened);
 
-            null => ordersWithDeliveries,
+        // Step 4: Filter by courier's max distance if required
+        if (onlyWithinPersonalMaxDistance)
+        {
+            openOrders = openOrders.Where(order =>
+            {
+                double airDistance = Tools.CalculateAirDistance(
+                    order.Latitude,
+                    order.Longitude,
+                    s_dal.Config.Latitude ?? 0,
+                    s_dal.Config.Longitude ?? 0);
 
-            _ => ordersWithDeliveries
+                return airDistance <= courier.MaxDistance;
+            });
+        }
+
+        // Step 5: Convert to OpenOrderInList objects
+        return openOrders.Select(order =>
+        {
+            double airDistance = Tools.CalculateAirDistance(
+                order.Latitude,
+                order.Longitude,
+                s_dal.Config.Latitude ?? 0,
+                s_dal.Config.Longitude ?? 0);
+
+            // Calculate max delivery time
+            DateTime maxDeliveryTime = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
+            DateTime now = AdminManager.Now;
+            TimeSpan timeLeft = maxDeliveryTime - now;
+            
+            // Ensure non-negative
+            timeLeft = timeLeft > TimeSpan.Zero ? timeLeft : TimeSpan.Zero;
+
+            return new BO.OpenOrderInList
+            {
+                OrderId = order.Id,
+                CourierId = courierId,
+                OrderType = (BO.OrderType)order.OrderType,
+                DeliveryAddress = order.Address,
+                DeliveryAirDistance = airDistance,
+                DeliveryDistanceByCourier = CalculateActualRouteDistance(courierId, order.Id),
+                ActualTimeEstimate = CalculateActualDeliveryTime(courierId, order.Id),
+                ScheduleStatusNow = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatus(order.OrderTime),
+                HowManyTimeLeft = timeLeft,
+                LongestDeliveryTime = maxDeliveryTime,
+                Weight = order.Weight,
+                IsBreakable = order.IsBreakable
+            };
+        });
+    }
+    private static double? CalculateActualRouteDistance(int courierId, int orderId)
+    {
+        // Step 1: Get courier details to determine vehicle type
+        var courier = s_dal.Courier.ReadAll()
+            .FirstOrDefault(c => c.Id == courierId);
+
+        if (courier is null)
+            return null;
+
+        // Step 2: Get order details to retrieve delivery coordinates
+        var order = s_dal.Order.Read(orderId);
+
+        if (order is null)
+            return null;
+
+        // Step 3: Get company coordinates from config
+        double? companyLat = s_dal.Config.Latitude;
+        double? companyLon = s_dal.Config.Longitude;
+
+        if (companyLat is null || companyLon is null)
+            return null;
+
+        // Step 4: Determine travel mode based on vehicle type
+        // Bike uses walking distance, all other vehicles use driving distance
+        bool useWalkingDistance = courier.CourierType == DO.VehicleType.Bike;
+
+        // Step 5: Calculate route distance using Tools method
+        var routeDistance = Tools.GetRouteDistances(
+            companyLat.Value,
+            companyLon.Value,
+            order.Latitude,
+            order.Longitude);
+
+        if (courier.CourierType == DO.VehicleType.Bike)
+        {
+            return routeDistance?.WalkDistance;
+        }
+        else
+        {
+            return routeDistance?.DriveDistance;
+        }
+    }
+    private static TimeSpan? CalculateActualDeliveryTime(int courierId, int orderId)
+    {
+        // Step 1: Get actual route distance
+        double? routeDistance = CalculateActualRouteDistance(courierId, orderId);
+
+        if (routeDistance is null)
+            return null;
+
+        // Step 2: Get courier details to determine vehicle type
+        var courier = s_dal.Courier.ReadAll()
+            .FirstOrDefault(c => c.Id == courierId);
+
+        if (courier is null)
+            return null;
+
+        // Step 3: Get average speed based on vehicle type
+        double averageSpeedKmh = courier.CourierType switch
+        {
+            DO.VehicleType.Car => s_dal.Config.CarAverageSpeedKmh,
+            DO.VehicleType.Motorcycle => s_dal.Config.MotorcycleAverageSpeedKmh,
+            DO.VehicleType.Bike => s_dal.Config.BicycleAverageSpeedKmh,
+            DO.VehicleType.Truck => s_dal.Config.TruckAverageSpeedKmh,
+            _ => s_dal.Config.BicycleAverageSpeedKmh
         };
 
-        // Convert to OrderInList using the existing method
-        return ConvertToOrderInList(filteredOrders);
+        // Step 4: Calculate time in hours
+        double estimatedHours = routeDistance.Value / averageSpeedKmh;
+
+        // Step 5: Convert to TimeSpan and return
+        return TimeSpan.FromHours(estimatedHours);
     }
 }

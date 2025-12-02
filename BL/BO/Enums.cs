@@ -121,8 +121,7 @@ public enum OrderInListFilterBy
     DeliveryId,
     OrderType,
     OrderStatus,
-    ScheduleStatus,
-    IsBreakable,
+    ScheduleStatus,   
 }
 public enum OrderInListSortBy
 {
@@ -150,7 +149,6 @@ public enum ClosedDeliveryInListSortBy
     DeliveryId,
     OrderId,
     OrderType,
-    OrderAddress,
     CourierType,
     DeliveryDistanceByCourier,
     DeliveryTotalTime,
@@ -161,15 +159,11 @@ public enum OpenOrderInListSortBy
     CourierId,
     OrderId,
     OrderType,
-    Weight,
+    ActualDistance,
+    AirDistance,
     IsBreakable,
-    DeliveryAddress,
-    DeliveryAirDistance,
-    DeliveryDistanceByCourier,
-    ActualTimeEstimate,
     ScheduleStatusNow,
-    HowManyTimeLeft,
-    LongestDeliveryTime
+    ActualTimeEstimate
 }
 
 public enum HowTheOrderIsDone

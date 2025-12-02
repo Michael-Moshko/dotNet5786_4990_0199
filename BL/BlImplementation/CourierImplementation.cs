@@ -4,13 +4,24 @@ namespace BlImplementation;
 
 internal class CourierImplementation : ICourier
 {
-    public string TryToEnterTheSystem(string? UserName, int? UserPassword)
+    public void ChangePassword(int courierID, string? password)
     {
-        if (UserName is null || UserPassword is null)
+        if (string.IsNullOrWhiteSpace(password))
         {
-            throw new ArgumentNullException("Username or password cannot be null");
+            throw new ArgumentException("Password cannot be null or empty");
         }
-        return CourierManager.GetUserType(UserPassword.Value);
+
+        // Send plain password to CourierManager - it will handle encoding
+        CourierManager.UpdatePassword(courierID, password);
+    }
+
+    public string TryToEnterTheSystem(int? UserId, string? UserPassword)
+    {
+        if (UserId is null || UserPassword is null)
+        {
+            throw new ArgumentNullException("User id or password cannot be null");
+        }
+        return CourierManager.GetUserType(UserId.Value, UserPassword);
     }
 
     public IEnumerable<BO.CourierInList> GetAllCouriers(int UserId, bool? IsActive, BO.CourierInListSortBy? courierInListSortBy)

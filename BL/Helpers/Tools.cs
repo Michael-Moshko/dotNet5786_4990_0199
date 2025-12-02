@@ -105,7 +105,7 @@ internal static class Tools
             return false;
         }
     }
-    internal static async Task<(double Latitude, double Longitude)?> GetCoordinatesFromAddressAsync(string address, string apiKey = "692dc97aa2d9b253356967bkm6c6a92")
+    internal static (double Latitude, double Longitude)? GetCoordinatesFromAddress(string address, string apiKey = "692dc97aa2d9b253356967bkm6c6a92")
     {
         if (string.IsNullOrWhiteSpace(address))
         {
@@ -118,14 +118,14 @@ internal static class Tools
             string encodedAddress = Uri.EscapeDataString(address);
             string url = $"https://geocode.maps.co/search?q={encodedAddress}&api_key={apiKey}";
 
-            var response = await httpClient.GetAsync(url);
+            var response = httpClient.GetAsync(url).Result;
             
             if (!response.IsSuccessStatusCode)
             {
                 return null;
             }
 
-            string jsonResponse = await response.Content.ReadAsStringAsync();
+            string jsonResponse = response.Content.ReadAsStringAsync().Result;
             
             // Parse JSON response - expecting array of results
             using var document = System.Text.Json.JsonDocument.Parse(jsonResponse);
@@ -156,5 +156,57 @@ internal static class Tools
             return null;
         }
     }
-
+    internal static (double WalkDistance, double DriveDistance)? GetRouteDistances(double lat1, double lon1, double lat2, double lon2)
+    {
+        try
+        {
+            using var httpClient = new HttpClient();
+            
+            // Get driving distance
+            string driveUrl = $"https://router.project-osrm.org/route/v1/driving/{lon1},{lat1};{lon2},{lat2}?overview=false";
+            var driveResponse = httpClient.GetAsync(driveUrl).Result;
+            
+            if (!driveResponse.IsSuccessStatusCode)
+            {
+                return null;
+            }
+            
+            string driveJsonResponse = driveResponse.Content.ReadAsStringAsync().Result;
+            using var driveDocument = System.Text.Json.JsonDocument.Parse(driveJsonResponse);
+            
+            if (!driveDocument.RootElement.TryGetProperty("routes", out var driveRoutes) || 
+                driveRoutes.GetArrayLength() == 0)
+            {
+                return null;
+            }
+            
+            double driveDistance = driveRoutes[0].GetProperty("distance").GetDouble() / 1000.0; // Convert meters to km
+            
+            // Get walking distance
+            string walkUrl = $"https://router.project-osrm.org/route/v1/foot/{lon1},{lat1};{lon2},{lat2}?overview=false";
+            var walkResponse = httpClient.GetAsync(walkUrl).Result;
+            
+            if (!walkResponse.IsSuccessStatusCode)
+            {
+                return null;
+            }
+            
+            string walkJsonResponse = walkResponse.Content.ReadAsStringAsync().Result;
+            using var walkDocument = System.Text.Json.JsonDocument.Parse(walkJsonResponse);
+            
+            if (!walkDocument.RootElement.TryGetProperty("routes", out var walkRoutes) || 
+                walkRoutes.GetArrayLength() == 0)
+            {
+                return null;
+            }
+            
+            double walkDistance = walkRoutes[0].GetProperty("distance").GetDouble() / 1000.0; // Convert meters to km
+            
+            return (walkDistance, driveDistance);
+        }
+        catch
+        {
+            return null;
+        }
+    }
 }
