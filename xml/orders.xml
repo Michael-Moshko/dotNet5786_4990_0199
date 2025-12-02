@@ -13,4 +13,17 @@
     <IsBreakable>true</IsBreakable>
     <Weight>30</Weight>
   </Order>
+  <Order>
+    <Id>325774990</Id>
+    <OrderTime>2025-12-02T23:34:46.7822593+02:00</OrderTime>
+    <Latitude>43.33333</Latitude>
+    <Longitude>43.3333</Longitude>
+    <Address>jaffa, 80, jerusalem, israel</Address>
+    <Description>tnx</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>0534851695</CustomerPhone>
+    <CustomerName>michael mosko</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>44</Weight>
+  </Order>
 </ArrayOfOrder>

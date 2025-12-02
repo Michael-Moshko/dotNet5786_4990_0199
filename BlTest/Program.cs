@@ -448,7 +448,7 @@ internal class Program
     {
         return new BO.Order
         {
-            OrderId = fixedId ?? 0,
+            OrderId = ReadInt("Order ID: "),
             OrderOpenTime = ReadDateTime("Order Open Time (yyyy-MM-dd HH:mm) [empty=now]: ", allowEmpty: true) ?? DateTime.Now,
             Address = ReadString("Address: "),
             Latitude = ReadDouble("Latitude: "),
