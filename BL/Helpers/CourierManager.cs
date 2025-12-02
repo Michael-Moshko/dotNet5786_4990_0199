@@ -6,8 +6,15 @@ namespace Helpers;
 internal static class CourierManager
 {
     private static IDal s_dal = Factory.Get; //stage 4
-    internal static string GetUserType(int userId)
+    
+    internal static string GetUserType(int userId, string? userPassword)
     {
+        // Validate input
+        if (string.IsNullOrEmpty(userPassword))
+        {
+            throw new BO.BlInvalidValueException("Password is required");
+        }
+        
         // Get all couriers from DAL
         var allCouriers = s_dal.Courier.ReadAll();
 
@@ -16,20 +23,31 @@ internal static class CourierManager
 
         if (courier != null)
         {
+            // Decode the stored password and compare
+            var decodedPassword = DecodePassword(courier.Password);
+            if (decodedPassword != userPassword)
+            {
+                throw new BO.BlInvalidValueException("Invalid credentials");
+            }
             return "Courier";
         }
 
         // Check if the user is a manager
         if (s_dal.Config.ManagerId == userId)
         {
+            // Decode the stored manager password and compare
+            var decodedManagerPassword = DecodePassword(s_dal.Config.ManagerPassword);
+            if (decodedManagerPassword != userPassword)
+            {
+                throw new BO.BlInvalidValueException("Invalid credentials");
+            }
             return "Manager";
         }
 
         // Default case - not found
-        throw new UnauthorizedAccessException("User not found or invalid credentials");
+        throw new BO.BlDoesNotExistException("User not found or invalid credentials");
     }
-
-
+    
     internal static (int onTime, int late) GetDeliveryStats(int courierId)
     {
         var allDeliveries = s_dal.Delivery.ReadAll();
@@ -57,7 +75,6 @@ internal static class CourierManager
         }
         return (deliveredOnTime, deliveredLate);
     }
-
     internal static BO.CourierInList CreateCourierInList(DO.Courier courier)
     {
         var (onTime, late) = GetDeliveryStats(courier.Id);
@@ -151,12 +168,12 @@ internal static class CourierManager
             BO.VehicleType.Motorcycle => s_dal.Config.MotorcycleAverageSpeedKmh,
             BO.VehicleType.Car => s_dal.Config.CarAverageSpeedKmh,
             BO.VehicleType.Truck => s_dal.Config.TruckAverageSpeedKmh,
-            _ => throw new ArgumentException($"Unknown vehicle type: {vehicleType}")
+            _ => throw new BO.BlWrongEnumException($"Unknown vehicle type: {vehicleType}")
         };
 
         if (averageSpeedKmh <= 0)
         {
-            throw new InvalidOperationException($"Invalid average speed configured for {vehicleType}");
+            throw new BO.BlInvalidValueException($"Invalid average speed configured for {vehicleType}");
         }
 
         var travelTimeHours = airDistance / averageSpeedKmh;
@@ -242,7 +259,6 @@ internal static class CourierManager
         // Delivered on time with comfortable margin
         return BO.ScheduleStatus.OnTime;
     }
-
     internal static BO.HowTheOrderIsDone CalculateOrderStatus(int orderId)
     {
         // Get the delivery record for this order
@@ -280,13 +296,25 @@ internal static class CourierManager
 
         if (courierDeliveries.Any())
         {
-            throw new InvalidOperationException(
+            throw new BO.BlInvalidActionException(
                 $"Cannot delete courier {courierId}. Courier has delivery history or active deliveries.");
         }
 
         // If no deliveries exist, proceed with deletion
-        s_dal.Courier.Delete(courierId);
+        try
+        {
+            s_dal.Courier.Delete(courierId);
+        }
+        catch (DO.DalDoesNotFoundException ex)
+        {
+            throw new BO.BlDoesNotExistException($"Courier with ID {courierId} does not exist", ex);
+        }
+        catch (Exception ex)
+        {
+            throw new BO.BlInvalidActionException($"Failed to delete courier with ID {courierId}: {ex.Message}", ex);
+        }
     }
+    
     internal static void AddNewCourier(BO.Courier courier)
     {
         // Check if courier with same ID already exists
@@ -295,25 +323,25 @@ internal static class CourierManager
 
         if (existingCourier != null)
         {
-            throw new InvalidOperationException($"Courier with ID {courier.Id} already exists");
+            throw new BO.BlAlreadyExistsException($"Courier with ID {courier.Id} already exists");
         }
 
         // Validate Israeli ID (must be 9 digits and pass checksum)
         if (!Tools.IsValidIsraeliId(courier.Id))
         {
-            throw new ArgumentException($"Invalid Israeli ID: {courier.Id}");
+            throw new BO.BlInvalidValueException($"Invalid Israeli ID: {courier.Id}");
         }
 
         // Validate Israeli phone number (starts with 0, exactly 10 digits)
         if (!Tools.IsValidIsraeliPhone(courier.Phone))
         {
-            throw new ArgumentException($"Invalid Israeli phone number format: {courier.Phone}. Must start with 0 and contain exactly 10 digits");
+            throw new BO.BlInvalidValueException($"Invalid Israeli phone number format: {courier.Phone}. Must start with 0 and contain exactly 10 digits");
         }
 
         // Validate email format
         if (!Tools.IsValidEmail(courier.Email))
         {
-            throw new ArgumentException($"Invalid email format: {courier.Email}");
+            throw new BO.BlInvalidValueException($"Invalid email format: {courier.Email}");
         }
 
         // Validate max distance
@@ -321,13 +349,13 @@ internal static class CourierManager
         {
             if (courier.MaxDistance.Value < 0)
             {
-                throw new ArgumentException("Maximum distance cannot be negative");
+                throw new BO.BlInvalidValueException("Maximum distance cannot be negative");
             }
 
             var configMaxDistance = s_dal.Config.MaxAirDistanceKm;
             if (configMaxDistance.HasValue && courier.MaxDistance.Value > configMaxDistance.Value)
             {
-                throw new ArgumentException($"Maximum distance ({courier.MaxDistance.Value} km) exceeds system limit ({configMaxDistance.Value} km)");
+                throw new BO.BlInvalidValueException($"Maximum distance ({courier.MaxDistance.Value} km) exceeds system limit ({configMaxDistance.Value} km)");
             }
         }
 
@@ -345,7 +373,18 @@ internal static class CourierManager
         );
 
         // Add to database
-        s_dal.Courier.Create(doCourier);
+        try
+        {
+            s_dal.Courier.Create(doCourier);
+        }
+        catch (DO.DalAlreadyExistsException ex)
+        {
+            throw new BO.BlAlreadyExistsException($"Courier with ID {courier.Id} already exists", ex);
+        }
+        catch (Exception ex)
+        {
+            throw new BO.BlInvalidActionException($"Failed to create courier: {ex.Message}", ex);
+        }
     }
 
     internal static void UpdateCourier(int requesterId, int courierId, BO.Courier courier)
@@ -356,13 +395,13 @@ internal static class CourierManager
 
         if (existingCourier == null)
         {
-            throw new ArgumentException($"Courier with ID {courierId} does not exist");
+            throw new BO.BlDoesNotExistException($"Courier with ID {courierId} does not exist");
         }
 
         // Verify the courier object's ID matches the target ID
         if (courier.Id != courierId)
         {
-            throw new ArgumentException($"Cannot change courier ID from {courierId} to {courier.Id}");
+            throw new BO.BlInvalidValueException($"Cannot change courier ID from {courierId} to {courier.Id}");
         }
 
         // Check authorization and restricted fields
@@ -371,31 +410,31 @@ internal static class CourierManager
 
         if (!isManager && !isCourier)
         {
-            throw new UnauthorizedAccessException("Only the courier themselves or a manager can update courier details");
+            throw new BO.BlInvalidActionException("Only the courier themselves or a manager can update courier details");
         }
 
         // Check for attempts to modify restricted fields
         if (courier.StartWorkTime != existingCourier.StartWorkTime)
         {
-            throw new UnauthorizedAccessException("Cannot modify StartWorkTime");
+            throw new BO.BlInvalidActionException("Cannot modify StartWorkTime");
         }
 
         // Couriers cannot modify their own IsActive status
         if (isCourier && !isManager && courier.IsActive != existingCourier.IsActive)
         {
-            throw new UnauthorizedAccessException("Couriers cannot modify their own IsActive status");
+            throw new BO.BlInvalidActionException("Couriers cannot modify their own IsActive status");
         }
 
         // Validate phone number
         if (!Tools.IsValidIsraeliPhone(courier.Phone))
         {
-            throw new ArgumentException($"Invalid Israeli phone number format: {courier.Phone}. Must start with 0 and contain exactly 10 digits");
+            throw new BO.BlInvalidValueException($"Invalid Israeli phone number format: {courier.Phone}. Must start with 0 and contain exactly 10 digits");
         }
 
         // Validate email format
         if (!Tools.IsValidEmail(courier.Email))
         {
-            throw new ArgumentException($"Invalid email format: {courier.Email}");
+            throw new BO.BlInvalidValueException($"Invalid email format: {courier.Email}");
         }
 
         // Validate max distance
@@ -403,13 +442,13 @@ internal static class CourierManager
         {
             if (courier.MaxDistance.Value < 0)
             {
-                throw new ArgumentException("Maximum distance cannot be negative");
+                throw new BO.BlInvalidValueException("Maximum distance cannot be negative");
             }
 
             var configMaxDistance = s_dal.Config.MaxAirDistanceKm;
             if (configMaxDistance.HasValue && courier.MaxDistance.Value > configMaxDistance.Value)
             {
-                throw new ArgumentException($"Maximum distance ({courier.MaxDistance.Value} km) exceeds system limit ({configMaxDistance.Value} km)");
+                throw new BO.BlInvalidValueException($"Maximum distance ({courier.MaxDistance.Value} km) exceeds system limit ({configMaxDistance.Value} km)");
             }
         }
 
@@ -427,9 +466,227 @@ internal static class CourierManager
         );
 
         // Update in database
-        s_dal.Courier.Update(updatedCourier);
+        try
+        {
+            s_dal.Courier.Update(updatedCourier);
+        }
+        catch (DO.DalDoesNotFoundException ex)
+        {
+            throw new BO.BlDoesNotExistException($"Courier with ID {courierId} does not exist", ex);
+        }
+        catch (Exception ex)
+        {
+            throw new BO.BlInvalidActionException($"Failed to update courier with ID {courierId}: {ex.Message}", ex);
+        }
     }
-    internal static void PeriodicCouriersUpdates(DateTime oldClock, DateTime newClock)
+    
+    internal static void UpdatePassword(int courierId, string password)
     {
+        // Validate password input
+        if (string.IsNullOrEmpty(password))
+        {
+            throw new BO.BlInvalidValueException("Password cannot be null or empty");
+        }
+        
+        // Validate password security requirements
+        if (!IsPasswordSecure(password))
+        {
+            throw new BO.BlInvalidValueException(
+                "Password must be at least 8 characters long and contain at least one uppercase letter, " +
+                "one lowercase letter, one digit, and one special character");
+        }
+        
+        // Retrieve existing courier
+        var existingCourier = s_dal.Courier.ReadAll()
+            .FirstOrDefault(c => c.Id == courierId);
+        
+        if (existingCourier == null)
+        {
+            throw new BO.BlDoesNotExistException($"Courier with ID {courierId} does not exist");
+        }
+        
+        // Encode the new password
+        var encodedPassword = EncodePassword(password);
+        
+        // Create updated courier with new password
+        var updatedCourier = new DO.Courier(
+            Id: existingCourier.Id,
+            Password: encodedPassword,
+            FullName: existingCourier.FullName,
+            PhoneNumber: existingCourier.PhoneNumber,
+            Email: existingCourier.Email,
+            CourierType: existingCourier.CourierType,
+            StartWorkTime: existingCourier.StartWorkTime,
+            MaxDistance: existingCourier.MaxDistance,
+            IsActive: existingCourier.IsActive
+        );
+        
+        // Update in database
+        try
+        {
+            s_dal.Courier.Update(updatedCourier);
+        }
+        catch (DO.DalDoesNotFoundException ex)
+        {
+            throw new BO.BlDoesNotExistException($"Courier with ID {courierId} does not exist", ex);
+        }
+        catch (Exception ex)
+        {
+            throw new BO.BlInvalidActionException($"Failed to update password for courier with ID {courierId}: {ex.Message}", ex);
+        }
     }
+    
+    internal static void DeactivateInactiveCouriers()
+    {
+        var allCouriers = s_dal.Courier.ReadAll();
+        var inactivityRange = s_dal.Config.InactivityRange;
+        var currentTime = s_dal.Config.Clock;
+        
+        foreach (var courier in allCouriers)
+        {
+            // Skip already inactive couriers
+            if (!courier.IsActive)
+            {
+                continue;
+            }
+            
+            // Get all deliveries for this courier
+            var courierDeliveries = s_dal.Delivery.ReadAll()
+                .Where(d => d.CourierId == courier.Id)
+                .OrderByDescending(d => d.EndDeliveryTime ?? d.StartDeliveryTime);
+            
+            // Check if courier has an open delivery (currently working)
+            var hasOpenDelivery = courierDeliveries.Any(d => !d.EndDeliveryTime.HasValue);
+            
+            if (hasOpenDelivery)
+            {
+                // Courier is currently working, so they're active
+                continue;
+            }
+            
+            // Determine the time to compare against
+            DateTime lastActivityTime;
+            
+            var lastDelivery = courierDeliveries.FirstOrDefault();
+            if (lastDelivery != null && lastDelivery.EndDeliveryTime.HasValue)
+            {
+                // Use the end time of the last delivery
+                lastActivityTime = lastDelivery.EndDeliveryTime.Value;
+            }
+            else
+            {
+                // No deliveries made, use start work time
+                lastActivityTime = courier.StartWorkTime;
+            }
+            
+            // Calculate time since last activity
+            var timeSinceLastActivity = currentTime - lastActivityTime;
+            
+            // If inactive period exceeded, deactivate the courier
+            if (timeSinceLastActivity >= inactivityRange)
+            {
+                var updatedCourier = new DO.Courier(
+                    Id: courier.Id,
+                    Password: courier.Password,
+                    FullName: courier.FullName,
+                    PhoneNumber: courier.PhoneNumber,
+                    Email: courier.Email,
+                    CourierType: courier.CourierType,
+                    StartWorkTime: courier.StartWorkTime,
+                    MaxDistance: courier.MaxDistance,
+                    IsActive: false
+                );
+                
+                try
+                {
+                    s_dal.Courier.Update(updatedCourier);
+                }
+                catch (DO.DalDoesNotFoundException ex)
+                {
+                    throw new BO.BlDoesNotExistException($"Courier with ID {courier.Id} does not exist", ex);
+                }
+                catch (Exception ex)
+                {
+                    throw new BO.BlInvalidActionException($"Failed to deactivate courier with ID {courier.Id}: {ex.Message}", ex);
+                }
+            }
+        }
+    }
+   
+    internal static bool IsPasswordSecure(string password)
+    {
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            return false;
+        }
+        
+        // Minimum length requirement
+        if (password.Length < 8)
+        {
+            return false;
+        }
+        
+        // Check for at least one uppercase letter
+        if (!password.Any(char.IsUpper))
+        {
+            return false;
+        }
+        
+        // Check for at least one lowercase letter
+        if (!password.Any(char.IsLower))
+        {
+            return false;
+        }
+        
+        // Check for at least one digit
+        if (!password.Any(char.IsDigit))
+        {
+            return false;
+        }
+        
+        // Check for at least one special character
+        if (!password.Any(c => !char.IsLetterOrDigit(c)))
+        {
+            return false;
+        }
+        
+        return true;
+    }
+    internal static string EncodePassword(string password)
+    {
+        if (string.IsNullOrEmpty(password))
+        {
+            throw new BO.BlInvalidValueException("Password cannot be null or empty");
+        }
+        
+        // Convert password to bytes
+        var passwordBytes = System.Text.Encoding.UTF8.GetBytes(password);
+        
+        // Encode to Base64
+        return Convert.ToBase64String(passwordBytes);
+    }
+
+    internal static string DecodePassword(string encodedPassword)
+    {
+        if (string.IsNullOrEmpty(encodedPassword))
+        {
+            throw new BO.BlInvalidValueException("Encoded password cannot be null or empty");
+        }
+        
+        try
+        {
+            // Decode from Base64
+            var passwordBytes = Convert.FromBase64String(encodedPassword);
+            
+            // Convert bytes back to string
+            return System.Text.Encoding.UTF8.GetString(passwordBytes);
+        }
+        catch (FormatException)
+        {
+            throw new BO.BlInvalidValueException("Invalid encoded password format");
+        }
+    }
+
+
 }
+

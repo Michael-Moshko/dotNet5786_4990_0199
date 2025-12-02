@@ -20,7 +20,7 @@ public record class Delivery
     DateTime? EndDeliveryTime,  // Time when delivery ended (nullable)
     double? DelvieryDistance,   // Distance covered during delivery in kilometers (nullable)
 
-    OrderStatus Status          // Current status of the delivery (e.g., Delivered, Failed)
+    OrderStatus? Status          // Current status of the delivery (e.g., Delivered, Failed)
 )
 {   
     public Delivery()

@@ -61,7 +61,7 @@
         s_nextDeliveryId = StartDeliveryId;
         Clock = DateTime.Now;
 
-        ManagerId = 123;
+        ManagerId = 1234;
         ManagerPassword = "manager123";
 
         CompanyAddress = "Jaffa 100, Jerusalem";
@@ -77,7 +77,7 @@
         // Ranges
         MaxSupplyRange = TimeSpan.FromDays(1);
         RiskRange = TimeSpan.FromHours(6);
-        InactivityRange = TimeSpan.FromDays(2);
+        InactivityRange = TimeSpan.FromDays(4);
         }
     }
 
