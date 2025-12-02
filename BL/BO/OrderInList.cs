@@ -6,7 +6,7 @@ namespace BO;
 /// Represents a summary view of an order within a list context.
 /// Contains essential order information including delivery tracking, timing metrics, and status indicators.
 /// </summary>
-internal class OrderInList
+public class OrderInList
 {
     /// <summary>
     /// Gets the unique identifier of the delivery associated with this order, if assigned.

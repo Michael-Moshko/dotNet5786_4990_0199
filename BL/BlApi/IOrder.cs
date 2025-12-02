@@ -3,7 +3,7 @@ using BO;
 
 namespace BlApi;
 
-internal interface IOrder
+public interface IOrder
 {
     int[] GetOrderSummary(int requesterId);
     IEnumerable<BO.OrderInList> GetOrdersList(int requesterId,

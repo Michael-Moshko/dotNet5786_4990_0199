@@ -2,10 +2,12 @@
 using BO;
 using DalApi;
 using DO;
+
 namespace Helpers;
+
 internal static class OrderManager
 {
-    private static IDal s_dal = Factory.Get; //stage 4
+    private static IDal s_dal = DalApi.Factory.Get; //stage 4
 
     private static TimeSpan CalculateTimeRemaining(int orderId)
     {
@@ -40,14 +42,14 @@ internal static class OrderManager
     internal static BO.Order GetOrderDetails(int orderId, int requesterId)
     {
         DO.Order doOrder;
-        doOrder = s_dal.Order.Read(orderId) ?? throw new Exception($"Order with id={orderId} does not exist");
+        doOrder = s_dal.Order.Read(orderId) ?? throw new BO.BlDoesNotExistException($"Order with id={orderId} does not exist");
 
         // Get coordinates from address if not already set
         var coordinatesTask = Tools.GetCoordinatesFromAddressAsync(doOrder.Address);
         var coordinates = coordinatesTask.GetAwaiter().GetResult();
         double latitude = doOrder.Latitude != 0 ? doOrder.Latitude : (coordinates?.Latitude ?? 0);
         double longitude = doOrder.Longitude != 0 ? doOrder.Longitude : (coordinates?.Longitude ?? 0);
-      
+
         return new BO.Order()
         {
             OrderId = doOrder.Id,
@@ -64,8 +66,8 @@ internal static class OrderManager
             AirDistance = Tools.CalculateAirDistance(
                 doOrder.Latitude,
                 doOrder.Longitude,
-                s_dal.Config.Latitude,
-                s_dal.Config.Longitude),
+                s_dal.Config.Latitude ?? 0,
+                s_dal.Config.Longitude ?? 0),
             EstimateDeliveryTime = CalculateEstimatedDeliveryTime(orderId),
             MaxDeliveryTime = CalculateMaxDeliveryTime(orderId),
             OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(orderId),
@@ -80,9 +82,9 @@ internal static class OrderManager
 
     internal static void DeleteOrder(int orderId, int requesterId)
     {
-        throw new InvalidOperationException("Orders cannot be deleted from the system.");
+        // כרגע לא מאפשרים מחיקת הזמנות בכלל – זה כלל עסקי, ולכן חריגת BL לוגית
+        throw new BO.BlInvalidActionException("Orders cannot be deleted from the system.");
     }
-
 
     internal static void AddOrder(BO.Order order, int requesterId)
     {
@@ -95,7 +97,7 @@ internal static class OrderManager
         DO.Order doOrder = new()
         {
             Id = order.OrderId,
-            OrderTime = order.OrderOpenTime, 
+            OrderTime = order.OrderOpenTime,
             Latitude = latitude,
             Longitude = longitude,
             Address = order.Address,
@@ -106,18 +108,20 @@ internal static class OrderManager
             IsBreakable = order.IsBreakable,
             Weight = order.Weight
         };
+
         s_dal.Order.Create(doOrder);
-    }   
+    }
+
     internal static void ChooseOrderForTreatment(int requesterId, int courierId, int orderId)
     {
         // Step 1: Validate that the order exists
         var order = s_dal.Order.Read(orderId)
-                   ?? throw new Exception($"Order with id={orderId} does not exist");
+                   ?? throw new BO.BlDoesNotExistException($"Order with id={orderId} does not exist");
 
         // Step 2: Validate that the courier exists
         var courier = s_dal.Courier.ReadAll()
                      .FirstOrDefault(c => c.Id == courierId)
-                     ?? throw new Exception($"Courier with id={courierId} does not exist");
+                     ?? throw new BO.BlDoesNotExistException($"Courier with id={courierId} does not exist");
 
         // Step 3: Check all deliveries for this order to determine its current state
         var deliveries = s_dal.Delivery
@@ -134,30 +138,30 @@ internal static class OrderManager
 
         // Step 5: Validate that order is open (not in treatment and not closed)
         if (isInTreatment)
-            throw new Exception($"Order with id={orderId} is already in treatment and cannot be selected");
+            throw new BO.BlInvalidActionException($"Order with id={orderId} is already in treatment and cannot be selected");
 
         if (isClosed)
-            throw new Exception($"Order with id={orderId} is already closed and cannot be selected for treatment");
+            throw new BO.BlInvalidActionException($"Order with id={orderId} is already closed and cannot be selected for treatment");
 
         // Step 6: Get current system time from AdminManager
         DateTime now = AdminManager.Now;
 
-
         // Step 7: Create a new delivery record with the order and courier
         var newDelivery = new DO.Delivery(
-            Id: 0,                                   
+            Id: 0,
             OrderId: orderId,
             CourierId: courierId,
             shippingType: (DO.VehicleType)courier.CourierType,
-            StartDeliveryTime: now,                     // Entry time for handling
-            EndDeliveryTime: null,                      // Not finished yet
-            DelvieryDistance: courier.MaxDistance,                    
-            Status: DO.OrderStatus.DeliveryFailed       // Default status, will be updated when completed
+            StartDeliveryTime: now,     // Entry time for handling
+            EndDeliveryTime: null,      // Not finished yet
+            DelvieryDistance: courier.MaxDistance,
+            Status: DO.OrderStatus.DeliveryFailed // Default status, will be updated when completed
         );
 
         // Step 8: Attempt to create the delivery in the data layer
         s_dal.Delivery.Create(newDelivery);
     }
+
     private static DateTime? CalculateEstimatedDeliveryTime(int orderId)
     {
         // Get all deliveries for this order
@@ -203,6 +207,7 @@ internal static class OrderManager
 
         return estimatedDeliveryTime;
     }
+
     private static DateTime? CalculateMaxDeliveryTime(int orderId)
     {
         // Get all deliveries for this order
@@ -242,6 +247,7 @@ internal static class OrderManager
             })
             .ToList();
     }
+
     internal static int[] GetOrderSummary()
     {
         // Array size: 5 OrderStatus values × 3 ScheduleStatus values = 15
@@ -280,7 +286,7 @@ internal static class OrderManager
 
         return summary;
     }
-   
+
     private static TimeSpan CalculateCompletionTime(int orderId)
     {
         // Get the order
@@ -307,7 +313,7 @@ internal static class OrderManager
         // Ensure non-negative value
         return completionTime > TimeSpan.Zero ? completionTime : TimeSpan.Zero;
     }
-   
+
     private static IEnumerable<BO.OrderInList> ConvertToOrderInList(IEnumerable<DO.Order> orders)
     {
         return orders.Select(order =>
@@ -320,14 +326,14 @@ internal static class OrderManager
 
             // Get the most recent delivery
             var lastDelivery = deliveries.LastOrDefault();
-                   
+
             // Build the OrderInList object
             return new BO.OrderInList
-            {              
+            {
                 OrderId = order.Id,
                 DeliveryId = lastDelivery?.Id,
                 OrderType = (BO.OrderType)order.OrderType,
-                OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id),              
+                OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id),
                 ScheduleStatus = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatus(order.OrderTime),
                 TimeLeft = CalculateTimeRemaining(order.Id),
                 AirDistance = Tools.CalculateAirDistance(
@@ -337,31 +343,31 @@ internal static class OrderManager
                     s_dal.Config.Longitude ?? 0),
                 CompletionTime = CalculateCompletionTime(order.Id),
                 NumberOfOrders = s_dal.Delivery.ReadAll(d => d.OrderId == order.Id).Count()
-                
             };
-        });      
+        });
     }
+
     internal static void UpdateOrderDetails(BO.Order order, int requesterId)
     {
         // Step 1: Validate that the order exists
         var existingOrder = s_dal.Order.Read(order.OrderId)
-            ?? throw new Exception($"Order with id={order.OrderId} does not exist");
+            ?? throw new BO.BlDoesNotExistException($"Order with id={order.OrderId} does not exist");
 
         // Step 2: Check if requester is a courier (couriers are not allowed to update orders)
         var isCourier = s_dal.Courier.ReadAll().Any(c => c.Id == requesterId);
         if (isCourier)
-            throw new UnauthorizedAccessException($"Courier with id={requesterId} is not authorized to update orders");
+            throw new BO.BlInvalidActionException($"Courier with id={requesterId} is not authorized to update orders");
 
         // Step 3: Validate requester is the manager
         if (requesterId != s_dal.Config.ManagerId)
-            throw new UnauthorizedAccessException($"User with id={requesterId} is not authorized to update orders. Only the manager can update orders.");
+            throw new BO.BlInvalidActionException($"User with id={requesterId} is not authorized to update orders. Only the manager can update orders.");
 
         // Step 4: Validate that immutable fields have not been changed
         if (order.OrderId != existingOrder.Id)
-            throw new InvalidOperationException($"Order ID cannot be changed. Original: {existingOrder.Id}, Attempted: {order.OrderId}");
+            throw new BO.BlInvalidActionException($"Order ID cannot be changed. Original: {existingOrder.Id}, Attempted: {order.OrderId}");
 
         if (order.OrderOpenTime != existingOrder.OrderTime)
-            throw new InvalidOperationException($"Order time cannot be changed. Original: {existingOrder.OrderTime}, Attempted: {order.OrderOpenTime}");
+            throw new BO.BlInvalidActionException($"Order time cannot be changed. Original: {existingOrder.OrderTime}, Attempted: {order.OrderOpenTime}");
 
         // Get coordinates from address if not already set
         var coordinatesTask = Tools.GetCoordinatesFromAddressAsync(order.Address);
@@ -387,11 +393,12 @@ internal static class OrderManager
         // Step 6: Update the order in the DAL
         s_dal.Order.Update(updatedOrder);
     }
+
     internal static void CancelOrder(int orderId, int requesterId)
     {
         // Step 1: Validate that the order exists
         var order = s_dal.Order.Read(orderId)
-                   ?? throw new Exception($"Order with id={orderId} does not exist");
+                   ?? throw new BO.BlDoesNotExistException($"Order with id={orderId} does not exist");
 
         // Step 2: Get all deliveries for this order
         var deliveries = s_dal.Delivery
@@ -409,7 +416,7 @@ internal static class OrderManager
 
         // Step 5: If order is closed, throw exception
         if (isClosed)
-            throw new InvalidOperationException($"Order with id={orderId} is already closed and cannot be cancelled");
+            throw new BO.BlInvalidActionException($"Order with id={orderId} is already closed and cannot be cancelled");
 
         // Step 6: Get current system time
         DateTime now = AdminManager.Now;
@@ -443,20 +450,21 @@ internal static class OrderManager
             s_dal.Delivery.Update(updatedDelivery);
         }
     }
+
     internal static void CompleteDelivery(int courierId, int deliveryId)
     {
         // Step 1: Validate that the delivery exists
         var delivery = s_dal.Delivery.ReadAll()
             .FirstOrDefault(d => d.Id == deliveryId)
-            ?? throw new Exception($"Delivery with id={deliveryId} does not exist");
+            ?? throw new BO.BlDoesNotExistException($"Delivery with id={deliveryId} does not exist");
 
         // Step 2: Validate that the courier is assigned to this delivery
         if (delivery.CourierId != courierId)
-            throw new UnauthorizedAccessException($"Courier with id={courierId} is not assigned to delivery with id={deliveryId}");
+            throw new BO.BlInvalidActionException($"Courier with id={courierId} is not assigned to delivery with id={deliveryId}");
 
         // Step 3: Validate that the delivery is not already completed
         if (delivery.EndDeliveryTime is not null)
-            throw new InvalidOperationException($"Delivery with id={deliveryId} is already completed");
+            throw new BO.BlInvalidActionException($"Delivery with id={deliveryId} is already completed");
 
         // Step 4: Get current system time
         DateTime now = AdminManager.Now;
@@ -471,6 +479,7 @@ internal static class OrderManager
         // Step 6: Update the delivery in the data layer
         s_dal.Delivery.Update(updatedDelivery);
     }
+
     internal static IEnumerable<BO.OrderInList> GetFilteredOrdersList(
         BO.OrderInListFilterBy? filterBy,
         object? filterValue)
@@ -515,5 +524,8 @@ internal static class OrderManager
 
         // Convert to OrderInList using the existing method
         return ConvertToOrderInList(filteredOrders);
+    }
+    internal static void PeriodicOrdersUpdates(DateTime oldClock, DateTime newClock)
+    {
     }
 }

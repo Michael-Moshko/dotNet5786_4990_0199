@@ -1,6 +1,6 @@
 ﻿namespace BlApi;
 
-internal interface IAdmin
+public interface IAdmin
 {
     void ResetDB(); //stage 4
     void InitializeDB(); //stage 4
