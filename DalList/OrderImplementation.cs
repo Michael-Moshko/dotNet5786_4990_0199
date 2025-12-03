@@ -29,7 +29,22 @@ internal class OrderImplementation : IOrder
         // Auto-generate ID if it's 0
         if (item.Id == 0)
         {
-            item = item with { Id = Config.NextOrderId };
+            Console.WriteLine("hiiiiiiiii");
+            DO.Order newOrder = new()
+            {
+                Id = Config.NextOrderId,
+                OrderTime = item.OrderTime,
+                Latitude = item.Latitude,
+                Longitude = item.Longitude,
+                Address = item.Address,
+                Description = item.Description,
+                OrderType = item.OrderType,
+                CustomerPhone = item.CustomerPhone,
+                CustomerName = item.CustomerName,
+                IsBreakable = item.IsBreakable,
+                Weight = item.Weight
+            };
+            Console.WriteLine(newOrder.Id);
         }
         
         if (Read(item.Id) != null)

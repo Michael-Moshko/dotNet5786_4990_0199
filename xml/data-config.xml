@@ -1,19 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <config>
-	<NextOrderID>1</NextOrderID>
-	<NextDeliveryId>1</NextDeliveryId>
-	<Clock>11/12/2025 16:30:22</Clock>
-	<MsnsgerId>0</MsnsgerId>
-	<ManagerPassword>123456</ManagerPassword>
-	<CompanyAddress>Yaffo 100, Jerusalem</CompanyAddress>
-	<Latitude>10</Latitude>
-	<Longitude>10</Longitude>
-	<MaxAirDistance>10</MaxAirDistance>
-	<CarAverageSpeedKmh>5</CarAverageSpeedKmh>
-	<MotorcycleAverageSpeedKmh>15</MotorcycleAverageSpeedKmh>
-	<BicycleAverageSpeedKmh>10</BicycleAverageSpeedKmh>
-	<TruckAverageSpeedKmh>8</TruckAverageSpeedKmh>
-	<MaxSupplyRange>4</MaxSupplyRange>
-	<RiskRange>1</RiskRange>
-	<InactivityRange>7</InactivityRange>
+  <NextOrderId>5</NextOrderId>
+  <NextDeliveryId>1</NextDeliveryId>
+  <Clock>11/12/2025 16:30:22</Clock>
+  <MsnsgerId>0</MsnsgerId>
+  <ManagerPassword>123456</ManagerPassword>
+  <CompanyAddress>Yaffo 100, Jerusalem</CompanyAddress>
+  <Latitude>10</Latitude>
+  <Longitude>10</Longitude>
+  <MaxAirDistance>10</MaxAirDistance>
+  <CarAverageSpeedKmh>5</CarAverageSpeedKmh>
+  <MotorcycleAverageSpeedKmh>15</MotorcycleAverageSpeedKmh>
+  <BicycleAverageSpeedKmh>10</BicycleAverageSpeedKmh>
+  <TruckAverageSpeedKmh>8</TruckAverageSpeedKmh>
+  <MaxSupplyRange>4:00:00</MaxSupplyRange>
+  <RiskRange>1:00:00</RiskRange>
+  <InactivityRange>7.00:00:00</InactivityRange>
 </config>
