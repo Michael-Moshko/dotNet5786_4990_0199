@@ -105,7 +105,7 @@ internal static class Tools
             return false;
         }
     }
-    internal static (double Latitude, double Longitude)? GetCoordinatesFromAddress(string address, string apiKey = "692dc97aa2d9b253356967bkm6c6a92")
+    public static (double Latitude, double Longitude)? GetCoordinatesFromAddress(string address, string apiKey = "692dc97aa2d9b253356967bkm6c6a92")
     {
         if (string.IsNullOrWhiteSpace(address))
         {

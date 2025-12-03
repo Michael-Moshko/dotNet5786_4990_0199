@@ -555,9 +555,9 @@ internal class Program
     /// </summary>
     /// <param name="fixedId">Optional ID to use instead of requesting from user</param>
     /// <returns>New Order instance with user-provided data</returns>
-    private static Order ReadOrderFromUser(int? fixedId = null)
+    private static Order ReadOrderFromUser(int fixedId = 0)
     {
-        int id = fixedId ?? 0; // Auto-ID
+        int id = fixedId;
         Console.WriteLine("OrderType: 0=Pots,1=Pans,2=Cutlery,3=Glassware,4=Textiles,5=Electronics");
         var type = (OrderType)ReadInt("OrderType: ", 0, 5);
 

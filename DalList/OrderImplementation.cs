@@ -17,14 +17,21 @@ internal class OrderImplementation : IOrder
     /// <summary>
     /// Creates a new order in the data store.
     /// </summary>
-    /// <param name="item">The order to be created. Must have a unique ID.</param>
-    /// <exception cref="DuplicateWaitObjectException">Thrown when an order with the same ID already exists.</exception>
+    /// <param name="item">The order to be created. If ID is 0, it will be auto-generated.</param>
+    /// <exception cref="DalAlreadyExistsException">Thrown when an order with the same ID already exists.</exception>
     /// <remarks>
     /// The method first checks for duplicates before adding the new order.
     /// If the data source is null, the order will not be added.
+    /// If item.Id is 0, a new ID will be auto-generated from Config.NextOrderId.
     /// </remarks>
     public void Create(Order item)
     {
+        // Auto-generate ID if it's 0
+        if (item.Id == 0)
+        {
+            item = item with { Id = Config.NextOrderId };
+        }
+        
         if (Read(item.Id) != null)
             throw new DalAlreadyExistsException($"Order with Id {item.Id} already exists.");
 

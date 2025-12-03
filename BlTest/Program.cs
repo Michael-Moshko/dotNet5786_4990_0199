@@ -1,7 +1,7 @@
 ﻿using BlApi;
 using BO;
 using System.Globalization;
-
+namespace BlTest;
 /// <summary>
 /// Console application for testing the Business Logic (BL) layer implementation.
 /// Provides a command-line interface for testing CRUD operations on Orders, Couriers, and Admin functions.
@@ -446,13 +446,14 @@ internal class Program
 
     private static BO.Order ReadOrderFromUser(int? fixedId = null)
     {
+
         return new BO.Order
         {
             OrderId = ReadInt("Order ID: "),
             OrderOpenTime = ReadDateTime("Order Open Time (yyyy-MM-dd HH:mm) [empty=now]: ", allowEmpty: true) ?? DateTime.Now,
             Address = ReadString("Address: "),
-            Latitude = ReadDouble("Latitude: "),
-            Longitude = ReadDouble("Longitude: "),
+            Latitude = 0,
+            Longitude = 0,
             Description = ReadString("Description (optional): ", allowEmpty: true),
             OrderType = (OrderType)ReadInt("OrderType (0=Pots, 1=Pans, 2=Cutlery, 3=Glassware, 4=Textiles, 5=Electronics): ", 0, 5),
             CustomerPhone = ReadString("Customer Phone: "),
