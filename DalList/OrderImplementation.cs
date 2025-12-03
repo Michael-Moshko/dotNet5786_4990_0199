@@ -29,7 +29,6 @@ internal class OrderImplementation : IOrder
         // Auto-generate ID if it's 0
         if (item.Id == 0)
         {
-            Console.WriteLine("hiiiiiiiii");
             DO.Order newOrder = new()
             {
                 Id = Config.NextOrderId,
@@ -44,7 +43,6 @@ internal class OrderImplementation : IOrder
                 IsBreakable = item.IsBreakable,
                 Weight = item.Weight
             };
-            Console.WriteLine(newOrder.Id);
         }
         
         if (Read(item.Id) != null)
