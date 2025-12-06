@@ -29,7 +29,8 @@ internal class OrderImplementation : IOrder
         // Auto-generate ID if it's 0
         if (item.Id == 0)
         {
-            item = item with { Id = Config.NextOrderId };
+            int newId = Config.NextOrderId; // Get and increment the ID          
+            item = item with { Id = newId };
         }
         
         if (Read(item.Id) != null)

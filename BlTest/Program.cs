@@ -1,5 +1,6 @@
 ﻿using BlApi;
 using BO;
+using DalApi;
 using System.Globalization;
 namespace BlTest;
 /// <summary>
@@ -11,7 +12,7 @@ internal class Program
     /// <summary>
     /// Business Logic interface for accessing all BL services
     /// </summary>
-    static readonly IBl s_bl = Factory.Get();
+    static readonly IBl s_bl = BlApi.Factory.Get();
 
     /// <summary>
     /// Main menu options enumeration
@@ -446,10 +447,9 @@ internal class Program
 
     private static BO.Order ReadOrderFromUser(int? fixedId = null)
     {
-
         return new BO.Order
         {
-            OrderId = ReadInt("Order ID: "),
+            OrderId = 0,
             OrderOpenTime = ReadDateTime("Order Open Time (yyyy-MM-dd HH:mm) [empty=now]: ", allowEmpty: true) ?? DateTime.Now,
             Address = ReadString("Address: "),
             Latitude = 0,

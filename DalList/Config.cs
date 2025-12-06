@@ -5,9 +5,9 @@
     internal static class Config
     {
         /// <summary>The initial order ID value.</summary>
-        internal const int StartOrderId = 1;
+        internal const int StartOrderId = 100;
         /// <summary>The initial delivery ID value.</summary>
-        internal const int StartDeliveryId = 1;
+        internal const int StartDeliveryId = 100;
 
     private static int s_nextOrderId = StartOrderId;
     private static int s_nextDeliveryId = StartDeliveryId;
@@ -59,6 +59,7 @@
     {
         s_nextOrderId = StartOrderId;
         s_nextDeliveryId = StartDeliveryId;
+
         Clock = DateTime.Now;
 
         ManagerId = 1234;

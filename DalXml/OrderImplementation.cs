@@ -20,11 +20,11 @@ internal class OrderImplementation : IOrder
     /// <exception cref="DalAlreadyExistsException">Thrown when an order with the same ID already exists.</exception>
     public void Create(Order item)
     {
+       int newId = Config.NextOrderId;
 
-            Console.WriteLine("hiiiiiiiii");
-            DO.Order newOrder = new()
+        DO.Order newOrder = new()
             {
-                Id = Config.NextOrderId,
+                Id = newId,
                 OrderTime = item.OrderTime,
                 Latitude = item.Latitude,
                 Longitude = item.Longitude,
