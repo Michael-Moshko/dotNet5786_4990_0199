@@ -7,7 +7,7 @@ namespace Helpers;
 
 internal static class OrderManager
 {
-    // Fix for CS0104: Explicitly qualify Factory to resolve ambiguity
+    internal static ObserverManager Observers = new(); //stage 5 
     private static IDal s_dal = DalApi.Factory.Get; //stage 4
 
     private static TimeSpan CalculateTimeRemaining(int orderId)
