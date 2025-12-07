@@ -67,4 +67,7 @@ public class OpenOrderInList
     /// The latest acceptable delivery time (deadline) for the order.
     /// </summary>
     public DateTime LongestDeliveryTime { get; set; }
+
+    public override string ToString() => this.ToStringProperty();//to 7c part
+
 }

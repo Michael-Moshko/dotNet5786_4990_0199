@@ -106,13 +106,13 @@ internal static class Config
         NextOrderId = 100;
         NextDeliveryId = 100;
         Clock = DateTime.Now;
-        ManagerId = 0;
-        ManagerPassword = "";
+        ManagerId = 12345;
+        ManagerPassword = "manager1234";
 
-        CompanyAddress = null;
-        Latitude = null;
-        Longitude = null;
-        MaxAirDistanceKm = null;
+        CompanyAddress = "jaffa, 100, jerusalem, israel";
+        Latitude = 31.786167934785087;
+        Longitude = 35.2126803;
+        MaxAirDistanceKm = 170;
 
         CarAverageSpeedKmh = 50.0;
         MotorcycleAverageSpeedKmh = 60.0;

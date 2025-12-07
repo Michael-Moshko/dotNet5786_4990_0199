@@ -52,4 +52,7 @@ public class OrderInList
     /// Gets the count of orders associated with this delivery or batch.
     /// </summary>
     public int NumberOfOrders { get; init; }
+
+    public override string ToString() => this.ToStringProperty();//to 7c part
+
 }

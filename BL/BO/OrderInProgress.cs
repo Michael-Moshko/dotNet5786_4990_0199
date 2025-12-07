@@ -70,4 +70,7 @@ public class OrderInProgress
     
     /// <summary>Gets or sets the remaining time until the delivery deadline.</summary>
     public TimeSpan HowManyTimeStays { get; set; }
+
+    public override string ToString() => this.ToStringProperty();//to 7c part
+
 }

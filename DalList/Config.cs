@@ -62,13 +62,13 @@
 
         Clock = DateTime.Now;
 
-        ManagerId = 1234;
+        ManagerId = 12345;
         ManagerPassword = "manager123";
 
         CompanyAddress = "Jaffa 100, Jerusalem";
         Latitude = 31.786167934785087;
         Longitude = 35.2126803;
-        MaxAirDistanceKm = 100;
+        MaxAirDistanceKm = 170;
 
         CarAverageSpeedKmh = 50.0;
         MotorcycleAverageSpeedKmh = 60.0;

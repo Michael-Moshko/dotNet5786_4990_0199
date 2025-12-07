@@ -20,11 +20,8 @@ internal class OrderImplementation : IOrder
     /// <exception cref="DalAlreadyExistsException">Thrown when an order with the same ID already exists.</exception>
     public void Create(Order item)
     {
-       int newId = Config.NextOrderId;
-
-        DO.Order newOrder = new()
-            {
-                Id = newId,
+            DO.Order newOrder = new()
+            {          
                 OrderTime = item.OrderTime,
                 Latitude = item.Latitude,
                 Longitude = item.Longitude,
@@ -36,7 +33,6 @@ internal class OrderImplementation : IOrder
                 IsBreakable = item.IsBreakable,
                 Weight = item.Weight
             };
-            Console.WriteLine(newOrder.Id);
         
         List<Order> Orders = XMLTools.LoadListFromXMLSerializer<Order>(Config.s_orders_xml);
         if (Orders.Exists(it => it.Id == newOrder.Id))
