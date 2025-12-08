@@ -6,7 +6,83 @@
         xmlns:local="clr-namespace:PL.Courier"
         mc:Ignorable="d"
         Title="CourierWindow" Height="640" Width="800">
+    <!--External Grid-->
     <Grid>
-        
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Row: Filter Controls ,Internal, Upper Grid-->
+
+        <Grid Grid.Row="0" Background="#FCECDD" Margin="10,10,10,5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- filter by label -->
+            <Label Grid.Column="0" 
+                   Content="Filter by:" 
+                   VerticalAlignment="Center" 
+                   Margin="10,5" 
+                   Foreground="#00809D"
+                   FontWeight="SemiBold"
+                   FontSize="14"/>
+            
+            <!-- filter to choose -->
+            <ComboBox Grid.Column="1" 
+                      Margin="10,5" 
+                      VerticalAlignment="Center"
+                      Background="White"
+                      BorderBrush="#00809D"
+                      Foreground="#00809D"
+                      FontSize="14">
+                <ComboBoxItem Content="All Couriers" IsSelected="True"/>
+                <ComboBoxItem Content="Active"/>
+                <ComboBoxItem Content="Inactive"/>
+            </ComboBox>
+        </Grid>
+
+        <!-- Middle Row: ListView , to see the couriers-->
+        <ListView Grid.Row="1" 
+                  Margin="10,5" 
+                  Background="White"
+                  BorderBrush="#00809D"
+                  BorderThickness="2">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="ID" Width="80" DisplayMemberBinding="{Binding Id}"/>
+                    <GridViewColumn Header="Name" Width="200" DisplayMemberBinding="{Binding Name}"/>
+                    <GridViewColumn Header="Phone" Width="150" DisplayMemberBinding="{Binding Phone}"/>
+                    <GridViewColumn Header="Status" Width="100" DisplayMemberBinding="{Binding Status}"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+        <!-- Bottom Row: Add Button , add courier button -->
+        <Button Grid.Row="2" 
+                Content="Add New Courier" 
+                Margin="10,5,10,10" 
+                Height="40"
+                Background="#FF7601"
+                Foreground="White"
+                BorderBrush="#F3A26D"
+                BorderThickness="2"
+                FontSize="16"
+                FontWeight="Bold"
+                Cursor="Hand">
+            <Button.Style>
+                <Style TargetType="Button">
+                    <Setter Property="Background" Value="#FF7601"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#F3A26D"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
     </Grid>
 </Window>

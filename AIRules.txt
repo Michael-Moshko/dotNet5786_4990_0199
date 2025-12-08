@@ -34,4 +34,41 @@ When catching a DO exception, the BL must:
 Wrap it inside a new BO exception
 Throw the BO exception upward toward the PL.
 ---
+Rule number: 2
 
+UI Layer Guidelines Summary
+The UI layer must catch all exceptions and show a user-friendly error message (MessageBox) – not raw exception text. Messages should include a clear title, readable content, and an appropriate icon.
+Entity Add Screens: After a successful add, the window should close automatically and the list screen must refresh to include the new entity.
+Entity Update Screens: After a successful update, close the update window and refresh the list automatically to show the updated entity.
+List auto-refresh after add/update is done using the Observer design pattern in the BL. Subscribing to observers is done from the PL.
+No direct data sharing between screens. Use constructor parameters for passing data.
+Follow MVVM principles:
+Do not reference UI controls by name in code-behind.
+Use Data Binding instead.
+Code-behind should be minimal and only handle user input and basic interaction logic.
+Full Data Binding required:
+UI data must be bound to properties in the backing class (ViewModel/code-behind).
+Updating these properties must update the UI automatically using:
+INotifyPropertyChanged event, or
+Dependency Properties.
+Binding must be declared only in XAML, not in code-behind.
+Do not set DataContext or ItemsSource in code-behind — bind them in XAML.
+If UI attributes need linking between controls, a control may be named only for binding targets.
+Comments in XAML should use the format <!-- comment -->.
+Do not use sender parameters to access control properties in event handlers — rely on Data Binding instead.
+No business logic should be placed in the UI, except basic input validation.
+Use IValueConverter for dynamic field behavior, conversions, visibility control, input blocking, etc.
+For each operation from UI, send at most one request to BL, and catch possible exceptions.
+Optional to use more advanced WPF features such as:
+Layout controls (Grid, StackPanel, etc.)
+Resources & Styles
+DataTemplates, especially for list controls
+
+Windows colors:
+#FCECDD
+#00809D
+#FF7601
+#F3A26D
+
+use this colors to desing the windows (ofcourse there are red buttons fot example but the main colors should be these ones))
+-------

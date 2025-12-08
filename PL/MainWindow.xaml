@@ -5,8 +5,376 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PL"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+            Title="System Configuration Panel" Height="900" Width="1200"
+        Background="#FCECDD"
+        WindowStartupLocation="CenterScreen">
+    
+    <Window.Resources>
+        <!-- Modern Button Style -->
+        <Style x:Key="ModernButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#FF7601"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#F3A26D"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
 
+        <!-- Primary Button Style -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+            <Setter Property="Background" Value="#00809D"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#0099BB"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Danger Button Style -->
+        <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+            <Setter Property="Background" Value="#FF7601"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#D96000"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Modern TextBox Style -->
+        <Style x:Key="ModernTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderBrush" Value="#00809D"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}" 
+                                CornerRadius="6">
+                            <ScrollViewer x:Name="PART_ContentHost" 
+                                          Margin="2" 
+                                          VerticalScrollBarVisibility="Hidden"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Label Style -->
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#00809D"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="90"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header Section -->
+        <Border Grid.Row="0" Background="#00809D" CornerRadius="0,0,15,15">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="3" Opacity="0.2"/>
+            </Border.Effect>
+            <TextBlock Text="System Configuration &amp; Clock Management" 
+                       FontSize="28" 
+                       FontWeight="Bold" 
+                       Foreground="White" 
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"/>
+        </Border>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="1" Margin="25,20,25,15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.2*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Panel - System Clock Area -->
+            <Border Grid.Column="0" 
+                    Background="White" 
+                    CornerRadius="12" 
+                    Padding="25"
+                    BorderBrush="#00809D"
+                    BorderThickness="2">
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="2" Opacity="0.1"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="20"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="25"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- System Clock Header -->
+                    <TextBlock Grid.Row="0" 
+                               Text="⏰ System Clock" 
+                               FontSize="22" 
+                               FontWeight="Bold" 
+                               Foreground="#00809D"/>
+
+                    <!-- Current Time Display - Bound to ViewModel -->
+                    <Border Grid.Row="2" 
+                            Background="#F3A26D" 
+                            CornerRadius="10" 
+                            Padding="20,18">
+                        <Border.Effect>
+                            <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="2" Opacity="0.15"/>
+                        </Border.Effect>
+                        <TextBlock Text="{Binding CurrentSystemTime, StringFormat='yyyy-MM-dd HH:mm:ss'}" 
+                                   FontSize="20" 
+                                   FontWeight="Bold" 
+                                   Foreground="White" 
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"/>
+                    </Border>
+
+                    <!-- Clock Advance Buttons -->
+                    <StackPanel Grid.Row="4" VerticalAlignment="Center" Margin="0,10,0,0">
+                        
+                        <!-- Button: Advance by 1 minute -->
+                        <Button Content="⏱ + 1 Minute" 
+                                Height="48" 
+                                Margin="0,6"
+                                Style="{StaticResource ModernButtonStyle}"
+                                Command="{Binding AdvanceMinuteCommand}"/>
+
+                        <!-- Button: Advance by 1 hour -->
+                        <Button Content="🕐 + 1 Hour" 
+                                Height="48" 
+                                Margin="0,6"
+                                Style="{StaticResource ModernButtonStyle}"
+                                Command="{Binding AdvanceHourCommand}"/>
+
+                        <!-- Button: Advance by 1 day -->
+                        <Button Content="📅 + 1 Day" 
+                                Height="48" 
+                                Margin="0,6"
+                                Style="{StaticResource ModernButtonStyle}"
+                                Command="{Binding AdvanceDayCommand}"/>
+
+                        <!-- Button: Advance by 1 year -->
+                        <Button Content="🗓 + 1 Year" 
+                                Height="48" 
+                                Margin="0,6"
+                                Style="{StaticResource ModernButtonStyle}"
+                                Command="{Binding AdvanceYearCommand}"/>
+
+                        <!-- Button: Reset Clock to current real time -->
+                        <Button Content="🔄 Reset Clock" 
+                                Height="48" 
+                                Margin="0,12,0,0"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding ResetClockCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Right Panel - Configuration Variables Area -->
+            <Border Grid.Column="2" 
+                    Background="White" 
+                    CornerRadius="12" 
+                    Padding="25"
+                    BorderBrush="#00809D"
+                    BorderThickness="2">
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="2" Opacity="0.1"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="20"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="15"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Configuration Header -->
+                    <TextBlock Grid.Row="0" 
+                               Text="⚙ Configuration Variables" 
+                               FontSize="22" 
+                               FontWeight="Bold" 
+                               Foreground="#00809D"/>
+
+                    <!-- Configuration Fields in ScrollViewer -->
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            
+                            <!-- Manager Credentials Section -->
+                            <TextBlock Text="Manager Credentials" 
+                                       FontSize="15" 
+                                       FontWeight="Bold" 
+                                       Foreground="#FF7601" 
+                                       Margin="0,0,0,10"/>
+
+                            <!-- Manager ID TextBox -->
+                            <TextBlock Text="Manager ID:" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding ManagerId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Margin="0,0,0,15"/>
+
+                            <!-- Manager Password TextBox -->
+                            <TextBlock Text="Manager Password:" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding ManagerPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Margin="0,0,0,20"/>
+
+                            <!-- Company Location Section -->
+                            <TextBlock Text="Company Location" 
+                                       FontSize="15" 
+                                       FontWeight="Bold" 
+                                       Foreground="#FF7601" 
+                                       Margin="0,5,0,10"/>
+
+                            <!-- Company Address TextBox -->
+                            <TextBlock Text="Company Address:" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding CompanyAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Margin="0,0,0,15"/>
+
+                            <!-- Max Air Distance TextBox -->
+                            <TextBlock Text="Max Air Distance (km):" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding MaxAirDistanceKm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Margin="0,0,0,20"/>
+
+                            <!-- Vehicle Speeds Section -->
+                            <TextBlock Text="Vehicle Average Speeds (km/h)" 
+                                       FontSize="15" 
+                                       FontWeight="Bold" 
+                                       Foreground="#FF7601" 
+                                       Margin="0,5,0,10"/>
+
+                            <!-- Car Speed TextBox -->
+                            <TextBlock Text="Car Average Speed:" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding CarAverageSpeedKmh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Margin="0,0,0,15"/>
+
+                            <!-- Motorcycle Speed TextBox -->
+                            <TextBlock Text="Motorcycle Average Speed:" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding MotorcycleAverageSpeedKmh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Margin="0,0,0,15"/>
+
+                            <!-- Bicycle Speed TextBox -->
+                            <TextBlock Text="Bicycle Average Speed:" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding BicycleAverageSpeedKmh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Margin="0,0,0,15"/>
+
+                            <!-- Truck Speed TextBox -->
+                            <TextBlock Text="Truck Average Speed:" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding TruckAverageSpeedKmh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Margin="0,0,0,20"/>
+
+                            <!-- Time Ranges Section -->
+                            <TextBlock Text="Time Ranges" 
+                                       FontSize="15" 
+                                       FontWeight="Bold" 
+                                       Foreground="#FF7601" 
+                                       Margin="0,5,0,10"/>
+
+                            <!-- Max Supply Range TextBox (hours) -->
+                            <TextBlock Text="Max Supply Range (hours):" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding MaxSupplyRangeHours, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Margin="0,0,0,15"/>
+
+                            <!-- Risk Range TextBox (hours) -->
+                            <TextBlock Text="Risk Range (hours):" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding RiskRangeHours, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Margin="0,0,0,15"/>
+
+                            <!-- Inactivity Range TextBox (days) -->
+                            <TextBlock Text="Inactivity Range (days):" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding InactivityRangeDays, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Margin="0,0,0,15"/>
+
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Update Configuration Button -->
+                    <Button Grid.Row="4" 
+                            Content="💾 Update Configuration" 
+                            Height="50" 
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding UpdateConfigurationCommand}"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Footer Section - Action Buttons -->
+        <Border Grid.Row="2" Background="White" Padding="25,0" CornerRadius="15,15,0,0">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="-2" Opacity="0.15"/>
+            </Border.Effect>
+            <Grid VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="15"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="15"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Button: Open List Display Screen -->
+                <Button Grid.Column="0" 
+                        Content="📋 Open List Display" 
+                        Height="52" 
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding OpenListDisplayCommand}"/>
+
+                <!-- Button: Initialize Database -->
+                <Button Grid.Column="2" 
+                        Content="🔧 Initialize Database" 
+                        Height="52" 
+                        Background="#F3A26D"
+                        Style="{StaticResource ModernButtonStyle}"
+                        Command="{Binding InitializeDatabaseCommand}"/>
+
+                <!-- Button: Reset Database -->
+                <Button Grid.Column="4" 
+                        Content="⚠ Reset Database" 
+                        Height="52" 
+                        Style="{StaticResource DangerButtonStyle}"
+                        Command="{Binding ResetDatabaseCommand}"/>
+            </Grid>
+        </Border>
     </Grid>
 </Window>
+
