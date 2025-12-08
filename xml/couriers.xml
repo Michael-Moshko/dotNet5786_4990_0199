@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ArrayOfCourier xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Courier>
-    <Id>325774990</Id>
-    <Password>courier1</Password>
-    <FullName>michael</FullName>
-    <PhoneNumber>0534851695</PhoneNumber>
-    <Email>michaec765@gmail.com</Email>
-    <CourierType>Car</CourierType>
-    <StartWorkTime>2025-12-07T16:55:26.5568664+02:00</StartWorkTime>
-    <MaxDistance>0</MaxDistance>
-    <IsActive>true</IsActive>
-  </Courier>
-  <Courier>
     <Id>214305609</Id>
     <Password>courier2</Password>
     <FullName>yonatan</FullName>
@@ -31,6 +20,17 @@
     <CourierType>Motorcycle</CourierType>
     <StartWorkTime>2025-12-08T16:23:43.7201626+02:00</StartWorkTime>
     <MaxDistance>10</MaxDistance>
+    <IsActive>true</IsActive>
+  </Courier>
+  <Courier>
+    <Id>325774990</Id>
+    <Password>courier1</Password>
+    <FullName>michael</FullName>
+    <PhoneNumber>0505325898</PhoneNumber>
+    <Email>michaec765@gmail.com</Email>
+    <CourierType>Car</CourierType>
+    <StartWorkTime>2025-12-07T16:55:26.5568664+02:00</StartWorkTime>
+    <MaxDistance>15</MaxDistance>
     <IsActive>true</IsActive>
   </Courier>
 </ArrayOfCourier>

@@ -218,8 +218,14 @@ internal static class CourierManager
         return BO.ScheduleStatus.OnTime;
     }
 
-    internal static BO.ScheduleStatus CalculateScheduleStatusForDelivery(DO.Delivery delivery)
+    internal static BO.ScheduleStatus CalculateScheduleStatusForDelivery(DO.Delivery? delivery)
     {
+        // Handle null delivery - treat as opened order with no delivery status yet
+        if (delivery == null)
+        {
+            return BO.ScheduleStatus.OnTime; // Default for orders without deliveries
+        }
+
         var maxSupplyRange = s_dal.Config.MaxSupplyRange;
         var riskRange = s_dal.Config.RiskRange;
 
@@ -418,10 +424,10 @@ internal static class CourierManager
         }
 
         // Check for attempts to modify restricted fields
-        if (courier.StartWorkTime != existingCourier.StartWorkTime)
-        {
-            throw new BO.BlInvalidActionException("Cannot modify StartWorkTime");
-        }
+        //if (courier.StartWorkTime != existingCourier.StartWorkTime)
+        //{
+        //    throw new BO.BlInvalidActionException("Cannot modify StartWorkTime");
+        //}
 
         // Couriers cannot modify their own IsActive status
         if (isCourier && !isManager && courier.IsActive != existingCourier.IsActive)
