@@ -1,2 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ArrayOfDelivery xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" />
+<ArrayOfDelivery xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Delivery>
+    <Id>0</Id>
+    <OrderId>102</OrderId>
+    <CourierId>0</CourierId>
+    <shippingType>Bike</shippingType>
+    <StartDeliveryTime>2025-12-07T16:44:17</StartDeliveryTime>
+    <EndDeliveryTime>2025-12-07T16:44:17</EndDeliveryTime>
+    <DelvieryDistance xsi:nil="true" />
+    <Status>Cancelled</Status>
+  </Delivery>
+</ArrayOfDelivery>

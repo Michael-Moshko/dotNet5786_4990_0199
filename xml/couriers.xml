@@ -22,4 +22,15 @@
     <MaxDistance>100</MaxDistance>
     <IsActive>true</IsActive>
   </Courier>
+  <Courier>
+    <Id>330690199</Id>
+    <Password>UXAhITEyNDU=</Password>
+    <FullName>Hillel</FullName>
+    <PhoneNumber>0505050505</PhoneNumber>
+    <Email>hillel@gmail.com</Email>
+    <CourierType>Motorcycle</CourierType>
+    <StartWorkTime>2025-12-08T16:23:43.7201626+02:00</StartWorkTime>
+    <MaxDistance>10</MaxDistance>
+    <IsActive>true</IsActive>
+  </Courier>
 </ArrayOfCourier>

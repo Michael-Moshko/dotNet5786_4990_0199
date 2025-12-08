@@ -21,7 +21,8 @@ internal class OrderImplementation : IOrder
     public void Create(Order item)
     {
             DO.Order newOrder = new()
-            {          
+            {
+                Id = Config.NextOrderId,
                 OrderTime = item.OrderTime,
                 Latitude = item.Latitude,
                 Longitude = item.Longitude,

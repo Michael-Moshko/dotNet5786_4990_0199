@@ -480,7 +480,7 @@ internal class Program
                 switch (ch)
                 {
                     case CrudMenu.Create:
-                        var d = ReadDeliveryFromUser(); // Id=0 → Auto-ID במימוש
+                        var d = ReadDeliveryFromUser();
                         s_dal!.Delivery.Create(d);
                         Console.WriteLine("Delivery created (auto-id).");
                         break;
