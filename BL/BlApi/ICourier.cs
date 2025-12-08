@@ -1,6 +1,6 @@
 ﻿namespace BlApi;
 
-public interface ICourier
+public interface ICourier : IObservable
 {
     string TryToEnterTheSystem(int? UserId, string? UserPassword);
     IEnumerable<BO.CourierInList> GetAllCouriers(int UserId, bool? IsActive, BO.CourierInListSortBy? courierInListSortBy);

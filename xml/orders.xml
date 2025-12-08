@@ -2,67 +2,15 @@
 <ArrayOfOrder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Order>
     <Id>0</Id>
-    <OrderTime>2025-12-03T18:37:57.6169354+02:00</OrderTime>
-    <Latitude>48.8529831</Latitude>
-    <Longitude>2.4077332</Longitude>
-    <Address>9</Address>
-    <Description>9</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>8</CustomerPhone>
-    <CustomerName>8</CustomerName>
+    <OrderTime>2025-12-07T17:14:12.023937+02:00</OrderTime>
+    <Latitude>31.7810259</Latitude>
+    <Longitude>35.2212514</Longitude>
+    <Address>jaffa 32</Address>
+    <Description>3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>0545892003</CustomerPhone>
+    <CustomerName>yossi</CustomerName>
     <IsBreakable>true</IsBreakable>
-    <Weight>7</Weight>
-  </Order>
-  <Order>
-    <Id>1</Id>
-    <OrderTime>2025-12-03T18:58:00</OrderTime>
-    <Latitude>1</Latitude>
-    <Longitude>1</Longitude>
-    <Address>1</Address>
-    <Description />
-    <OrderType>Pans</OrderType>
-    <CustomerPhone>1</CustomerPhone>
-    <CustomerName>1</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>2</Weight>
-  </Order>
-  <Order>
-    <Id>2</Id>
-    <OrderTime>2025-12-11T16:30:22</OrderTime>
-    <Latitude>2</Latitude>
-    <Longitude>2</Longitude>
-    <Address>2</Address>
-    <Description />
-    <OrderType>Cutlery</OrderType>
-    <CustomerPhone>2</CustomerPhone>
-    <CustomerName>2</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>3</Weight>
-  </Order>
-  <Order>
-    <Id>3</Id>
-    <OrderTime>2025-12-03T19:10:35.2933286+02:00</OrderTime>
-    <Latitude>35.285635</Latitude>
-    <Longitude>139.6611491</Longitude>
-    <Address>2</Address>
-    <Description>2</Description>
-    <OrderType>Cutlery</OrderType>
-    <CustomerPhone>2</CustomerPhone>
-    <CustomerName>2</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>2</Weight>
-  </Order>
-  <Order>
-    <Id>4</Id>
-    <OrderTime>2025-12-03T19:10:56.5608194+02:00</OrderTime>
-    <Latitude>45.1429199</Latitude>
-    <Longitude>0.6321258</Longitude>
-    <Address>24</Address>
-    <Description>4</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>1</CustomerPhone>
-    <CustomerName>1</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>4</Weight>
+    <Weight>11</Weight>
   </Order>
 </ArrayOfOrder>

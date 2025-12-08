@@ -54,7 +54,7 @@ internal static class AdminManager //stage 4
     [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     internal static BO.Config GetConfig() //stage 4
     => new BO.Config()
-    {
+    {  
         ManagerId = s_dal.Config.ManagerId,
         ManagerPassword = s_dal.Config.ManagerPassword,
         CompanyAddress = s_dal.Config.CompanyAddress,

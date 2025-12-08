@@ -47,4 +47,7 @@ public class ClosedDeliveryInList
     /// Final status of the order after delivery.
     /// </summary>
     public OrderStatus OrderEndStatus { get; set; }
+
+    public override string ToString() => this.ToStringProperty();//to 7c part
+
 }

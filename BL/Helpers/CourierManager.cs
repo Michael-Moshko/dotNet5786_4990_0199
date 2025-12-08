@@ -5,6 +5,7 @@ namespace Helpers;
 /// </summary>
 internal static class CourierManager
 {
+    internal static ObserverManager Observers = new(); //stage 5 
     private static IDal s_dal = Factory.Get; //stage 4
     
     internal static string GetUserType(int userId, string? userPassword)
@@ -313,8 +314,10 @@ internal static class CourierManager
         {
             throw new BO.BlInvalidActionException($"Failed to delete courier with ID {courierId}: {ex.Message}", ex);
         }
+        Observers.NotifyItemUpdated(courierId); //stage 5
+        Observers.NotifyListUpdated(); //stage 5
     }
-    
+
     internal static void AddNewCourier(BO.Courier courier)
     {
         // Check if courier with same ID already exists
@@ -385,6 +388,7 @@ internal static class CourierManager
         {
             throw new BO.BlInvalidActionException($"Failed to create courier: {ex.Message}", ex);
         }
+        Observers.NotifyListUpdated(); //stage 5
     }
 
     internal static void UpdateCourier(int requesterId, int courierId, BO.Courier courier)
@@ -478,8 +482,10 @@ internal static class CourierManager
         {
             throw new BO.BlInvalidActionException($"Failed to update courier with ID {courierId}: {ex.Message}", ex);
         }
+        Observers.NotifyItemUpdated(courierId); //stage 5
+
     }
-    
+
     internal static void UpdatePassword(int courierId, string password)
     {
         // Validate password input
@@ -534,8 +540,10 @@ internal static class CourierManager
         {
             throw new BO.BlInvalidActionException($"Failed to update password for courier with ID {courierId}: {ex.Message}", ex);
         }
+        Observers.NotifyItemUpdated(courierId); //stage 5
+
     }
-    
+
     internal static void DeactivateInactiveCouriers()
     {
         var allCouriers = s_dal.Courier.ReadAll();
@@ -609,8 +617,11 @@ internal static class CourierManager
                 {
                     throw new BO.BlInvalidActionException($"Failed to deactivate courier with ID {courier.Id}: {ex.Message}", ex);
                 }
+                Observers.NotifyItemUpdated(courier.Id); //stage 5
+
             }
         }
+        Observers.NotifyListUpdated(); //stage 5
     }
    
     internal static bool IsPasswordSecure(string password)

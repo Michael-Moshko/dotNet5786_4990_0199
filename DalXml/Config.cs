@@ -8,7 +8,19 @@ internal static class Config
 
     internal static int NextOrderId
     {
-        get => XMLTools.GetAndIncreaseConfigIntVal(s_data_config_xml, "NextOrderId");
+        get
+        {
+            try
+            {
+                return XMLTools.GetAndIncreaseConfigIntVal(s_data_config_xml, "NextOrderId");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error getting NextOrderId: {ex.Message}");
+                Console.WriteLine($"Looking for file: {s_data_config_xml}");
+                throw;
+            }
+        }
         private set => XMLTools.SetConfigIntVal(s_data_config_xml, "NextOrderId", value);
     }
 
@@ -91,16 +103,16 @@ internal static class Config
 
     internal static void Reset()
     {
-        NextOrderId = 1;
-        NextDeliveryId = 1;
+        NextOrderId = 100;
+        NextDeliveryId = 100;
         Clock = DateTime.Now;
-        ManagerId = 0;
-        ManagerPassword = "";
+        ManagerId = 12345;
+        ManagerPassword = "manager1234";
 
-        CompanyAddress = null;
-        Latitude = null;
-        Longitude = null;
-        MaxAirDistanceKm = null;
+        CompanyAddress = "jaffa, 100, jerusalem, israel";
+        Latitude = 31.786167934785087;
+        Longitude = 35.2126803;
+        MaxAirDistanceKm = 170;
 
         CarAverageSpeedKmh = 50.0;
         MotorcycleAverageSpeedKmh = 60.0;

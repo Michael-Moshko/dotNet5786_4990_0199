@@ -5,9 +5,9 @@
     internal static class Config
     {
         /// <summary>The initial order ID value.</summary>
-        internal const int StartOrderId = 1;
+        internal const int StartOrderId = 100;
         /// <summary>The initial delivery ID value.</summary>
-        internal const int StartDeliveryId = 1;
+        internal const int StartDeliveryId = 100;
 
     private static int s_nextOrderId = StartOrderId;
     private static int s_nextDeliveryId = StartDeliveryId;
@@ -59,15 +59,16 @@
     {
         s_nextOrderId = StartOrderId;
         s_nextDeliveryId = StartDeliveryId;
+
         Clock = DateTime.Now;
 
-        ManagerId = 1234;
+        ManagerId = 12345;
         ManagerPassword = "manager123";
 
         CompanyAddress = "Jaffa 100, Jerusalem";
         Latitude = 31.786167934785087;
         Longitude = 35.2126803;
-        MaxAirDistanceKm = 100;
+        MaxAirDistanceKm = 170;
 
         CarAverageSpeedKmh = 50.0;
         MotorcycleAverageSpeedKmh = 60.0;

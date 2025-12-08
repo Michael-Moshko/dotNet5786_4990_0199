@@ -47,5 +47,8 @@ namespace BO
         /// Identifier of the order currently being delivered, if any.
         /// </summary>
         public int? IdOfOrderInDelivery { get; set; }
+
+        public override string ToString() => this.ToStringProperty();//to 7c part
+
     }
 }

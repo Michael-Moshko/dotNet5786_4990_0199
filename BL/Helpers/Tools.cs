@@ -1,19 +1,26 @@
 ﻿using DalApi;
 using System.Collections;
+using System.Linq;
+using System.Linq;
+using System.Linq;
+using System.Linq;
 namespace Helpers;
 internal static class Tools
 {
     public static string ToStringProperty<T>(this T t)
     {
-        if (t == null) return string.Empty;
+            if (t == null) return string.Empty;
         
-        // Handle collections (except strings)
-        if (t is IEnumerable enumerable && t is not string)
-        {
-            return string.Join(", ", enumerable.Cast<object>());
-        }
-        
-        return t.ToString() ?? string.Empty;
+            // Handle collections (except strings)
+            if (t is IEnumerable enumerable && t is not string)
+            {
+                return string.Join(", ", enumerable.Cast<object>());
+            }
+
+            // Use reflection to list properties instead of calling ToString()
+            var properties = typeof(T).GetProperties()
+                .Select(p => $"{p.Name}: {p.GetValue(t)}");
+            return string.Join(", ", properties);
     }
     internal static TimeSpan GetDeliveryDuration(DO.Delivery delivery)
     {

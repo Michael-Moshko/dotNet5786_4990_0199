@@ -7,7 +7,7 @@ namespace Helpers;
 
 internal static class OrderManager
 {
-    // Fix for CS0104: Explicitly qualify Factory to resolve ambiguity
+    internal static ObserverManager Observers = new(); //stage 5 
     private static IDal s_dal = DalApi.Factory.Get; //stage 4
 
     private static TimeSpan CalculateTimeRemaining(int orderId)
@@ -50,6 +50,10 @@ internal static class OrderManager
         double latitude = doOrder.Latitude != 0 ? doOrder.Latitude : (coordinates?.Latitude ?? 0);
         double longitude = doOrder.Longitude != 0 ? doOrder.Longitude : (coordinates?.Longitude ?? 0);
 
+        var lastDelivery = s_dal.Delivery.ReadAll(d => d.OrderId == orderId)
+            .OrderBy(d => d.StartDeliveryTime)
+            .LastOrDefault();
+
         return new BO.Order()
         {
             OrderId = doOrder.Id,
@@ -71,10 +75,9 @@ internal static class OrderManager
             EstimateDeliveryTime = CalculateEstimatedDeliveryTime(orderId),
             MaxDeliveryTime = CalculateMaxDeliveryTime(orderId),
             OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(orderId),
-            ScheduleStatus = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(
-                s_dal.Delivery.ReadAll(d => d.OrderId == orderId)
-                .OrderBy(d => d.StartDeliveryTime)
-                .LastOrDefault()!),
+            ScheduleStatus = lastDelivery != null 
+                ? (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(lastDelivery)
+                : BO.ScheduleStatus.OnTime, // Default for orders without deliveries
             TimeLeft = CalculateTimeRemaining(orderId),
             DeliveriesOfThisOrder = GetDeliveriesForOrder(orderId),
         };
@@ -95,7 +98,7 @@ internal static class OrderManager
 
         DO.Order doOrder = new()
         {
-            Id = order.OrderId,
+            Id = 8,
             OrderTime = order.OrderOpenTime,
             Latitude = latitude,
             Longitude = longitude,
@@ -120,6 +123,7 @@ internal static class OrderManager
         {
             throw new BO.BlInvalidActionException($"Failed to create order: {ex.Message}", ex);
         }
+        Observers.NotifyListUpdated(); //stage 5
     }
     
     internal static void ChooseOrderForTreatment(int requesterId, int courierId, int orderId)
@@ -184,6 +188,7 @@ internal static class OrderManager
         {
             throw new BO.BlInvalidActionException($"Failed to create delivery for order {orderId}: {ex.Message}", ex);
         }
+        Observers.NotifyListUpdated(); //stage 5
     }
 
     private static DateTime? CalculateEstimatedDeliveryTime(int orderId)
@@ -427,6 +432,8 @@ internal static class OrderManager
         {
             throw new BO.BlInvalidActionException($"Failed to update order with ID {order.OrderId}: {ex.Message}", ex);
         }
+        Observers.NotifyItemUpdated(order.OrderId); //stage 5
+        Observers.NotifyListUpdated(); //stage 5
     }
 
     internal static void CancelOrder(int orderId, int requesterId)
@@ -483,6 +490,7 @@ internal static class OrderManager
             {
                 throw new BO.BlInvalidActionException($"Failed to create cancellation delivery for order {orderId}: {ex.Message}", ex);
             }
+            Observers.NotifyListUpdated(); //stage 5
         }
         else if (isInTreatment)
         {
@@ -505,6 +513,7 @@ internal static class OrderManager
             {
                 throw new BO.BlInvalidActionException($"Failed to update delivery for cancelled order {orderId}: {ex.Message}", ex);
             }
+            Observers.NotifyItemUpdated(updatedDelivery.Id); //stage 5
         }
     }
 
@@ -546,6 +555,7 @@ internal static class OrderManager
         {
             throw new BO.BlInvalidActionException($"Failed to complete delivery with ID {deliveryId}: {ex.Message}", ex);
         }
+        Observers.NotifyItemUpdated(updatedDelivery.Id); //stage 5
     }
     internal static IEnumerable<BO.OrderInList> GetAllOrdersList()
     {
@@ -575,7 +585,7 @@ internal static class OrderManager
                 OrderType = order != null ? (BO.OrderType)order.OrderType : BO.OrderType.Pots,
                 OrderAddress = order?.Address ?? string.Empty,
                 DeliveryTotalTime = delivery.EndDeliveryTime!.Value - delivery.StartDeliveryTime,
-                OrderEndStatus = (BO.OrderStatus)delivery.Status,
+                OrderEndStatus = (BO.OrderStatus)delivery.Status.GetValueOrDefault(),
                 CourierType = (BO.VehicleType)delivery.shippingType,
                 DeliveryDistanceByCourier = delivery.DelvieryDistance
             };
