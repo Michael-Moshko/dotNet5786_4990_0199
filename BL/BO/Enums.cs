@@ -175,3 +175,10 @@ public enum HowTheOrderIsDone
     Cancelled
 }
 
+public enum CourierFilterBy
+{
+    AllCouriers,
+    ActiveCouriers,
+    InactiveCouriers
+}
+

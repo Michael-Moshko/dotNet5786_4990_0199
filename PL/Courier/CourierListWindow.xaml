@@ -31,19 +31,19 @@
                    FontWeight="SemiBold"
                    FontSize="14"/>
 
-            <!--> filter by combobox -->
-            <ComboBox Grid.Column="1" 
-                      Margin="10,5" 
+            <!-- filter by combobox -->
+            <ComboBox Grid.Column="1"                   
+                      SelectedValue="{Binding Path=CourierFilter, Mode=TwoWay}"                
+                      ItemsSource="{Binding Source={StaticResource CouriersCollectionKey}}"
+                      Margin="10,5"
                       VerticalAlignment="Center"
                       Background="White"
                       BorderBrush="#00809D"
                       Foreground="#00809D"
                       FontSize="14"
                       ScrollViewer.VerticalScrollBarVisibility="Auto"
-                      MaxDropDownHeight="200">
-                <ComboBoxItem Content="All Couriers" IsSelected="True"/>
-                <ComboBoxItem Content="Active"/>
-                <ComboBoxItem Content="Inactive"/>
+                      MaxDropDownHeight="200"
+                      SelectionChanged="CourierFilterByChange">
             </ComboBox>
         </Grid>
 
@@ -52,20 +52,68 @@
                       Margin="10,5"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Auto">
-            <ListView 
+            <ListView x:Name="CourierListView" ItemsSource="{Binding CourierListView}"
                   Background="White"
                   BorderBrush="#00809D"
                   BorderThickness="2">
                 <ListView.View>
                     <GridView>
-                        <GridViewColumn Header="Courier ID" Width="80" DisplayMemberBinding="{Binding CourierID}"/>
-                        <GridViewColumn Header="Courier Name" Width="150" DisplayMemberBinding="{Binding CourierName}"/>
-                        <GridViewColumn Header="Is Active" Width="80" DisplayMemberBinding="{Binding IsActive}"/>
-                        <GridViewColumn Header="Courier Type" Width="120" DisplayMemberBinding="{Binding CourierType}"/>
-                        <GridViewColumn Header="Start Work Time" Width="140" DisplayMemberBinding="{Binding StartWorkTime}"/>
-                        <GridViewColumn Header="On-Time Orders" Width="130" DisplayMemberBinding="{Binding TotalOrdersDeliveredInTime}"/>
-                        <GridViewColumn Header="Late Orders" Width="110" DisplayMemberBinding="{Binding TotalOrdersDeliveredLate}"/>
-                        <GridViewColumn Header="Order In Delivery ID" Width="140" DisplayMemberBinding="{Binding IdOfOrderInDelivery}"/>
+                        <GridViewColumn Header="Courier ID" Width="80">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding CourierID}" TextAlignment="Center"/>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Courier Name" Width="150">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding CourierName}" TextAlignment="Center"/>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Is Active" Width="80">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding IsActive}" TextAlignment="Center"/>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Courier Type" Width="120">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding CourierType}" TextAlignment="Center"/>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Start Work Time" Width="160">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding StartWorkTime}" TextAlignment="Center"/>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="On-Time Orders" Width="140">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding TotalOrdersDeliveredInTime}" TextAlignment="Center"/>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Late Orders" Width="140">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding TotalOrdersDeliveredLate}" TextAlignment="Center"/>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Order In Delivery ID" Width="140">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding IdOfOrderInDelivery}" TextAlignment="Center"/>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
                     </GridView>
                 </ListView.View>
             </ListView>
