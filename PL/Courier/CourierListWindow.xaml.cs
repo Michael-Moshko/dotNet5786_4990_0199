@@ -28,7 +28,23 @@ namespace PL.Courier
             UpdateCourierList();
         }
 
-        public BO.CourierFilterBy CourierFilter { get; set; } = BO.CourierFilterBy.AllCouriers;
+        public BO.CourierFilterBy CourierFilter
+        {
+            get { return (BO.CourierFilterBy)GetValue(CourierFilterProperty); }
+            set { SetValue(CourierFilterProperty, value); }
+        }
+
+        public static readonly DependencyProperty CourierFilterProperty =
+            DependencyProperty.Register("CourierFilter", typeof(BO.CourierFilterBy), typeof(CourierListWindow), 
+                new PropertyMetadata(BO.CourierFilterBy.AllCouriers, OnCourierFilterChanged));
+
+        private static void OnCourierFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is CourierListWindow window)
+            {
+                window.UpdateCourierList();
+            }
+        }
 
         public IEnumerable<BO.CourierInList> CourierList
         {
@@ -41,7 +57,16 @@ namespace PL.Courier
 
         private void CourierFilterByChange(object sender, SelectionChangedEventArgs e)
         {
-            UpdateCourierList();
+            // This method can be removed if CourierFilter is properly bound with UpdateSourceTrigger=PropertyChanged
+            // The OnCourierFilterChanged callback already handles updates
+            // But if kept for explicit handling:
+            if (sender is ComboBox comboBox && comboBox.SelectedItem != null)
+            {
+                if (Enum.TryParse<BO.CourierFilterBy>(comboBox.SelectedItem.ToString(), out var filterValue))
+                {
+                    CourierFilter = filterValue;
+                }
+            }
         }
 
         private void UpdateCourierList()
@@ -56,12 +81,12 @@ namespace PL.Courier
                     _ => null
                 };
 
-                // Assuming user ID 0 for now - adjust based on your authentication logic
-                var couriers = s_bl.Courier.GetAllCouriers(0, isActive, null);
-                CourierList = couriers;
+                CourierList = s_bl.Courier.GetAllCouriers(0, isActive, null);
                 
-                // Update the ListView's ItemsSource
-                CourierListView.ItemsSource = couriers;
+                if (CourierListView != null)
+                {
+                    CourierListView.ItemsSource = CourierList;
+                }
             }
             catch (Exception ex)
             {
@@ -69,19 +94,38 @@ namespace PL.Courier
             }
         }
 
-        private void CourierListObserver()
+        private void Button_Click(object sender, RoutedEventArgs e)
         {
-            UpdateCourierList();
+
         }
 
-        private void Window_Loaded(object sender, RoutedEventArgs e)
+        private void btnDeleteCourier_Click(object sender, RoutedEventArgs e)
         {
-            s_bl.Courier.AddObserver(CourierListObserver);
-        }
+            if (sender is Button button && button.DataContext is BO.CourierInList selectedCourier)
+            {
+                MessageBoxResult result = MessageBox.Show(
+                    $"Are you sure you want to delete courier '{selectedCourier.CourierName}' (ID: {selectedCourier.CourierID})?",
+                    "Confirm Deletion",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
 
-        private void Window_Closed(object sender, EventArgs e)
-        {
-            s_bl.Courier.RemoveObserver(CourierListObserver);
+                if (result == MessageBoxResult.Yes)
+                {
+                    try
+                    {
+                        s_bl.Courier.DeleteCourier(0, selectedCourier.CourierID);                      
+                        UpdateCourierList();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(
+                            $"Failed to delete courier: {ex.Message}",
+                            "Error",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
+                    }
+                }
+            }
         }
     }
 }
