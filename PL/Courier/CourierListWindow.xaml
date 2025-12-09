@@ -5,8 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PL.Courier"
         mc:Ignorable="d"
-        Title="CourierListWindow" Height="640" Width="800">
-    <!--External Grid-->
+        Title="CourierListWindow" Height="640" Width="850">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -14,15 +13,11 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Top Row: Filter Controls ,Internal, Upper Grid-->
-
         <Grid Grid.Row="0" Background="#FCECDD" Margin="10,10,10,5">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            
-            <!-- filter by label -->
             <Label Grid.Column="0" 
                    Content="Filter by:" 
                    VerticalAlignment="Center" 
@@ -30,11 +25,9 @@
                    Foreground="#00809D"
                    FontWeight="SemiBold"
                    FontSize="14"/>
-
-            <!-- filter by combobox -->
-            <ComboBox Grid.Column="1"                   
-                      SelectedValue="{Binding Path=CourierFilter, Mode=TwoWay}"                
+            <ComboBox Grid.Column="1"
                       ItemsSource="{Binding Source={StaticResource CouriersCollectionKey}}"
+                      SelectedItem="{Binding Path=CourierFilter, Mode=TwoWay}"
                       Margin="10,5"
                       VerticalAlignment="Center"
                       Background="White"
@@ -47,70 +40,128 @@
             </ComboBox>
         </Grid>
 
-        <!-- Middle Row: ListView -->
         <ScrollViewer Grid.Row="1"
                       Margin="10,5"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Auto">
             <ListView x:Name="CourierListView" ItemsSource="{Binding CourierListView}"
-                  Background="White"
-                  BorderBrush="#00809D"
-                  BorderThickness="2">
+                      Background="White"
+                      BorderBrush="#00809D"
+                      BorderThickness="2">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                        <Setter Property="Background" Value="White"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="White"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListView.ItemContainerStyle>
                 <ListView.View>
                     <GridView>
+                        <GridViewColumn Header="Delete" Width="70">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Click="btnDeleteCourier_Click" 
+                                        Width="20" Height="20"
+                                            ToolTip="Delete Courier">
+                                        <TextBlock Text="🗑" 
+                                                   FontSize="14" 
+                                                   Foreground="#DC3545"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Button>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
                         <GridViewColumn Header="Courier ID" Width="80">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding CourierID}" TextAlignment="Center"/>
+                                    <TextBlock Text="{Binding CourierID}" TextAlignment="Center" Foreground="Black"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="Courier Name" Width="150">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding CourierName}" TextAlignment="Center"/>
+                                    <TextBlock Text="{Binding CourierName}" TextAlignment="Center" Foreground="Black"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="Is Active" Width="80">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding IsActive}" TextAlignment="Center"/>
+                                    <TextBlock HorizontalAlignment="Center" 
+                                               VerticalAlignment="Center"
+                                               FontWeight="Bold"
+                                               FontSize="16">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Path=IsActive}" Value="True">
+                                                        <Setter Property="Text" Value="✓"/>
+                                                        <Setter Property="Foreground" Value="Green"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Path=IsActive}" Value="False">
+                                                        <Setter Property="Text" Value="✗"/>
+                                                        <Setter Property="Foreground" Value="Red"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="Courier Type" Width="120">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding CourierType}" TextAlignment="Center"/>
+                                    <TextBlock Text="{Binding CourierType}" TextAlignment="Center" Foreground="Black"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="Start Work Time" Width="160">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding StartWorkTime}" TextAlignment="Center"/>
+                                    <TextBlock Text="{Binding StartWorkTime}" TextAlignment="Center" Foreground="Black"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="On-Time Orders" Width="140">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding TotalOrdersDeliveredInTime}" TextAlignment="Center"/>
+                                    <TextBlock Text="{Binding TotalOrdersDeliveredInTime}" TextAlignment="Center" Foreground="Black"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="Late Orders" Width="140">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding TotalOrdersDeliveredLate}" TextAlignment="Center"/>
+                                    <TextBlock Text="{Binding TotalOrdersDeliveredLate}" TextAlignment="Center" Foreground="Black"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="Order In Delivery ID" Width="140">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding IdOfOrderInDelivery}" TextAlignment="Center"/>
+                                    <TextBlock TextAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="{Binding IdOfOrderInDelivery}"/>
+                                                <Setter Property="Foreground" Value="Black"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IdOfOrderInDelivery}" Value="{x:Null}">
+                                                        <Setter Property="Text" Value="/"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
@@ -119,7 +170,6 @@
             </ListView>
         </ScrollViewer>
 
-        <!-- Bottom Row: Add Button -->
         <Button Grid.Row="2" 
                 Content="Add New Courier" 
                 Margin="10,5,10,10" 
@@ -144,3 +194,8 @@
         </Button>
     </Grid>
 </Window>
+
+
+
+
+
