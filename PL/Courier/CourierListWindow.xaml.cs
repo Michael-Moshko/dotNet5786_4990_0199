@@ -15,12 +15,12 @@ using System.Windows.Shapes;
 namespace PL.Courier
 {
     /// <summary>
-    /// Interaction logic for CourierWindow.xaml
+    /// Interaction logic for CourierListWindow.xaml
     /// </summary>
-    public partial class CourierWindow : Window
+    public partial class CourierListWindow : Window
     {
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
-        public CourierWindow()
+        public CourierListWindow()
         {
             InitializeComponent();
         }
@@ -32,7 +32,7 @@ namespace PL.Courier
         }
 
         public static readonly DependencyProperty CourierListProperty =
-            DependencyProperty.Register("CourierList", typeof(IEnumerable<BO.CourierInList>), typeof(CourierWindow), new PropertyMetadata(null));
+            DependencyProperty.Register("CourierList", typeof(IEnumerable<BO.CourierInList>), typeof(CourierListWindow), new PropertyMetadata(null));
 
     }
 }

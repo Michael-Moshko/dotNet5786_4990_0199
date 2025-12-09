@@ -27,7 +27,13 @@ internal class CourierImplementation : ICourier
     public IEnumerable<BO.CourierInList> GetAllCouriers(int UserId, bool? IsActive, BO.CourierInListSortBy? courierInListSortBy)
     {
         var allCouriersInList = CourierManager.CreateEnumerableForCourierInList();
-          
+        
+        // Filter by IsActive if the parameter is not null
+        if (IsActive.HasValue)
+        {
+            allCouriersInList = allCouriersInList.Where(c => c.IsActive == IsActive.Value);
+        }
+        
         return courierInListSortBy switch
         {
             BO.CourierInListSortBy.CourierId => allCouriersInList.OrderBy(c => c.CourierID),

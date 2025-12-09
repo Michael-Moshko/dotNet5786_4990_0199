@@ -1,7 +1,7 @@
-﻿using PL.Courier;
-using System;
+﻿using System;
+using System.Configuration;
 using System.Data;
-using System.Text;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -11,7 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using System.Linq; // Add this at the top with other using statements
+using PL.Courier;
 
 namespace PL
 {
@@ -24,12 +24,13 @@ namespace PL
         
         public DateTime CurrentSystemTime
         {
-            get { return (DateTime)GetValue(CurrentTimeProperty); }
-            set { SetValue(CurrentTimeProperty, value); }
+            get { return (DateTime)GetValue(CurrentSystemTimeProperty); }
+            set { SetValue(CurrentSystemTimeProperty, value); }
         }
 
-        public static readonly DependencyProperty CurrentTimeProperty =
-            DependencyProperty.Register("CurrentTime", typeof(DateTime), typeof(MainWindow));
+        // FIXED: Property name must match the first parameter in Register()
+        public static readonly DependencyProperty CurrentSystemTimeProperty =
+            DependencyProperty.Register("CurrentSystemTime", typeof(DateTime), typeof(MainWindow), new PropertyMetadata(DateTime.Now));
 
         public BO.Config Configuration
         {
@@ -62,6 +63,9 @@ namespace PL
             
             // Register Configuration Observer
             s_bl.Admin.AddConfigObserver(ConfigObserver);
+            
+            // Start the clock simulator (advances 1 minute per second)
+            //Helpers.AdminManager.Start(1);
         }
 
         /// <summary>
@@ -70,6 +74,9 @@ namespace PL
         /// </summary>
         private void Window_Closed(object sender, EventArgs e)
         {
+            // Stop the clock simulator
+            //Helpers.AdminManager.Stop();
+            
             // Remove Clock Observer
             s_bl.Admin.RemoveClockObserver(ClockObserver);
             
@@ -82,7 +89,8 @@ namespace PL
         /// </summary>
         private void ClockObserver()
         {
-            CurrentSystemTime = s_bl.Admin.GetClock();
+            // Update UI on the correct thread (required for background thread updates)
+            Dispatcher.Invoke(() => CurrentSystemTime = s_bl.Admin.GetClock());
         }
 
         /// <summary>
@@ -90,7 +98,8 @@ namespace PL
         /// </summary>
         private void ConfigObserver()
         {
-            Configuration = s_bl.Admin.GetConfig();
+            // Update UI on the correct thread
+            Dispatcher.Invoke(() => Configuration = s_bl.Admin.GetConfig());
         }
 
         /// <summary>
@@ -100,31 +109,27 @@ namespace PL
         /// </summary>
         private void BtnOpenListDisplay_Click(object sender, RoutedEventArgs e)
         {
-            new CourierWindow().Show();
+            new CourierListWindow().Show();
         }
 
         private void BtnAdvanceMinute_Click(object sender, RoutedEventArgs e)
         {
             s_bl.Admin.ForwardClock(BO.TimeUnit.MINUTE);
-            CurrentSystemTime = s_bl.Admin.GetClock();
         }
 
         private void BtnAdvanceHour_Click(object sender, RoutedEventArgs e)
         {
             s_bl.Admin.ForwardClock(BO.TimeUnit.HOUR);
-            CurrentSystemTime = s_bl.Admin.GetClock();
         }
 
         private void BtnAdvanceDay_Click(object sender, RoutedEventArgs e)
         {
             s_bl.Admin.ForwardClock(BO.TimeUnit.DAY);
-            CurrentSystemTime = s_bl.Admin.GetClock();
         }
 
         private void BtnAdvanceYear_Click(object sender, RoutedEventArgs e)
         {
             s_bl.Admin.ForwardClock(BO.TimeUnit.YEAR);
-            CurrentSystemTime = s_bl.Admin.GetClock();
         }
 
         private void BtnUpdateConfiguration_Click(object sender, RoutedEventArgs e)
@@ -152,9 +157,6 @@ namespace PL
             {
                 // Change cursor to Wait
                 Mouse.OverrideCursor = Cursors.Wait;
-
-                // Note: Optionally close all windows except Main Window before initializing
-                // CloseAllWindowsExceptMain();
 
                 // Call BL method to initialize database
                 s_bl.Admin.InitializeDB();
@@ -201,9 +203,6 @@ namespace PL
                 // Change cursor to Wait
                 Mouse.OverrideCursor = Cursors.Wait;
 
-                // Note: Optionally close all windows except Main Window before resetting
-                // CloseAllWindowsExceptMain();
-
                 // Call BL method to reset database
                 s_bl.Admin.ResetDB();
 
@@ -227,27 +226,5 @@ namespace PL
                 Mouse.OverrideCursor = null;
             }
         }
-
-        // Note: Helper method to close all open windows except the Main Window (currently disabled)
-        // This can be uncommented and called before database operations if needed
-        /*
-        /// <summary>
-        /// Helper method to close all open windows except the Main Window.
-        /// </summary>
-        private void CloseAllWindowsExceptMain()
-        {
-            // Create a list of windows to close (to avoid collection modification during iteration)
-            var windowsToClose = Application.Current.Windows
-                .OfType<Window>()
-                .Where(w => w != this)
-                .ToList();
-
-            // Close each window
-            foreach (var window in windowsToClose)
-            {
-                window.Close();
-            }
-        }
-        */
     }
 }

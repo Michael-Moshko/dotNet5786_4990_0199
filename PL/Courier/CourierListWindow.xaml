@@ -1,12 +1,11 @@
-﻿<Window x:Class="PL.Courier.CourierWindow"
+﻿<Window x:Class="PL.Courier.CourierListWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PL.Courier"
         mc:Ignorable="d"
-        Title="CourierWindow" Height="640" Width="800"
-        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
+        Title="CourierListWindow" Height="640" Width="800">
     <!--External Grid-->
     <Grid>
         <Grid.RowDefinitions>
@@ -23,59 +22,56 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             
-            <!-- Sorted by label -->
+            <!-- filter by label -->
             <Label Grid.Column="0" 
-                   Content="Sort by:" 
+                   Content="Filter by:" 
                    VerticalAlignment="Center" 
                    Margin="10,5" 
                    Foreground="#00809D"
                    FontWeight="SemiBold"
                    FontSize="14"/>
-            
-            <!-- sort options -->
+
+            <!--> filter by combobox -->
             <ComboBox Grid.Column="1" 
                       Margin="10,5" 
                       VerticalAlignment="Center"
                       Background="White"
                       BorderBrush="#00809D"
                       Foreground="#00809D"
-                      FontSize="14">
-                <ComboBoxItem Content="Courier ID" IsSelected="True"/>
-                <ComboBoxItem Content="Courier Name"/>
-                <ComboBoxItem Content="Vehicle Type"/>
-                <ComboBoxItem Content="Is Active"/>
-                <ComboBoxItem Content="Orders On Time"/>
-                <ComboBoxItem Content="Orders Late"/>
-                <ComboBoxItem Content="Current Order ID"/>
+                      FontSize="14"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                      MaxDropDownHeight="200">
+                <ComboBoxItem Content="All Couriers" IsSelected="True"/>
+                <ComboBoxItem Content="Active"/>
+                <ComboBoxItem Content="Inactive"/>
             </ComboBox>
         </Grid>
 
-        <!-- Middle Row: ListView , to see the couriers-->
-        <ScrollViewer Grid.Row="1" 
+        <!-- Middle Row: ListView -->
+        <ScrollViewer Grid.Row="1"
                       Margin="10,5"
-                      HorizontalScrollBarVisibility="Auto"
-                      VerticalScrollBarVisibility="Auto">
-            <ListView Background="White"
-                      BorderBrush="#00809D"
-                      BorderThickness="2"
-                      ItemsSource="{Binding Path=CourierList}"
-                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Auto">
+            <ListView 
+                  Background="White"
+                  BorderBrush="#00809D"
+                  BorderThickness="2">
                 <ListView.View>
                     <GridView>
                         <GridViewColumn Header="Courier ID" Width="80" DisplayMemberBinding="{Binding CourierID}"/>
-                        <GridViewColumn Header="Courier Name" Width="200" DisplayMemberBinding="{Binding CourierName}"/>
-                        <GridViewColumn Header="Active" Width="80" DisplayMemberBinding="{Binding IsActive}"/>
-                        <GridViewColumn Header="Vehicle Type" Width="120" DisplayMemberBinding="{Binding CourierType}"/>
-                        <GridViewColumn Header="Start Time" Width="150" DisplayMemberBinding="{Binding StartWorkTime, StringFormat='HH:mm'}"/>
-                        <GridViewColumn Header="Orders On Time" Width="120" DisplayMemberBinding="{Binding TotalOrdersDeliveredInTime}"/>
-                        <GridViewColumn Header="Orders Late" Width="120" DisplayMemberBinding="{Binding TotalOrdersDeliveredLate}"/>
-                        <GridViewColumn Header="Current Order ID" Width="100" DisplayMemberBinding="{Binding IdOfOrderInDelivery}"/>
+                        <GridViewColumn Header="Courier Name" Width="150" DisplayMemberBinding="{Binding CourierName}"/>
+                        <GridViewColumn Header="Is Active" Width="80" DisplayMemberBinding="{Binding IsActive}"/>
+                        <GridViewColumn Header="Courier Type" Width="120" DisplayMemberBinding="{Binding CourierType}"/>
+                        <GridViewColumn Header="Start Work Time" Width="140" DisplayMemberBinding="{Binding StartWorkTime}"/>
+                        <GridViewColumn Header="On-Time Orders" Width="130" DisplayMemberBinding="{Binding TotalOrdersDeliveredInTime}"/>
+                        <GridViewColumn Header="Late Orders" Width="110" DisplayMemberBinding="{Binding TotalOrdersDeliveredLate}"/>
+                        <GridViewColumn Header="Order In Delivery ID" Width="140" DisplayMemberBinding="{Binding IdOfOrderInDelivery}"/>
                     </GridView>
                 </ListView.View>
             </ListView>
         </ScrollViewer>
 
-        <!-- Bottom Row: Add Button , add courier button -->
+        <!-- Bottom Row: Add Button -->
         <Button Grid.Row="2" 
                 Content="Add New Courier" 
                 Margin="10,5,10,10" 
