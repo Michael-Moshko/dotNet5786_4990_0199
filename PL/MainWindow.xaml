@@ -9,6 +9,8 @@
             Title="System Configuration Panel" Height="900" Width="1200"
         Background="#FCECDD"
         WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded"
+        Closed="Window_Closed"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
     <Window.Resources>
@@ -116,14 +118,6 @@
                 <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="3" Opacity="0.2"/>
             </Border.Effect>
             <Grid>
-                <!-- Back Button -->
-                <Button Content="← Back" 
-                        HorizontalAlignment="Left" 
-                        VerticalAlignment="Center"
-                        Margin="25,0,0,0"
-                        Style="{StaticResource SecondaryButtonStyle}"
-                        Command="{Binding BackCommand}"/>
-                
                 <TextBlock Text="System Configuration &amp; Clock Management" 
                            FontSize="28" 
                            FontWeight="Bold" 
@@ -191,35 +185,35 @@
                                 Height="48" 
                                 Margin="0,6"
                                 Style="{StaticResource ModernButtonStyle}"
-                                Command="{Binding AdvanceMinuteCommand}"/>
+                                Click="BtnAdvanceMinute_Click"/>
 
                         <!-- Button: Advance by 1 hour -->
                         <Button Content="🕐 + 1 Hour" 
                                 Height="48" 
                                 Margin="0,6"
                                 Style="{StaticResource ModernButtonStyle}"
-                                Command="{Binding AdvanceHourCommand}"/>
+                                Click="BtnAdvanceHour_Click"/>
 
                         <!-- Button: Advance by 1 day -->
                         <Button Content="📅 + 1 Day" 
                                 Height="48" 
                                 Margin="0,6"
                                 Style="{StaticResource ModernButtonStyle}"
-                                Command="{Binding AdvanceDayCommand}"/>
+                                Click="BtnAdvanceDay_Click"/>
 
                         <!-- Button: Advance by 1 year -->
                         <Button Content="🗓 + 1 Year" 
                                 Height="48" 
                                 Margin="0,6"
                                 Style="{StaticResource ModernButtonStyle}"
-                                Command="{Binding AdvanceYearCommand}"/>
+                                Click="BtnAdvanceYear_Click"/>
 
                         <!-- Button: Reset Clock to current real time -->
                         <Button Content="🔄 Reset Clock" 
                                 Height="48" 
                                 Margin="0,12,0,0"
-                                Style="{StaticResource PrimaryButtonStyle}"
-                                Command="{Binding ResetClockCommand}"/>
+                                Style="{StaticResource PrimaryButtonStyle}"/>
+                        <!--="BtnResetClock_Click"/>-->
                     </StackPanel>
                 </Grid>
             </Border>
@@ -263,13 +257,13 @@
 
                             <!-- Manager ID TextBox -->
                             <TextBlock Text="Manager ID:" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding ManagerId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBox Text="{Binding Configuration.ManagerId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Margin="0,0,0,15"/>
 
                             <!-- Manager Password TextBox -->
                             <TextBlock Text="Manager Password:" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding ManagerPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBox Text="{Binding Configuration.ManagerPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Margin="0,0,0,20"/>
 
@@ -282,13 +276,13 @@
 
                             <!-- Company Address TextBox -->
                             <TextBlock Text="Company Address:" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding CompanyAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBox Text="{Binding Configuration.CompanyAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Margin="0,0,0,15"/>
 
                             <!-- Max Air Distance TextBox -->
                             <TextBlock Text="Max Air Distance (km):" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding MaxAirDistanceKm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBox Text="{Binding Configuration.MaxAirDistanceKm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Margin="0,0,0,20"/>
 
@@ -301,25 +295,25 @@
 
                             <!-- Car Speed TextBox -->
                             <TextBlock Text="Car Average Speed:" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding CarAverageSpeedKmh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBox Text="{Binding Configuration.CarAverageSpeedKmh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Margin="0,0,0,15"/>
 
                             <!-- Motorcycle Speed TextBox -->
                             <TextBlock Text="Motorcycle Average Speed:" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding MotorcycleAverageSpeedKmh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBox Text="{Binding Configuration.MotorcycleAverageSpeedKmh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Margin="0,0,0,15"/>
 
                             <!-- Bicycle Speed TextBox -->
                             <TextBlock Text="Bicycle Average Speed:" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding BicycleAverageSpeedKmh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBox Text="{Binding Configuration.BicycleAverageSpeedKmh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Margin="0,0,0,15"/>
 
                             <!-- Truck Speed TextBox -->
                             <TextBlock Text="Truck Average Speed:" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding TruckAverageSpeedKmh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBox Text="{Binding Configuration.TruckAverageSpeedKmh, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Margin="0,0,0,20"/>
 
@@ -332,19 +326,19 @@
 
                             <!-- Max Supply Range TextBox (hours) -->
                             <TextBlock Text="Max Supply Range (hours):" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding MaxSupplyRangeHours, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBox Text="{Binding Configuration.MaxSupplyRange, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Margin="0,0,0,15"/>
 
                             <!-- Risk Range TextBox (hours) -->
                             <TextBlock Text="Risk Range (hours):" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding RiskRangeHours, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBox Text="{Binding Configuration.RiskRange, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Margin="0,0,0,15"/>
 
                             <!-- Inactivity Range TextBox (days) -->
                             <TextBlock Text="Inactivity Range (days):" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding InactivityRangeDays, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBox Text="{Binding Configuration.InactivityRange, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Margin="0,0,0,15"/>
 
@@ -356,7 +350,7 @@
                             Content="💾 Update Configuration" 
                             Height="50" 
                             Style="{StaticResource PrimaryButtonStyle}"
-                            Command="{Binding UpdateConfigurationCommand}"/>
+                            Click="BtnUpdateConfiguration_Click"/>
                 </Grid>
             </Border>
         </Grid>
@@ -375,27 +369,27 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Button: Open List Display Screen -->
+                <!-- Button: Opens the list display screen to view and manage orders/deliveries -->
                 <Button Grid.Column="0" 
-                        Content="📋 Open List Display" 
+                        Content="📋 Handle Couriers" 
                         Height="52" 
                         Style="{StaticResource PrimaryButtonStyle}"
-                        Command="{Binding OpenListDisplayCommand}"/>
+                        Click="BtnOpenListDisplay_Click"/>
 
-                <!-- Button: Initialize Database -->
+                <!-- Button: Initializes the database with sample data -->
                 <Button Grid.Column="2" 
                         Content="🔧 Initialize Database" 
                         Height="52" 
                         Background="#F3A26D"
                         Style="{StaticResource ModernButtonStyle}"
-                        Command="{Binding InitializeDatabaseCommand}"/>
+                        Click="BtnInitializeDatabase_Click"/>
 
-                <!-- Button: Reset Database -->
+                <!-- Button: Resets the database to its initial state -->
                 <Button Grid.Column="4" 
                         Content="⚠ Reset Database" 
                         Height="52" 
                         Style="{StaticResource DangerButtonStyle}"
-                        Command="{Binding ResetDatabaseCommand}"/>
+                        Click="BtnResetDatabase_Click"/>
             </Grid>
         </Border>
     </Grid>

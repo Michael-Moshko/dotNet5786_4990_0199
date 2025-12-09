@@ -2,12 +2,12 @@
 <ArrayOfDelivery xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Delivery>
     <Id>0</Id>
-    <OrderId>102</OrderId>
-    <CourierId>0</CourierId>
-    <shippingType>Bike</shippingType>
-    <StartDeliveryTime>2025-12-07T16:44:17</StartDeliveryTime>
-    <EndDeliveryTime>2025-12-07T16:44:17</EndDeliveryTime>
-    <DelvieryDistance xsi:nil="true" />
-    <Status>Cancelled</Status>
+    <OrderId>100</OrderId>
+    <CourierId>383137867</CourierId>
+    <shippingType>Truck</shippingType>
+    <StartDeliveryTime>2014-04-20T00:26:00</StartDeliveryTime>
+    <EndDeliveryTime>2014-04-20T00:34:00</EndDeliveryTime>
+    <DelvieryDistance>0</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
 </ArrayOfDelivery>
