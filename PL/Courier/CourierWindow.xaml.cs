@@ -19,9 +19,20 @@ namespace PL.Courier
     /// </summary>
     public partial class CourierWindow : Window
     {
+        static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
         public CourierWindow()
         {
             InitializeComponent();
         }
+
+        public IEnumerable<BO.CourierInList> CourierList
+        {
+            get { return (IEnumerable<BO.CourierInList>)GetValue(CourierListProperty); }
+            set { SetValue(CourierListProperty, value); }
+        }
+
+        public static readonly DependencyProperty CourierListProperty =
+            DependencyProperty.Register("CourierList", typeof(IEnumerable<BO.CourierInList>), typeof(CourierWindow), new PropertyMetadata(null));
+
     }
 }
