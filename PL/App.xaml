@@ -2,8 +2,18 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:PL"
-             StartupUri="Courier/CourierListWindow.xaml">
+             StartupUri="Courier\CourierWindow.xaml">
     <Application.Resources>
-        <local:CouriersCollection x:Key="CouriersCollectionKey" />
+        <!-- VehicleType Enum Collection for ComboBox binding -->
+        <local:VehicleTypeCollection x:Key="VehicleTypeCollectionKey"/>
+        
+        <!-- CourierFilterBy Enum Collection for ComboBox binding -->
+        <local:CouriersCollection x:Key="CouriersCollectionKey"/>
+        
+        <!-- Converters for dynamic UI behavior -->
+        <local:StatusToReadOnlyConverter x:Key="StatusToReadOnlyKey"/>
+        <local:StatusToBackgroundConverter x:Key="StatusToBackgroundKey"/>
+        <local:StatusToForegroundConverter x:Key="StatusToForegroundKey"/>
+        <local:StatusToCursorConverter x:Key="StatusToCursorKey"/>
     </Application.Resources>
 </Application>

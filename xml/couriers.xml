@@ -220,4 +220,15 @@
     <MaxDistance>10</MaxDistance>
     <IsActive>true</IsActive>
   </Courier>
+  <Courier>
+    <Id>330690199</Id>
+    <Password>Qp!!1245</Password>
+    <FullName>Hillel Gabay</FullName>
+    <PhoneNumber>0505325898</PhoneNumber>
+    <Email>hillel@gmail.com</Email>
+    <CourierType>Car</CourierType>
+    <StartWorkTime>2027-12-12T18:06:17</StartWorkTime>
+    <MaxDistance>30</MaxDistance>
+    <IsActive>true</IsActive>
+  </Courier>
 </ArrayOfCourier>
