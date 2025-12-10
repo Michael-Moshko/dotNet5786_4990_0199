@@ -82,14 +82,20 @@
                         <GridViewColumn Header="Courier ID" Width="80">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding CourierID}" TextAlignment="Center" Foreground="Black"/>
+                                    <TextBlock Text="{Binding CourierID}" 
+                                               TextAlignment="Center" 
+                                               Foreground="Black"
+                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="Courier Name" Width="150">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding CourierName}" TextAlignment="Center" Foreground="Black"/>
+                                    <TextBlock Text="{Binding CourierName}" 
+                                               TextAlignment="Center" 
+                                               Foreground="Black"
+                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
@@ -99,7 +105,8 @@
                                     <TextBlock HorizontalAlignment="Center" 
                                                VerticalAlignment="Center"
                                                FontWeight="Bold"
-                                               FontSize="16">
+                                               FontSize="16"
+                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Style.Triggers>
@@ -121,35 +128,48 @@
                         <GridViewColumn Header="Courier Type" Width="120">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding CourierType}" TextAlignment="Center" Foreground="Black"/>
+                                    <TextBlock Text="{Binding CourierType}" 
+                                               TextAlignment="Center" 
+                                               Foreground="Black"
+                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="Start Work Time" Width="160">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding StartWorkTime}" TextAlignment="Center" Foreground="Black"/>
+                                    <TextBlock Text="{Binding StartWorkTime}" 
+                                               TextAlignment="Center" 
+                                               Foreground="Black"
+                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="On-Time Orders" Width="140">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding TotalOrdersDeliveredInTime}" TextAlignment="Center" Foreground="Black"/>
+                                    <TextBlock Text="{Binding TotalOrdersDeliveredInTime}" 
+                                               TextAlignment="Center" 
+                                               Foreground="Black"
+                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="Late Orders" Width="140">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding TotalOrdersDeliveredLate}" TextAlignment="Center" Foreground="Black"/>
+                                    <TextBlock Text="{Binding TotalOrdersDeliveredLate}" 
+                                               TextAlignment="Center" 
+                                               Foreground="Black"
+                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="Order In Delivery ID" Width="140">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock TextAlignment="Center">
+                                    <TextBlock TextAlignment="Center"
+                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Text" Value="{Binding IdOfOrderInDelivery}"/>
@@ -180,7 +200,8 @@
                 BorderThickness="2"
                 FontSize="16"
                 FontWeight="Bold"
-                Cursor="Hand">
+                Cursor="Hand"
+                Click="btnDeleteCourier_Click">
             <Button.Style>
                 <Style TargetType="Button">
                     <Setter Property="Background" Value="#FF7601"/>
@@ -194,6 +215,10 @@
         </Button>
     </Grid>
 </Window>
+
+
+
+
 
 
 

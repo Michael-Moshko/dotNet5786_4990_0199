@@ -94,10 +94,7 @@ namespace PL.Courier
             }
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
+       
 
         private void btnDeleteCourier_Click(object sender, RoutedEventArgs e)
         {
@@ -126,6 +123,59 @@ namespace PL.Courier
                     }
                 }
             }
+        }
+
+        private void ListViewItem_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is ListView listView)
+            {
+                // Get the item that was clicked using the mouse position
+                var hitTest = VisualTreeHelper.HitTest(listView, e.GetPosition(listView));
+                if (hitTest != null)
+                {
+                    // Walk up the visual tree to find the ListViewItem
+                    var item = FindAncestor<ListViewItem>((DependencyObject)hitTest.VisualHit);
+                    
+                    if (item?.DataContext is BO.CourierInList selectedCourier)
+                    {
+                        try
+                        {
+                            CourierWindow courierWindow = new CourierWindow(selectedCourier.CourierID, 0);
+                            courierWindow.ShowDialog();
+                            
+                            UpdateCourierList();
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show(
+                                $"Failed to open courier window: {ex.Message}",
+                                "Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
+                        }
+                    }
+                }
+            }
+        }
+
+        private void btnAddCourier_Click(object sender, RoutedEventArgs e)
+        {
+            int managerId = s_bl.Admin.GetConfig().ManagerId;
+            new CourierWindow(0, managerId).Show();
+            UpdateCourierList();
+        }
+
+        // Helper method to find ancestor of specific type
+        private static T? FindAncestor<T>(DependencyObject current) where T : DependencyObject
+        {
+            while (current != null)
+            {
+                if (current is T ancestor)
+                    return ancestor;
+                
+                current = VisualTreeHelper.GetParent(current);
+            }
+            return null;
         }
     }
 }
