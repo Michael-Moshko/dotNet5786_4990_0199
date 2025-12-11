@@ -21,11 +21,17 @@ namespace PL.Courier
     public partial class CourierListWindow : Window
     {
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
+
+        // ✅ Task 10a: Property to hold selected courier (NOT a Dependency Property)
+        public BO.CourierInList? SelectedCourier { get; set; }
         
         public CourierListWindow()
         {
             InitializeComponent();
             UpdateCourierList();
+
+            // ✅ Register observer for list updates (automatic refresh)
+            s_bl.Courier.AddObserver(CourierListObserver);
         }
 
         public BO.CourierFilterBy CourierFilter
@@ -57,9 +63,6 @@ namespace PL.Courier
 
         private void CourierFilterByChange(object sender, SelectionChangedEventArgs e)
         {
-            // This method can be removed if CourierFilter is properly bound with UpdateSourceTrigger=PropertyChanged
-            // The OnCourierFilterChanged callback already handles updates
-            // But if kept for explicit handling:
             if (sender is ComboBox comboBox && comboBox.SelectedItem != null)
             {
                 if (Enum.TryParse<BO.CourierFilterBy>(comboBox.SelectedItem.ToString(), out var filterValue))
@@ -95,35 +98,94 @@ namespace PL.Courier
         }
 
        
+        /// <summary>
+        /// Observer method invoked by BL when courier list changes.
+        /// Automatically refreshes the list display.
+        /// </summary>
+        private void CourierListObserver()
+        {
+            Dispatcher.Invoke(() =>
+            {
+                UpdateCourierList();
+            });
+        }
 
+        /// <summary>
+        /// Unregister observer when window closes to prevent memory leaks.
+        /// </summary>
+        protected override void OnClosed(EventArgs e)
+        {
+            base.OnClosed(e);
+            s_bl.Courier.RemoveObserver(CourierListObserver);
+        }
+
+        /// <summary>
+        /// Task 10b: Event handler for ListView double-click.
+        /// Opens CourierWindow in Update mode for the selected courier.
+        /// </summary>
+        private void CourierListView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (SelectedCourier != null)
+            {
+                // Open CourierWindow in Update mode with the selected courier's ID
+                new CourierWindow(SelectedCourier.CourierID, SelectedCourier.CourierID).Show();
+            }
+        }
+
+        /// <summary>
+        /// Task 10c: Event handler for Add button click.
+        /// Opens CourierWindow in Add mode for creating a new courier.
+        /// </summary>
+        private void btnAddCourier_Click(object sender, RoutedEventArgs e)
+        {
+            // Open CourierWindow in Add mode (id = 0)
+            new CourierWindow().Show();
+        }
+
+        /// <summary>
+        /// Event handler for Delete button click.
+        /// Deletes the selected courier after confirmation.
+        /// </summary>
         private void btnDeleteCourier_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is Button button && button.DataContext is BO.CourierInList selectedCourier)
+            try
             {
-                MessageBoxResult result = MessageBox.Show(
-                    $"Are you sure you want to delete courier '{selectedCourier.CourierName}' (ID: {selectedCourier.CourierID})?",
-                    "Confirm Deletion",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning);
-
-                if (result == MessageBoxResult.Yes)
+                if (sender is Button button && button.DataContext is BO.CourierInList courier)
                 {
-                    try
+                    var result = MessageBox.Show(
+                        $"Are you sure you want to delete courier {courier.CourierName} (ID: {courier.CourierID})?",
+                        "Confirm Delete",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning);
+
+                    if (result == MessageBoxResult.Yes)
                     {
-                        s_bl.Courier.DeleteCourier(0, selectedCourier.CourierID);                      
-                        UpdateCourierList();
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show(
-                            $"Failed to delete courier: {ex.Message}",
-                            "Error",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Error);
+                        try
+                        {
+                            s_bl.Courier.DeleteCourier(0, courier.CourierID);
+                            UpdateCourierList();
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show(
+                                $"Failed to delete courier: {ex.Message}",
+                                "Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
+                        }
                     }
                 }
             }
-        }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Unexpected error: {ex.Message}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }    
+
 
         private void ListViewItem_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
@@ -179,3 +241,4 @@ namespace PL.Courier
         }
     }
 }
+           

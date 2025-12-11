@@ -107,6 +107,11 @@ internal static class CourierManager
         var courier = s_dal.Courier.ReadAll()
             .FirstOrDefault(d => d.Id == CourierId);
 
+        if (courier == null)
+        {
+            throw new BO.BlDoesNotExistException($"Courier with ID {CourierId} does not exist");
+        }
+
         return new BO.Courier
         {
             Id = courier.Id,

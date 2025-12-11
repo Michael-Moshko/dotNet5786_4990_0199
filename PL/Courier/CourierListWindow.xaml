@@ -5,7 +5,10 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PL.Courier"
         mc:Ignorable="d"
-        Title="CourierListWindow" Height="640" Width="850">
+        Title="Courier List Management" Height="640" Width="850"
+        Background="#FCECDD"
+        WindowStartupLocation="CenterScreen"
+        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -13,6 +16,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- Filter Section -->
         <Grid Grid.Row="0" Background="#FCECDD" Margin="10,10,10,5">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -40,11 +44,17 @@
             </ComboBox>
         </Grid>
 
+        <!-- Courier List -->
         <ScrollViewer Grid.Row="1"
                       Margin="10,5"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Auto">
-            <ListView x:Name="CourierListView" ItemsSource="{Binding CourierListView}"
+            <!-- ✅ Task 10a: Bind SelectedItem to SelectedCourier property -->
+            <!-- ✅ Task 10b: Add MouseDoubleClick event handler -->
+            <ListView x:Name="CourierListView" 
+                      ItemsSource="{Binding CourierList}"
+                      SelectedItem="{Binding SelectedCourier, Mode=TwoWay}"
+                      MouseDoubleClick="CourierListView_MouseDoubleClick"
                       Background="White"
                       BorderBrush="#00809D"
                       BorderThickness="2">
@@ -54,10 +64,11 @@
                         <Setter Property="Background" Value="White"/>
                         <Style.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="White"/>
+                                <Setter Property="Background" Value="#F3A26D"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="White"/>
+                                <Setter Property="Background" Value="#00809D"/>
+                                <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                         </Style.Triggers>
                     </Style>
@@ -68,8 +79,11 @@
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
                                     <Button Click="btnDeleteCourier_Click" 
-                                        Width="20" Height="20"
-                                            ToolTip="Delete Courier">
+                                            Width="20" Height="20"
+                                            ToolTip="Delete Courier"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Cursor="Hand">
                                         <TextBlock Text="🗑" 
                                                    FontSize="14" 
                                                    Foreground="#DC3545"
@@ -82,20 +96,14 @@
                         <GridViewColumn Header="Courier ID" Width="80">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding CourierID}" 
-                                               TextAlignment="Center" 
-                                               Foreground="Black"
-                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick"/>
+                                    <TextBlock Text="{Binding CourierID}" TextAlignment="Center"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="Courier Name" Width="150">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding CourierName}" 
-                                               TextAlignment="Center" 
-                                               Foreground="Black"
-                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick"/>
+                                    <TextBlock Text="{Binding CourierName}" TextAlignment="Center"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
@@ -128,60 +136,35 @@
                         <GridViewColumn Header="Courier Type" Width="120">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding CourierType}" 
-                                               TextAlignment="Center" 
-                                               Foreground="Black"
-                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick"/>
+                                    <TextBlock Text="{Binding CourierType}" TextAlignment="Center"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
                         <GridViewColumn Header="Start Work Time" Width="160">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding StartWorkTime}" 
-                                               TextAlignment="Center" 
-                                               Foreground="Black"
-                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick"/>
+                                    <TextBlock Text="{Binding StartWorkTime, StringFormat='yyyy-MM-dd HH:mm'}" TextAlignment="Center"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
-                        <GridViewColumn Header="On-Time Orders" Width="140">
+                        <GridViewColumn Header="On-Time Orders" Width="120">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding TotalOrdersDeliveredInTime}" 
-                                               TextAlignment="Center" 
-                                               Foreground="Black"
-                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick"/>
+                                    <TextBlock Text="{Binding TotalOrdersDeliveredInTime}" TextAlignment="Center"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
-                        <GridViewColumn Header="Late Orders" Width="140">
+                        <GridViewColumn Header="Late Orders" Width="100">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding TotalOrdersDeliveredLate}" 
-                                               TextAlignment="Center" 
-                                               Foreground="Black"
-                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick"/>
+                                    <TextBlock Text="{Binding TotalOrdersDeliveredLate}" TextAlignment="Center"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
-                        <GridViewColumn Header="Order In Delivery ID" Width="140">
+                        <GridViewColumn Header="Order In Delivery" Width="120">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock TextAlignment="Center"
-                                               MouseLeftButtonDown="ListViewItem_MouseDoubleClick">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="{Binding IdOfOrderInDelivery}"/>
-                                                <Setter Property="Foreground" Value="Black"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IdOfOrderInDelivery}" Value="{x:Null}">
-                                                        <Setter Property="Text" Value="/"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                    <TextBlock Text="{Binding IdOfOrderInDelivery, TargetNullValue='None'}" TextAlignment="Center"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
@@ -190,29 +173,42 @@
             </ListView>
         </ScrollViewer>
 
-        <Button Grid.Row="2" 
-                Content="Add New Courier" 
-                Margin="10,5,10,10" 
-                Height="40"
-                Background="#FF7601"
-                Foreground="White"
-                BorderBrush="#F3A26D"
-                BorderThickness="2"
-                FontSize="16"
-                FontWeight="Bold"
-                Cursor="Hand"
-                Click="btnDeleteCourier_Click">
-            <Button.Style>
-                <Style TargetType="Button">
-                    <Setter Property="Background" Value="#FF7601"/>
-                    <Style.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="#F3A26D"/>
-                        </Trigger>
-                    </Style.Triggers>
-                </Style>
-            </Button.Style>
-        </Button>
+        <!-- ✅ Task 10c: Add Button -->
+        <Grid Grid.Row="2" Margin="10">
+            <Button Content="➕ Add New Courier"
+                    Click="btnAddCourier_Click"
+                    HorizontalAlignment="Center"
+                    Height="50"
+                    Width="200"
+                    FontSize="16"
+                    FontWeight="Bold"
+                    Background="#00809D"
+                    Foreground="White"
+                    BorderThickness="0"
+                    Cursor="Hand">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" 
+                                            CornerRadius="8" 
+                                            Padding="20,12">
+                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                          VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#0099BB"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </Grid>
     </Grid>
 </Window>
 

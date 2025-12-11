@@ -389,7 +389,7 @@
                     Content="{Binding ButtonText, RelativeSource={RelativeSource AncestorType=Window}}"
                     Height="50"
                     Style="{StaticResource PrimaryButtonStyle}"
-                    Click="btnAddUpdate_Click">
+                    Click="btnAddCourier_Click">
                 <Button.Effect>
                     <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="2" Opacity="0.2"/>
                 </Button.Effect>

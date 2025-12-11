@@ -95,15 +95,17 @@ namespace PL.Courier
         private int _requesterId; // The user performing the operation (from session/login)
         private bool _isPasswordVisible = false;
 
-        public CourierWindow() : this(330690199, 12345)
+        public CourierWindow() : this(0, 0) // ✅ Change back to 0 for Add mode
         {
         }
 
         public CourierWindow(int id = 0, int requesterId = 0)
         {
             _courierId = id;
-            _requesterId = requesterId;
-
+            
+            // ✅ Auto-determine requesterId: if Update mode and no requesterId provided, use courier's own ID
+            _requesterId = (id != 0 && requesterId == 0) ? id : requesterId;
+            
             InitializeComponent();
 
             // Set ButtonText and tooltip based on mode
