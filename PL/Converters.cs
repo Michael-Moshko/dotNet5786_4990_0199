@@ -97,3 +97,47 @@ public class StatusToCursorConverter : IValueConverter
         throw new NotImplementedException("ConvertBack is not supported for StatusToCursorConverter");
     }
 }
+
+/// <summary>
+/// Converts ButtonText to IsEnabled boolean.
+/// Returns false if ButtonText contains "Update", true otherwise.
+/// Used to disable controls in Update mode.
+/// </summary>
+public class StatusToIsEnabledConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is string buttonText)
+        {
+            // Example logic: enable if status is "Active"
+            if (buttonText.Contains("Update"))
+            {
+                return false;
+            }      
+        }
+        return true;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException("ConvertBack is not supported for StatusToIsEnabledConverter");
+    }
+}
+
+public class StatusToVisibilityConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        // Example logic: visible if value is true, collapsed otherwise
+        if (value is bool boolValue)
+            return boolValue ? Visibility.Visible : Visibility.Collapsed;
+
+        // Adjust logic as needed for your status type
+        return Visibility.Collapsed;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException();
+    }
+}

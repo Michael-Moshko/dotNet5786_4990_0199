@@ -138,8 +138,9 @@ namespace PL.Courier
         /// </summary>
         private void btnAddCourier_Click(object sender, RoutedEventArgs e)
         {
-            // Open CourierWindow in Add mode (id = 0)
-            new CourierWindow().Show();
+            int managerId = s_bl.Admin.GetConfig().ManagerId;
+            new CourierWindow(0, managerId).Show();
+            UpdateCourierList();
         }
 
         /// <summary>
@@ -218,13 +219,6 @@ namespace PL.Courier
                     }
                 }
             }
-        }
-
-        private void btnAddCourier_Click(object sender, RoutedEventArgs e)
-        {
-            int managerId = s_bl.Admin.GetConfig().ManagerId;
-            new CourierWindow(0, managerId).Show();
-            UpdateCourierList();
         }
 
         // Helper method to find ancestor of specific type

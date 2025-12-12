@@ -348,6 +348,9 @@
                     <!-- Start Work Time -->
                     <TextBlock Text="Start Work Time:" Style="{StaticResource FieldLabelStyle}"/>
                     <DatePicker SelectedDate="{Binding CurrentCourier.StartWorkTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
+                                IsEnabled="{Binding ButtonText, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource StatusToIsEnabledKey}}"
+                                Background="{Binding ButtonText, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource StatusToBackgroundKey}}"
+                                Foreground="{Binding ButtonText, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource StatusToForegroundKey}}"
                                 Style="{StaticResource ModernDatePickerStyle}"/>
 
                     <!-- Is Active -->
@@ -389,7 +392,7 @@
                     Content="{Binding ButtonText, RelativeSource={RelativeSource AncestorType=Window}}"
                     Height="50"
                     Style="{StaticResource PrimaryButtonStyle}"
-                    Click="btnAddCourier_Click">
+                    Click="btnAddUpdate_Click">
                 <Button.Effect>
                     <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="2" Opacity="0.2"/>
                 </Button.Effect>
