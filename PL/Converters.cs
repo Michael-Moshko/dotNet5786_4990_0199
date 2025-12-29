@@ -141,3 +141,28 @@ public class StatusToVisibilityConverter : IValueConverter
         throw new NotImplementedException();
     }
 }
+
+/// <summary>
+/// Converts null value to Visibility.
+/// Returns Collapsed if value is null, Visible otherwise.
+/// Used to show/hide UI elements based on whether data exists.
+/// </summary>
+public class NullToVisibilityConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        // If value is null, collapse the element
+        if (value == null)
+        {
+            return Visibility.Collapsed;
+        }
+        
+        // If value exists, make the element visible
+        return Visibility.Visible;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException("ConvertBack is not supported for NullToVisibilityConverter");
+    }
+}

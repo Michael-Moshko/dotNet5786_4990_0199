@@ -729,4 +729,46 @@ internal static class OrderManager
         // Step 5: Convert to TimeSpan and return
         return TimeSpan.FromHours(estimatedHours);
     }
+
+    internal static void FinishDeliveryWithStatus(int courierId, int deliveryId, DO.OrderStatus status)
+    {
+        // Step 1: Validate that the delivery exists
+        var delivery = s_dal.Delivery.ReadAll()
+            .FirstOrDefault(d => d.Id == deliveryId)
+            ?? throw new BO.BlDoesNotExistException($"Delivery with id={deliveryId} does not exist");
+
+        // Step 2: Validate that the courier is assigned to this delivery
+        if (delivery.CourierId != courierId)
+            throw new BO.BlInvalidActionException($"Courier with id={courierId} is not assigned to delivery with id={deliveryId}");
+
+        // Step 3: Validate that the delivery is not already completed
+        if (delivery.EndDeliveryTime is not null)
+            throw new BO.BlInvalidActionException($"Delivery with id={deliveryId} is already completed");
+
+        // Step 4: Get current system time
+        DateTime now = AdminManager.Now;
+
+        // Step 5: Update the delivery with end time and the provided status
+        var updatedDelivery = delivery with
+        {
+            EndDeliveryTime = now,
+            Status = status
+        };
+
+        // Step 6: Update the delivery in the data layer
+        try
+        {
+            s_dal.Delivery.Update(updatedDelivery);
+        }
+        catch (DO.DalDoesNotFoundException ex)
+        {
+            throw new BO.BlDoesNotExistException($"Delivery with ID {deliveryId} does not exist", ex);
+        }
+        catch (Exception ex)
+        {
+            throw new BO.BlInvalidActionException($"Failed to complete delivery with ID {deliveryId}: {ex.Message}", ex);
+        }
+        Observers.NotifyItemUpdated(updatedDelivery.Id);
+        Observers.NotifyListUpdated();
+    }
 }

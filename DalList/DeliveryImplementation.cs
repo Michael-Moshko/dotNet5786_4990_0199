@@ -18,6 +18,12 @@ internal class DeliveryImplementation : IDelivery
     /// <exception cref="DuplicateWaitObjectException">Thrown if a delivery with the same Id already exists</exception>
     public void Create(Delivery item)
     {
+        // Auto-generate ID if it's 0
+        if (item.Id == 0)
+        {
+            item = item with { Id = Config.NextDeliveryId };
+        }
+
         // Check if a delivery with the same Id already exists
         if (Read(item.Id) != null)
             throw new DalAlreadyExistsException($"Delivery with Id {item.Id} already exists.");

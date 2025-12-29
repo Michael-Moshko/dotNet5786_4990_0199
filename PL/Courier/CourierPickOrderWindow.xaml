@@ -1,0 +1,382 @@
+﻿<Window x:Class="PL.Courier.CourierPickOrderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PL.Courier"
+        xmlns:bo="clr-namespace:BO;assembly=BL"
+        mc:Ignorable="d"
+        Title="Pick Order" Height="600" Width="1200"
+        Background="#FCECDD"
+        WindowStartupLocation="CenterScreen"
+        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
+        Loaded="Window_Loaded"
+        Closed="Window_Closed">
+
+    <Window.Resources>
+        <!-- Modern Button Style -->
+        <Style x:Key="ModernButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#FF7601"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="6" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#F3A26D"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Green Button Style for Pick Action -->
+        <Style x:Key="PickButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+            <Setter Property="Background" Value="#28A745"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#34C759"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ComboBox Style -->
+        <Style x:Key="FilterComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderBrush" Value="#00809D"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+
+        <!-- Label Style -->
+        <Style x:Key="FilterLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#00809D"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header Section -->
+        <Border Grid.Row="0" Background="#00809D" CornerRadius="0,0,15,15">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="3" Opacity="0.2"/>
+            </Border.Effect>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="📦 Pick Available Order" 
+                           FontSize="28" 
+                           FontWeight="Bold" 
+                           Foreground="White" 
+                           HorizontalAlignment="Center"/>
+                <TextBlock x:Name="txtCourierInfo"
+                           Text="{Binding CourierName, StringFormat='Courier: {0}'}"
+                           FontSize="14" 
+                           Foreground="WhiteSmoke" 
+                           HorizontalAlignment="Center"
+                           Margin="0,5,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Filter Section -->
+        <Border Grid.Row="1" 
+                Background="White" 
+                BorderBrush="#00809D"
+                BorderThickness="0,0,0,2"
+                Padding="20,15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Filter by Order Type -->
+                <TextBlock Grid.Column="0" 
+                           Text="Order Type:"
+                           Style="{StaticResource FilterLabelStyle}"/>
+                <ComboBox Grid.Column="1"
+                          x:Name="cmbOrderTypeFilter"
+                          Style="{StaticResource FilterComboBoxStyle}"
+                          SelectionChanged="CmbOrderTypeFilter_SelectionChanged">
+                    <ComboBoxItem Content="All Types" IsSelected="True" Tag=""/>
+                    <ComboBoxItem Content="Pots" Tag="Pots"/>
+                    <ComboBoxItem Content="Pans" Tag="Pans"/>
+                    <ComboBoxItem Content="Cutlery" Tag="Cutlery"/>
+                    <ComboBoxItem Content="Glassware" Tag="Glassware"/>
+                    <ComboBoxItem Content="Textiles" Tag="Textiles"/>
+                    <ComboBoxItem Content="Electronics" Tag="Electronics"/>
+                </ComboBox>
+
+                <!-- Sort by -->
+                <TextBlock Grid.Column="3" 
+                           Text="Sort By:"
+                           Style="{StaticResource FilterLabelStyle}"/>
+                <ComboBox Grid.Column="4"
+                          x:Name="cmbSortBy"
+                          Style="{StaticResource FilterComboBoxStyle}"
+                          SelectionChanged="CmbSortBy_SelectionChanged">
+                    <ComboBoxItem Content="Distance (Nearest First)" IsSelected="True" Tag="AirDistance"/>
+                    <ComboBoxItem Content="Time Left (Urgent First)" Tag="ScheduleStatusNow"/>
+                    <ComboBoxItem Content="Order ID" Tag="OrderId"/>
+                    <ComboBoxItem Content="Order Type" Tag="OrderType"/>
+                    <ComboBoxItem Content="Estimated Time" Tag="ActualTimeEstimate"/>
+                </ComboBox>
+
+                <!-- Refresh Button -->
+                <Button Grid.Column="6"
+                        Content="🔄 Refresh"
+                        Style="{StaticResource ModernButtonStyle}"
+                        Click="BtnRefresh_Click"
+                        ToolTip="Refresh the available orders list"/>
+            </Grid>
+        </Border>
+
+        <!-- Orders List -->
+        <Border Grid.Row="2" 
+                Background="White" 
+                Padding="20"
+                Margin="20">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="2" Opacity="0.1"/>
+            </Border.Effect>
+
+            <DataGrid x:Name="OrdersDataGrid"
+                      ItemsSource="{Binding OpenOrdersList}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      SelectionMode="Single"
+                      CanUserResizeRows="False"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      GridLinesVisibility="Horizontal"
+                      HeadersVisibility="Column"
+                      Background="White"
+                      BorderThickness="0"
+                      RowHeight="35"
+                      AlternatingRowBackground="#F9F9F9">
+
+                <!-- DataGrid Style -->
+                <DataGrid.Resources>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="#00809D"/>
+                        <Setter Property="Foreground" Value="White"/>
+                        <Setter Property="FontWeight" Value="Bold"/>
+                        <Setter Property="FontSize" Value="13"/>
+                        <Setter Property="Padding" Value="10,8"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                    </Style>
+                    <Style TargetType="DataGridRow">
+                        <Setter Property="Background" Value="White"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#E6F3F7"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Padding" Value="10,5"/>
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                    </Style>
+                </DataGrid.Resources>
+
+                <!-- Column Definitions -->
+                <DataGrid.Columns>
+                    <!-- Pick Button Column -->
+                    <DataGridTemplateColumn Header="Action" Width="80">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="✓ Pick"
+                                        Tag="{Binding OrderId}"
+                                        Click="BtnPick_Click"
+                                        Width="65"
+                                        Height="28"
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Style="{StaticResource PickButtonStyle}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Order ID -->
+                    <DataGridTextColumn Header="Order ID" 
+                                        Binding="{Binding OrderId}" 
+                                        Width="90"/>
+
+                    <!-- Order Type -->
+                    <DataGridTextColumn Header="Type" 
+                                        Binding="{Binding OrderType}" 
+                                        Width="100"/>
+
+                    <!-- Address -->
+                    <DataGridTextColumn Header="Delivery Address" 
+                                        Binding="{Binding DeliveryAddress}" 
+                                        Width="*"/>
+
+                    <!-- Weight -->
+                    <DataGridTemplateColumn Header="Weight" Width="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0:F1} kg">
+                                            <Binding Path="Weight"/>
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Fragile Icon -->
+                    <DataGridTemplateColumn Header="Fragile" Width="70">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock HorizontalAlignment="Center" 
+                                           VerticalAlignment="Center"
+                                           FontWeight="Bold"
+                                           FontSize="16">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Path=IsBreakable}" Value="True">
+                                                    <Setter Property="Text" Value="⚠"/>
+                                                    <Setter Property="Foreground" Value="Orange"/>
+                                                    <Setter Property="ToolTip" Value="Fragile - Handle with care"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Path=IsBreakable}" Value="False">
+                                                    <Setter Property="Text" Value=""/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Distance -->
+                    <DataGridTemplateColumn Header="Distance" Width="100">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0:F1} km">
+                                            <Binding Path="DeliveryAirDistance"/>
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Estimated Time -->
+                    <DataGridTemplateColumn Header="Est. Time" Width="100">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding ActualTimeEstimate, StringFormat='{}{0:hh\\:mm}', TargetNullValue='N/A'}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Time Left -->
+                    <DataGridTemplateColumn Header="Time Left" Width="100">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding HowManyTimeLeft, StringFormat='{}{0:hh\\:mm}'}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ScheduleStatusNow}" Value="Late">
+                                                    <Setter Property="Foreground" Value="Red"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ScheduleStatusNow}" Value="InRisk">
+                                                    <Setter Property="Foreground" Value="Orange"/>
+                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ScheduleStatusNow}" Value="OnTime">
+                                                    <Setter Property="Foreground" Value="Green"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Schedule Status -->
+                    <DataGridTemplateColumn Header="Status" Width="100">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="4" Padding="8,4">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ScheduleStatusNow}" Value="OnTime">
+                                                    <Setter Property="Background" Value="#D4EDDA"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ScheduleStatusNow}" Value="InRisk">
+                                                    <Setter Property="Background" Value="#FFF3CD"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ScheduleStatusNow}" Value="Late">
+                                                    <Setter Property="Background" Value="#F8D7DA"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding ScheduleStatusNow}" 
+                                               FontWeight="SemiBold"
+                                               FontSize="11"
+                                               HorizontalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ScheduleStatusNow}" Value="OnTime">
+                                                        <Setter Property="Foreground" Value="#155724"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding ScheduleStatusNow}" Value="InRisk">
+                                                        <Setter Property="Foreground" Value="#856404"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding ScheduleStatusNow}" Value="Late">
+                                                        <Setter Property="Foreground" Value="#721C24"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</Window>

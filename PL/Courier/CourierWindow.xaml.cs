@@ -91,22 +91,48 @@ namespace PL.Courier
             set { SetValue(PasswordTextBoxVisibilityProperty, value); }
         }
 
+        // ✅ NEW: Dependency Property for Courier Mode flag
+        public static readonly DependencyProperty IsCourierModeProperty =
+            DependencyProperty.Register(
+                nameof(IsCourierMode),
+                typeof(bool),
+                typeof(CourierWindow),
+                new PropertyMetadata(false));
+
+        public bool IsCourierMode
+        {
+            get { return (bool)GetValue(IsCourierModeProperty); }
+            set { SetValue(IsCourierModeProperty, value); }
+        }
+
         private int _courierId;
         private int _requesterId; // The user performing the operation (from session/login)
         private bool _isPasswordVisible = false;
 
-        public CourierWindow() : this(0, 0) // ✅ Change back to 0 for Add mode
+        public CourierWindow() : this(0, 0, false) // ✅ Updated to include isCourierMode
         {
         }
 
-        public CourierWindow(int id = 0, int requesterId = 0)
+        /// <summary>
+        /// Constructor for CourierWindow
+        /// </summary>
+        /// <param name="id">Courier ID (0 for Add mode, non-zero for Update mode)</param>
+        /// <param name="requesterId">ID of the user making the request (0 = auto-determine)</param>
+        /// <param name="isCourierMode">True if courier is accessing their own profile, False if admin is managing</param>
+        public CourierWindow(int id = 0, int requesterId = 0, bool isCourierMode = false)
         {
             _courierId = id;
             
             // ✅ Auto-determine requesterId: if Update mode and no requesterId provided, use courier's own ID
             _requesterId = (id != 0 && requesterId == 0) ? id : requesterId;
             
+            // ✅ Set courier mode flag
+            IsCourierMode = isCourierMode;
+            
             InitializeComponent();
+
+            // ✅ Configure UI visibility based on mode
+            ConfigureUIForMode();
 
             // Set ButtonText and tooltip based on mode
             if (id == 0)
@@ -167,6 +193,28 @@ namespace PL.Courier
                         MessageBoxImage.Error);
                     this.Close();
                 }
+            }
+        }
+
+        /// <summary>
+        /// Configures the UI elements visibility and behavior based on whether this is Admin or Courier mode
+        /// </summary>
+        private void ConfigureUIForMode()
+        {
+            if (IsCourierMode)
+            {
+                // ✅ Courier Mode: Show courier-specific operational buttons
+                btnHistory.Visibility = Visibility.Visible;
+                btnPickOrder.Visibility = Visibility.Visible;
+                
+                // Note: Finish Delivery section visibility is handled by NullToVisibilityConverter
+                // binding to CurrentCourier.CourierOrderInProgress in XAML
+            }
+            else
+            {
+                // ✅ Admin Mode: Hide courier operational buttons
+                btnHistory.Visibility = Visibility.Collapsed;
+                btnPickOrder.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -424,6 +472,83 @@ namespace PL.Courier
         private void btnCancel_Click(object sender, RoutedEventArgs e)
         {
             this.Close();
+        }
+
+        /// <summary>
+        /// Event handler for Delivery History button click.
+        /// Opens the CourierHistoryWindow to display completed deliveries.
+        /// </summary>
+        private void btnHistory_Click(object sender, RoutedEventArgs e)
+        {
+            if (CurrentCourier == null)
+            {
+                MessageBox.Show(
+                    "No courier loaded.",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                // Open the history window for this courier
+                new CourierHistoryWindow(CurrentCourier.Id, _requesterId).Show();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error opening delivery history:\n\n{ex.Message}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+        /// <summary>
+        /// Event handler for Pick Order button click.
+        /// Opens the CourierPickOrderWindow to allow order selection.
+        /// </summary>
+        private void btnPickOrder_Click(object sender, RoutedEventArgs e)
+        {
+            if (CurrentCourier == null)
+            {
+                MessageBox.Show(
+                    "No courier loaded.",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            // Check if courier already has an active order
+            if (CurrentCourier.CourierOrderInProgress != null)
+            {
+                MessageBox.Show(
+                    "You already have an active delivery in progress.\n\n" +
+                    "Please complete your current delivery before picking a new order.",
+                    "Active Delivery",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            try
+            {
+                // Open the pick order window
+                new CourierPickOrderWindow(CurrentCourier, _requesterId).ShowDialog();
+                
+                // Refresh courier data after window closes to show any newly picked order
+                CurrentCourier = s_bl.Courier.RequestCourier(_requesterId, CurrentCourier.Id);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error opening order selection:\n\n{ex.Message}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
         }
     }
 }

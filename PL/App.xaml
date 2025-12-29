@@ -16,6 +16,8 @@
         <local:StatusToForegroundConverter x:Key="StatusToForegroundKey"/>
         <local:StatusToCursorConverter x:Key="StatusToCursorKey"/>
         <local:StatusToIsEnabledConverter x:Key="StatusToIsEnabledKey"/>
-        <local:StatusToVisibilityConverter x:Key="StatusToVisibilityKey"/> 
+        <local:StatusToVisibilityConverter x:Key="StatusToVisibilityKey"/>
+        <local:NullToVisibilityConverter x:Key="NullToVisibilityKey"/>
+
     </Application.Resources>
 </Application>
