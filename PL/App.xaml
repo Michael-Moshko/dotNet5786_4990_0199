@@ -10,12 +10,20 @@
         <!-- CourierFilterBy Enum Collection for ComboBox binding -->
         <local:CouriersCollection x:Key="CouriersCollectionKey"/>
         
+        <!-- OrderInListSortBy Enum Collection for ComboBox binding -->
+        <local:OrderInListSortByCollection x:Key="OrderInListSortByCollectionKey"/>
+        
+        <!-- OrderType Enum Collection for ComboBox binding -->
+        <local:OrderTypeCollection x:Key="OrderTypeCollectionKey"/>
+        
         <!-- Converters for dynamic UI behavior -->
         <local:StatusToReadOnlyConverter x:Key="StatusToReadOnlyKey"/>
         <local:StatusToBackgroundConverter x:Key="StatusToBackgroundKey"/>
         <local:StatusToForegroundConverter x:Key="StatusToForegroundKey"/>
         <local:StatusToCursorConverter x:Key="StatusToCursorKey"/>
         <local:StatusToIsEnabledConverter x:Key="StatusToIsEnabledKey"/>
-        <local:StatusToVisibilityConverter x:Key="StatusToVisibilityKey"/> 
+        
+        <!-- Boolean to Visibility Converter -->
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
     </Application.Resources>
 </Application>

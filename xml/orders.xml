@@ -1,123 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ArrayOfOrder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Order>
-    <Id>101</Id>
-    <OrderTime>2018-06-11T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Noam Shaked</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>102</Id>
-    <OrderTime>2018-06-25T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Elior Shafir</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>103</Id>
-    <OrderTime>2009-05-24T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Tamar Malka</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>104</Id>
-    <OrderTime>2002-10-04T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Yonah Dayan</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>105</Id>
-    <OrderTime>2012-11-25T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Hila Peretz</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>106</Id>
-    <OrderTime>2021-10-05T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Ori Tal</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>107</Id>
-    <OrderTime>2022-06-20T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Shani Barak</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>108</Id>
-    <OrderTime>2010-08-06T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Gal Ben-David</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>109</Id>
-    <OrderTime>2015-06-01T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Maya Cohen</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
     <Id>110</Id>
     <OrderTime>2005-04-29T00:00:00</OrderTime>
     <Latitude>31.7761</Latitude>
@@ -127,19 +10,6 @@
     <OrderType>Pots</OrderType>
     <CustomerPhone>051-1112233</CustomerPhone>
     <CustomerName>Erez Shalev</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>111</Id>
-    <OrderTime>2024-05-29T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Noga Ben-Ami</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
   </Order>
@@ -764,6 +634,149 @@
     <OrderType>Pots</OrderType>
     <CustomerPhone>051-1112233</CustomerPhone>
     <CustomerName>Yaakov Shafir</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+  </Order>
+  <Order>
+    <Id>107</Id>
+    <OrderTime>2022-06-20T00:00:00</OrderTime>
+    <Latitude>31.7761</Latitude>
+    <Longitude>35.211</Longitude>
+    <Address>King George Street 45, Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Cutlery</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Shani Barak</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+  </Order>
+  <Order>
+    <Id>111</Id>
+    <OrderTime>2024-05-29T00:00:00</OrderTime>
+    <Latitude>31.7761</Latitude>
+    <Longitude>35.211</Longitude>
+    <Address>Jaffa 22 , Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112888</CustomerPhone>
+    <CustomerName>Michael Mosko</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>44</Weight>
+  </Order>
+  <Order>
+    <Id>106</Id>
+    <OrderTime>2021-10-05T00:00:00</OrderTime>
+    <Latitude>31.7846189</Latitude>
+    <Longitude>35.2151133</Longitude>
+    <Address>Jaffa 20 , Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Ori Tal</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+  </Order>
+  <Order>
+    <Id>104</Id>
+    <OrderTime>2002-10-04T00:00:00</OrderTime>
+    <Latitude>31.7761</Latitude>
+    <Longitude>35.211</Longitude>
+    <Address>Shahal 12, Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Yonah Dayan</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+  </Order>
+  <Order>
+    <Id>101</Id>
+    <OrderTime>2018-06-11T00:12:20</OrderTime>
+    <Latitude>31.7846189</Latitude>
+    <Longitude>35.2151133</Longitude>
+    <Address>Jaffa 6, Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Glassware</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Noam Shaked</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+  </Order>
+  <Order>
+    <Id>102</Id>
+    <OrderTime>2026-01-01T00:12:20</OrderTime>
+    <Latitude>31.7625351</Latitude>
+    <Longitude>35.1961527</Longitude>
+    <Address>Shahal 45, Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Elior Shafir</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+  </Order>
+  <Order>
+    <Id>109</Id>
+    <OrderTime>2015-06-01T00:00:00</OrderTime>
+    <Latitude>31.7761</Latitude>
+    <Longitude>35.211</Longitude>
+    <Address>Shahal 45, Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Maya Cohen</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>22</Weight>
+  </Order>
+  <Order>
+    <Id>160</Id>
+    <OrderTime>2028-12-13T19:07:17</OrderTime>
+    <Latitude>31.8018601</Latitude>
+    <Longitude>35.2168056</Longitude>
+    <Address>Ben tzion 6, jerusalem, israel</Address>
+    <Description>sss</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>0534851695</CustomerPhone>
+    <CustomerName>michael mos</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>45</Weight>
+  </Order>
+  <Order>
+    <Id>108</Id>
+    <OrderTime>2010-08-06T00:00:00</OrderTime>
+    <Latitude>31.760141</Latitude>
+    <Longitude>35.1985858</Longitude>
+    <Address>shahal 10 Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Glassware</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Gal Ben-David</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+  </Order>
+  <Order>
+    <Id>103</Id>
+    <OrderTime>2009-05-24T00:00:00</OrderTime>
+    <Latitude>31.7846189</Latitude>
+    <Longitude>35.2151133</Longitude>
+    <Address>jaffa 6, Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Tamar Malka</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+  </Order>
+  <Order>
+    <Id>105</Id>
+    <OrderTime>2012-11-25T00:00:00</OrderTime>
+    <Latitude>32.0751741</Latitude>
+    <Longitude>34.8284126</Longitude>
+    <Address>Tirza 18, ramat gan, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Hila Peretz</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
   </Order>

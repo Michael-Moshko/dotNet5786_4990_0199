@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <config>
-  <NextOrderId>160</NextOrderId>
+  <NextOrderId>161</NextOrderId>
   <NextDeliveryId>100</NextDeliveryId>
-  <Clock>12/12/2027 18:06:17</Clock>
+  <Clock>13/12/2028 19:07:17</Clock>
   <ManagerId>12345</ManagerId>
   <ManagerPassword>manager1234</ManagerPassword>
   <CompanyAddress>jaffa, 100, jerusalem, israel</CompanyAddress>

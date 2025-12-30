@@ -91,17 +91,20 @@ internal static class OrderManager
 
     internal static void AddOrder(BO.Order order, int requesterId)
     {
-        // Get coordinates from address if not already set
+        // ALWAYS get fresh coordinates from address - don't trust incoming coordinates
         var coordinates = Tools.GetCoordinatesFromAddress(order.Address);
-        double latitude = order.Latitude != 0 ? order.Latitude : (coordinates?.Latitude ?? 0);
-        double longitude = order.Longitude != 0 ? order.Longitude : (coordinates?.Longitude ?? 0);
+        
+        if (coordinates == null)
+        {
+            throw new BO.BlInvalidValueException($"Could not geocode address: {order.Address}. Please verify the address is valid.");
+        }
 
         DO.Order doOrder = new()
         {
-            Id = 8,
+            Id = 0, // Changed from 8 to 0 for auto-generation
             OrderTime = order.OrderOpenTime,
-            Latitude = latitude,
-            Longitude = longitude,
+            Latitude = coordinates.Value.Latitude,  // Use API coordinates
+            Longitude = coordinates.Value.Longitude, // Use API coordinates
             Address = order.Address,
             Description = order.Description,
             OrderType = (DO.OrderType)order.OrderType,
@@ -399,17 +402,38 @@ internal static class OrderManager
         if (order.OrderOpenTime != existingOrder.OrderTime)
             throw new BO.BlInvalidActionException($"Order time cannot be changed. Original: {existingOrder.OrderTime}, Attempted: {order.OrderOpenTime}");
 
-        // Get coordinates from address if not already set
-        var coordinates = Tools.GetCoordinatesFromAddress(order.Address);
-        double latitude = order.Latitude != 0 ? order.Latitude : (coordinates?.Latitude ?? 0);
-        double longitude = order.Longitude != 0 ? order.Longitude : (coordinates?.Longitude ?? 0);
+        // Step 5: CHECK IF ADDRESS CHANGED - if so, recalculate coordinates
+        bool addressChanged = !string.Equals(existingOrder.Address, order.Address, StringComparison.OrdinalIgnoreCase);
+        
+        double latitude;
+        double longitude;
+        
+        if (addressChanged)
+        {
+            // Address changed - get NEW coordinates from API
+            var coordinates = Tools.GetCoordinatesFromAddress(order.Address);
+            
+            if (coordinates == null)
+            {
+                throw new BO.BlInvalidValueException($"Could not geocode new address: {order.Address}. Please verify the address is valid.");
+            }
+            
+            latitude = coordinates.Value.Latitude;
+            longitude = coordinates.Value.Longitude;
+        }
+        else
+        {
+            // Address didn't change - keep existing coordinates
+            latitude = existingOrder.Latitude;
+            longitude = existingOrder.Longitude;
+        }
 
-        // Step 5: Create updated order with only allowed fields changed
+        // Step 6: Create updated order with only allowed fields changed
         var updatedOrder = new DO.Order(
             Id: existingOrder.Id,                           // Cannot change
             OrderTime: existingOrder.OrderTime,             // Cannot change
-            Latitude: latitude,                             // Allowed to change
-            Longitude: longitude,                           // Allowed to change
+            Latitude: latitude,                             // Recalculated if address changed
+            Longitude: longitude,                           // Recalculated if address changed
             Address: order.Address,                         // Allowed to change
             Description: order.Description,                 // Allowed to change
             OrderType: (DO.OrderType)order.OrderType,       // Allowed to change
@@ -419,7 +443,7 @@ internal static class OrderManager
             Weight: order.Weight                            // Allowed to change
         );
 
-        // Step 6: Update the order in the DAL
+        // Step 7: Update the order in the DAL
         try
         {
             s_dal.Order.Update(updatedOrder);

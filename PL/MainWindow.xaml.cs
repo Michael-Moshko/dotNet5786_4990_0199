@@ -12,6 +12,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using PL.Courier;
+using PL.Order;
 
 namespace PL
 {
@@ -21,6 +22,7 @@ namespace PL
     public partial class MainWindow : Window
     {
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
+        private int _managerId;
         
         public DateTime CurrentSystemTime
         {
@@ -28,7 +30,6 @@ namespace PL
             set { SetValue(CurrentSystemTimeProperty, value); }
         }
 
-        // FIXED: Property name must match the first parameter in Register()
         public static readonly DependencyProperty CurrentSystemTimeProperty =
             DependencyProperty.Register("CurrentSystemTime", typeof(DateTime), typeof(MainWindow), new PropertyMetadata(DateTime.Now));
 
@@ -55,17 +56,15 @@ namespace PL
             // Initialize Clock
             CurrentSystemTime = s_bl.Admin.GetClock();
             
-            // Initialize Configuration
+            // Initialize Configuration and store manager ID
             Configuration = s_bl.Admin.GetConfig();
+            _managerId = Configuration.ManagerId;
             
             // Register Clock Observer
             s_bl.Admin.AddClockObserver(ClockObserver);
             
             // Register Configuration Observer
             s_bl.Admin.AddConfigObserver(ConfigObserver);
-            
-            // Start the clock simulator (advances 1 minute per second)
-            //Helpers.AdminManager.Start(1);
         }
 
         /// <summary>
@@ -74,9 +73,6 @@ namespace PL
         /// </summary>
         private void Window_Closed(object sender, EventArgs e)
         {
-            // Stop the clock simulator
-            //Helpers.AdminManager.Stop();
-            
             // Remove Clock Observer
             s_bl.Admin.RemoveClockObserver(ClockObserver);
             
@@ -99,17 +95,29 @@ namespace PL
         private void ConfigObserver()
         {
             // Update UI on the correct thread
-            Dispatcher.Invoke(() => Configuration = s_bl.Admin.GetConfig());
+            Dispatcher.Invoke(() => 
+            {
+                Configuration = s_bl.Admin.GetConfig();
+                _managerId = Configuration.ManagerId;
+            });
         }
 
         /// <summary>
-        /// Event handler for the "Open List Display" button.
-        /// Opens the list view window to display and manage orders/deliveries.
-        /// Uses Show() to allow non-blocking access to both windows.
+        /// Event handler for the "Handle Couriers" button.
+        /// Opens the courier list window with manager ID as requester.
         /// </summary>
         private void BtnOpenListDisplay_Click(object sender, RoutedEventArgs e)
         {
-            new CourierListWindow().Show();
+            new CourierListWindow(_managerId).Show();
+        }
+
+        /// <summary>
+        /// Event handler for the "Handle Orders" button.
+        /// Opens the order list window with manager ID as requester.
+        /// </summary>
+        private void BtnHandleOrders_Click(object sender, RoutedEventArgs e)
+        {
+            new OrderListWindow(_managerId).Show();
         }
 
         private void BtnAdvanceMinute_Click(object sender, RoutedEventArgs e)
