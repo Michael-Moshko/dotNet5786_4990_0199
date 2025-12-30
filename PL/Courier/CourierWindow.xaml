@@ -358,19 +358,164 @@
                               IsChecked="{Binding CurrentCourier.IsActive, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
                               Style="{StaticResource ModernCheckBoxStyle}"/>
 
+                    <!-- ✅ NEW: Order In Progress Section (Only visible if courier has an active order) -->
+                    <Border Visibility="{Binding CurrentCourier.CourierOrderInProgress, Converter={StaticResource NullToVisibilityKey}}"
+                            Background="#FFF9E6"
+                            BorderBrush="#FF7601"
+                            BorderThickness="2"
+                            CornerRadius="8"
+                            Padding="15"
+                            Margin="0,20,0,0">
+                        <StackPanel DataContext="{Binding CurrentCourier.CourierOrderInProgress}">
+                            <!-- Section Header -->
+                            <TextBlock Text="📦 Order In Progress" 
+                                       Style="{StaticResource SectionHeaderStyle}"
+                                       Margin="0,0,0,15"/>
+
+                            <!-- Order Details Grid -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Order ID -->
+                                <TextBlock Grid.Row="0" Grid.Column="0" 
+                                           Text="Order ID:" 
+                                           FontWeight="SemiBold"
+                                           Foreground="#00809D"/>
+                                <TextBlock Grid.Row="0" Grid.Column="2" 
+                                           Text="{Binding OrderId}"
+                                           Foreground="#333"/>
+
+                                <!-- Delivery ID -->
+                                <TextBlock Grid.Row="1" Grid.Column="0" 
+                                           Text="Delivery ID:" 
+                                           FontWeight="SemiBold"
+                                           Foreground="#00809D"
+                                           Margin="0,5,0,0"/>
+                                <TextBlock Grid.Row="1" Grid.Column="2" 
+                                           Text="{Binding DeliveryId}"
+                                           Foreground="#333"
+                                           Margin="0,5,0,0"/>
+
+                                <!-- Order Type -->
+                                <TextBlock Grid.Row="2" Grid.Column="0" 
+                                           Text="Order Type:" 
+                                           FontWeight="SemiBold"
+                                           Foreground="#00809D"
+                                           Margin="0,5,0,0"/>
+                                <TextBlock Grid.Row="2" Grid.Column="2" 
+                                           Text="{Binding OrderType}"
+                                           Foreground="#333"
+                                           Margin="0,5,0,0"/>
+
+                                <!-- Order Address -->
+                                <TextBlock Grid.Row="3" Grid.Column="0" 
+                                           Text="Address:" 
+                                           FontWeight="SemiBold"
+                                           Foreground="#00809D"
+                                           Margin="0,5,0,0"/>
+                                <TextBlock Grid.Row="3" Grid.Column="2" 
+                                           Text="{Binding OrderAddress}"
+                                           TextWrapping="Wrap"
+                                           Foreground="#333"
+                                           Margin="0,5,0,0"/>
+
+                                <!-- Order Status -->
+                                <TextBlock Grid.Row="4" Grid.Column="0" 
+                                           Text="Order Status:" 
+                                           FontWeight="SemiBold"
+                                           Foreground="#00809D"
+                                           Margin="0,5,0,0"/>
+                                <TextBlock Grid.Row="4" Grid.Column="2" 
+                                           Text="{Binding OrderStatusNow}"
+                                           Foreground="#333"
+                                           Margin="0,5,0,0"/>
+
+                                <!-- Schedule Status -->
+                                <TextBlock Grid.Row="5" Grid.Column="0" 
+                                           Text="Schedule Status:" 
+                                           FontWeight="SemiBold"
+                                           Foreground="#00809D"
+                                           Margin="0,5,0,0"/>
+                                <TextBlock Grid.Row="5" Grid.Column="2" 
+                                           Foreground="#333"
+                                           Margin="0,5,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{Binding ScheduleStatusNow}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ScheduleStatusNow}" Value="OnTime">
+                                                    <Setter Property="Foreground" Value="Green"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ScheduleStatusNow}" Value="InRisk">
+                                                    <Setter Property="Foreground" Value="Orange"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ScheduleStatusNow}" Value="Late">
+                                                    <Setter Property="Foreground" Value="Red"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <!-- Start Delivery Time -->
+                                <TextBlock Grid.Row="6" Grid.Column="0" 
+                                           Text="Started:" 
+                                           FontWeight="SemiBold"
+                                           Foreground="#00809D"
+                                           Margin="0,5,0,0"/>
+                                <TextBlock Grid.Row="6" Grid.Column="2" 
+                                           Text="{Binding StartDeliverTime, StringFormat='yyyy-MM-dd HH:mm'}"
+                                           Foreground="#333"
+                                           Margin="0,5,0,0"/>
+
+                                <!-- Estimated Delivery Time -->
+                                <TextBlock Grid.Row="7" Grid.Column="0" 
+                                           Text="Estimated:" 
+                                           FontWeight="SemiBold"
+                                           Foreground="#00809D"
+                                           Margin="0,5,0,0"/>
+                                <TextBlock Grid.Row="7" Grid.Column="2" 
+                                           Text="{Binding EstimatedDeliveryTime, StringFormat='yyyy-MM-dd HH:mm'}"
+                                           Foreground="#333"
+                                           Margin="0,5,0,0"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
                 </StackPanel>
             </ScrollViewer>
         </Border>
 
-        <!-- Footer Section with Action Button -->
+        <!-- Footer Section with Action Buttons -->
         <Grid Grid.Row="2" Margin="25,0,25,20">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="15"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Cancel/Back Button -->
+            <!-- Cancel Button -->
             <Button Grid.Column="0"
                     Content="← Cancel"
                     Height="50"
@@ -387,8 +532,53 @@
                 </Button.Style>
             </Button>
 
-            <!-- Add/Update Button -->
+            <!-- Delivery History Button -->
             <Button Grid.Column="2"
+                    x:Name="btnHistory"
+                    Content="📋 History"
+                    Height="50"
+                    Style="{StaticResource ModernButtonStyle}"
+                    Click="btnHistory_Click"
+                    ToolTip="View your completed deliveries"/>
+
+            <!-- Pick Order Button -->
+            <Button Grid.Column="4"
+                    x:Name="btnPickOrder"
+                    Content="📦 Pick"
+                    Height="50"
+                    Background="#28A745"
+                    Foreground="White"
+                    FontSize="14"
+                    FontWeight="SemiBold"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Click="btnPickOrder_Click"
+                    ToolTip="Select a new order to deliver">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" 
+                                            CornerRadius="8" 
+                                            Padding="20,12">
+                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                          VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#34C759"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+
+            <!-- Add/Update Button -->
+            <Button Grid.Column="6"
                     Content="{Binding ButtonText, RelativeSource={RelativeSource AncestorType=Window}}"
                     Height="50"
                     Style="{StaticResource PrimaryButtonStyle}"

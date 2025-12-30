@@ -1,13 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ArrayOfDelivery xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Delivery>
-    <Id>0</Id>
-    <OrderId>100</OrderId>
-    <CourierId>383137867</CourierId>
+    <Id>102</Id>
+    <OrderId>102</OrderId>
+    <CourierId>316586785</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
+    <EndDeliveryTime xsi:nil="true" />
+    <DelvieryDistance>15</DelvieryDistance>
+    <Status>CustomerUnfound</Status>
+  </Delivery>
+  <Delivery>
+    <Id>103</Id>
+    <OrderId>105</OrderId>
+    <CourierId>316586785</CourierId>
     <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2014-04-20T00:26:00</StartDeliveryTime>
-    <EndDeliveryTime>2014-04-20T00:34:00</EndDeliveryTime>
-    <DelvieryDistance>0</DelvieryDistance>
+    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
+    <EndDeliveryTime xsi:nil="true" />
+    <DelvieryDistance>40</DelvieryDistance>
+    <Status>RefusedByCustomer</Status>
+  </Delivery>
+  <Delivery>
+    <Id>104</Id>
+    <OrderId>121</OrderId>
+    <CourierId>233348190</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
+    <EndDeliveryTime xsi:nil="true" />
+    <DelvieryDistance>30</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
 </ArrayOfDelivery>

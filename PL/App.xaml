@@ -25,5 +25,8 @@
         
         <!-- Boolean to Visibility Converter -->
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <local:StatusToVisibilityConverter x:Key="StatusToVisibilityKey"/>
+        <local:NullToVisibilityConverter x:Key="NullToVisibilityKey"/>
+
     </Application.Resources>
 </Application>

@@ -20,6 +20,12 @@ internal class DeliveryImplementation : IDelivery
     /// <exception cref="DalAlreadyExistsException">Thrown when a delivery with the same ID already exists</exception>
     public void Create(Delivery item)
     {
+        // Auto-generate ID if it's 0
+        if (item.Id == 0)
+        {
+            item = item with { Id = Config.NextDeliveryId };
+        }
+
         List<Delivery> deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
         if (deliveries.Exists(it => it.Id == item.Id))
             throw new DalAlreadyExistsException($"Delivery with ID={item.Id} already exists");
@@ -55,9 +61,8 @@ internal class DeliveryImplementation : IDelivery
     /// <returns>The delivery entity if found; otherwise null</returns>
     public Delivery? Read(int id)
     {
-        XElement? deliveryElem =
-        XMLTools.LoadListFromXMLElement(Config.s_deliveries_xml).Elements().FirstOrDefault(dl => (int?)dl.Element("Id") == id);
-        return deliveryElem is null ? null : getDelivery(deliveryElem);
+        List<Delivery> deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
+        return deliveries.FirstOrDefault(d => d.Id == id);
     }
 
     /// <summary>
@@ -67,8 +72,8 @@ internal class DeliveryImplementation : IDelivery
     /// <returns>The first matching delivery entity if found; otherwise null</returns>
     public Delivery? Read(Func<Delivery, bool> filter)
     {
-        return XMLTools.LoadListFromXMLElement(Config.s_deliveries_xml).Elements()
-            .Select(s => getDelivery(s)).FirstOrDefault(filter);
+        List<Delivery> deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
+        return deliveries.FirstOrDefault(filter);
     }
 
     /// <summary>
@@ -78,9 +83,8 @@ internal class DeliveryImplementation : IDelivery
     /// <returns>An enumerable collection of matching delivery entities</returns>
     public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? filter = null)
     {
-        return XMLTools.LoadListFromXMLElement(Config.s_deliveries_xml).Elements()
-            .Select(s => getDelivery(s))
-            .Where(delivery => filter == null || filter(delivery));
+        List<Delivery> deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
+        return filter != null ? deliveries.Where(filter) : deliveries;
     }
 
     /// <summary>

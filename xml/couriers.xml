@@ -34,17 +34,6 @@
     <IsActive>true</IsActive>
   </Courier>
   <Courier>
-    <Id>233348190</Id>
-    <Password>V7r!p9Kz2LmQ</Password>
-    <FullName>Eitan Regev</FullName>
-    <PhoneNumber>050-1234567</PhoneNumber>
-    <Email>david.cohen@gmail.com</Email>
-    <CourierType>Car</CourierType>
-    <StartWorkTime>2020-08-10T00:00:00</StartWorkTime>
-    <MaxDistance>70</MaxDistance>
-    <IsActive>false</IsActive>
-  </Courier>
-  <Courier>
     <Id>281429411</Id>
     <Password>V7r!p9Kz2LmQ</Password>
     <FullName>Lior Katz</FullName>
@@ -186,5 +175,16 @@
     <StartWorkTime>2000-06-21T00:00:00</StartWorkTime>
     <MaxDistance>70</MaxDistance>
     <IsActive>true</IsActive>
+  </Courier>
+  <Courier>
+    <Id>233348190</Id>
+    <Password>V7r!p9Kz2LmQ</Password>
+    <FullName>Eitan Regev</FullName>
+    <PhoneNumber>050-1234567</PhoneNumber>
+    <Email>david.cohen@gmail.com</Email>
+    <CourierType>Bike</CourierType>
+    <StartWorkTime>2020-08-10T00:00:00</StartWorkTime>
+    <MaxDistance>70</MaxDistance>
+    <IsActive>false</IsActive>
   </Courier>
 </ArrayOfCourier>
