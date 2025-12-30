@@ -496,12 +496,130 @@
                                            Foreground="#333"
                                            Margin="0,5,0,0"/>
                             </Grid>
+
+                            <!-- ✅ NEW: Finish Delivery Section (Only visible in Courier Mode) -->
+                            <StackPanel Margin="0,20,0,0"
+                                        Visibility="{Binding IsCourierMode, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                
+                                <!-- Separator Line -->
+                                <Border Height="2" 
+                                        Background="#FFE4B5" 
+                                        Margin="0,0,0,15"/>
+                                
+                                <TextBlock Text="🏁 Finish Delivery" 
+                                           FontSize="15"
+                                           FontWeight="Bold"
+                                           Foreground="#28A745"
+                                           Margin="0,0,0,10"/>
+
+                                <!-- Delivery End Status Label -->
+                                <TextBlock Text="Delivery End Status:" 
+                                           FontSize="13"
+                                           Foreground="#00809D"
+                                           FontWeight="Medium"
+                                           Margin="0,0,0,6"/>
+                                
+                                <!-- Delivery Status ComboBox -->
+                                <ComboBox x:Name="cmbDeliveryStatus"
+                                          ItemsSource="{Binding Source={StaticResource OrderStatusCollectionKey}}"
+                                          SelectedIndex="0"
+                                          Padding="12,10"
+                                          FontSize="13"
+                                          BorderBrush="#00809D"
+                                          BorderThickness="1.5"
+                                          Background="White"
+                                          Margin="0,0,0,15">
+                                    <ComboBox.Style>
+                                        <Style TargetType="ComboBox">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ComboBox">
+                                                        <Border Background="{TemplateBinding Background}" 
+                                                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                                                BorderThickness="{TemplateBinding BorderThickness}" 
+                                                                CornerRadius="6">
+                                                            <Grid>
+                                                                <ToggleButton x:Name="ToggleButton" 
+                                                                              Background="Transparent"
+                                                                              BorderThickness="0"
+                                                                              Focusable="False"
+                                                                              IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                              ClickMode="Press"/>
+                                                                <ContentPresenter Name="ContentSite"
+                                                                                  IsHitTestVisible="False"
+                                                                                  Content="{TemplateBinding SelectionBoxItem}"
+                                                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                                                  ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                                                                  Margin="12,10"
+                                                                                  VerticalAlignment="Center"
+                                                                                  HorizontalAlignment="Left"/>
+                                                                <Popup Name="Popup"
+                                                                       Placement="Bottom"
+                                                                       IsOpen="{TemplateBinding IsDropDownOpen}"
+                                                                       AllowsTransparency="True"
+                                                                       Focusable="False"
+                                                                       PopupAnimation="Slide">
+                                                                    <Border Name="DropDownBorder"
+                                                                            Background="White"
+                                                                            BorderThickness="1.5"
+                                                                            BorderBrush="#00809D"
+                                                                            CornerRadius="6"
+                                                                            MinWidth="{TemplateBinding ActualWidth}"
+                                                                            MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                                                        <ScrollViewer Margin="4,6">
+                                                                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                                                        </ScrollViewer>
+                                                                    </Border>
+                                                                </Popup>
+                                                            </Grid>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ComboBox.Style>
+                                </ComboBox>
+
+                                <!-- Finish Delivery Button -->
+                                <Button x:Name="btnFinishDelivery"
+                                        Content="✓ Finish Delivery"
+                                        Height="45"
+                                        Click="btnFinishDelivery_Click"
+                                        Background="#28A745"
+                                        Foreground="White"
+                                        FontSize="14"
+                                        FontWeight="SemiBold"
+                                        BorderThickness="0"
+                                        Cursor="Hand"
+                                        ToolTip="Complete this delivery with the selected status">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}" 
+                                                                CornerRadius="8" 
+                                                                Padding="20,12">
+                                                            <ContentPresenter HorizontalAlignment="Center" 
+                                                                              VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#34C759"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <Button.Effect>
+                                        <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="2" Opacity="0.15"/>
+                                    </Button.Effect>
+                                </Button>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
-
-                </StackPanel>
-            </ScrollViewer>
-        </Border>
 
         <!-- Footer Section with Action Buttons -->
         <Grid Grid.Row="2" Margin="25,0,25,20">
