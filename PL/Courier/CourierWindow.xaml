@@ -358,7 +358,7 @@
                               IsChecked="{Binding CurrentCourier.IsActive, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True, ValidatesOnExceptions=True}"
                               Style="{StaticResource ModernCheckBoxStyle}"/>
 
-                    <!-- ✅ NEW: Order In Progress Section (Only visible if courier has an active order) -->
+                    <!-- ✅ Order In Progress Section (Only visible if courier has an active order) -->
                     <Border Visibility="{Binding CurrentCourier.CourierOrderInProgress, Converter={StaticResource NullToVisibilityKey}}"
                             Background="#FFF9E6"
                             BorderBrush="#FF7601"
@@ -497,7 +497,7 @@
                                            Margin="0,5,0,0"/>
                             </Grid>
 
-                            <!-- ✅ NEW: Finish Delivery Section (Only visible in Courier Mode) -->
+                            <!-- ✅ Finish Delivery Section (Only visible in Courier Mode) -->
                             <StackPanel Margin="0,20,0,0"
                                         Visibility="{Binding IsCourierMode, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 
@@ -620,6 +620,10 @@
                             </StackPanel>
                         </StackPanel>
                     </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
 
         <!-- Footer Section with Action Buttons -->
         <Grid Grid.Row="2" Margin="25,0,25,20">

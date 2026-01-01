@@ -9,11 +9,27 @@
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
 		<UseCommonOutputDirectory>true</UseCommonOutputDirectory>
+		<Platforms>AnyCPU;x64</Platforms>
 	</PropertyGroup>
 	<ItemGroup>
-	  <ProjectReference Include="..\BL\BL.csproj" />
+	  <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3650.58" />
 	</ItemGroup>
 	<ItemGroup>
-	  <Folder Include="Order\" />
+		<ProjectReference Include="..\BL\BL.csproj" />
 	</ItemGroup>
+	<ItemGroup>
+	  <None Update="Microsoft.Web.WebView2.Core.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Microsoft.Web.WebView2.Wpf.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="WebView2Loader.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	</ItemGroup>
+	<PropertyGroup>
+  <WebView2CopyWebView2RuntimeDlls>true</WebView2CopyWebView2RuntimeDlls>
+</PropertyGroup>
+
 </Project>

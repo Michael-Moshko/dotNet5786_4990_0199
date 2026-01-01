@@ -91,7 +91,7 @@ namespace PL.Courier
             set { SetValue(PasswordTextBoxVisibilityProperty, value); }
         }
 
-        // ✅ NEW: Dependency Property for Courier Mode flag
+        // ✅ Dependency Property for Courier Mode flag
         public static readonly DependencyProperty IsCourierModeProperty =
             DependencyProperty.Register(
                 nameof(IsCourierMode),
@@ -109,7 +109,7 @@ namespace PL.Courier
         private int _requesterId; // The user performing the operation (from session/login)
         private bool _isPasswordVisible = false;
 
-        public CourierWindow() : this(316586785, 316586785, true) // ✅ Courier Mode with Sarah Levi
+        public CourierWindow() : this(316586785, 316586785, true) // ✅ Default: Courier Mode with Sarah Levi
         {
         }
 
@@ -207,8 +207,8 @@ namespace PL.Courier
                 btnHistory.Visibility = Visibility.Visible;
                 btnPickOrder.Visibility = Visibility.Visible;
                 
-                // Note: Finish Delivery section visibility is handled by NullToVisibilityConverter
-                // binding to CurrentCourier.CourierOrderInProgress in XAML
+                // Note: Finish Delivery section visibility is handled by BooleanToVisibilityConverter
+                // binding to IsCourierMode in XAML
             }
             else
             {

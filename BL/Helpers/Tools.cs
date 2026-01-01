@@ -1,26 +1,25 @@
 ﻿using DalApi;
 using System.Collections;
 using System.Linq;
-using System.Linq;
-using System.Linq;
-using System.Linq;
+using System.Text;
+
 namespace Helpers;
-internal static class Tools
+public static class Tools
 {
     public static string ToStringProperty<T>(this T t)
     {
-            if (t == null) return string.Empty;
-        
-            // Handle collections (except strings)
-            if (t is IEnumerable enumerable && t is not string)
-            {
-                return string.Join(", ", enumerable.Cast<object>());
-            }
+        if (t == null) return string.Empty;
 
-            // Use reflection to list properties instead of calling ToString()
-            var properties = typeof(T).GetProperties()
-                .Select(p => $"{p.Name}: {p.GetValue(t)}");
-            return string.Join(", ", properties);
+        // Handle collections (except strings)
+        if (t is IEnumerable enumerable && t is not string)
+        {
+            return string.Join(", ", enumerable.Cast<object>());
+        }
+
+        // Use reflection to list properties instead of calling ToString()
+        var properties = typeof(T).GetProperties()
+    .Select(p => $"{p.Name}: {p.GetValue(t)}");
+        return string.Join(", ", properties);
     }
     internal static TimeSpan GetDeliveryDuration(DO.Delivery delivery)
     {
@@ -41,8 +40,8 @@ internal static class Tools
             throw new InvalidOperationException("Company coordinates are not configured");
         }
 
-        // Haversine formula for calculating distance between two coordinates
-        const double earthRadiusKm = 6371.0;
+        // Haversine formula for calculating distance between two coordinates
+        const double earthRadiusKm = 6371.0;
 
         var dLat = DegreesToRadians(targetLatitude - companyLatitude.Value);
         var dLon = DegreesToRadians(targetLongitude - companyLongitude.Value);
@@ -51,8 +50,8 @@ internal static class Tools
         var lat2Rad = DegreesToRadians(targetLatitude);
 
         var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
-                Math.Sin(dLon / 2) * Math.Sin(dLon / 2) *
-                Math.Cos(lat1Rad) * Math.Cos(lat2Rad);
+            Math.Sin(dLon / 2) * Math.Sin(dLon / 2) *
+            Math.Cos(lat1Rad) * Math.Cos(lat2Rad);
 
         var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
 
@@ -67,14 +66,14 @@ internal static class Tools
     {
         string idStr = id.ToString();
 
-        // Must be exactly 9 digits
-        if (idStr.Length != 9 || !idStr.All(char.IsDigit))
+        // Must be exactly 9 digits
+        if (idStr.Length != 9 || !idStr.All(char.IsDigit))
         {
             return false;
         }
 
-        // Israeli ID checksum algorithm
-        int sum = 0;
+        // Israeli ID checksum algorithm
+        int sum = 0;
         for (int i = 0; i < 9; i++)
         {
             int digit = int.Parse(idStr[i].ToString());
@@ -87,11 +86,11 @@ internal static class Tools
 
     internal static bool IsValidIsraeliPhone(string phone)
     {
-        // Remove any whitespace or dashes
-        string cleanPhone = new string(phone.Where(char.IsDigit).ToArray());
+        // Remove any whitespace or dashes
+        string cleanPhone = new string(phone.Where(char.IsDigit).ToArray());
 
-        // Must start with 0 and have exactly 10 digits
-        return cleanPhone.Length == 10 && cleanPhone.StartsWith("0");
+        // Must start with 0 and have exactly 10 digits
+        return cleanPhone.Length == 10 && cleanPhone.StartsWith("0");
     }
 
     internal static bool IsValidEmail(string email)
@@ -103,8 +102,8 @@ internal static class Tools
 
         try
         {
-            // Basic email validation using regex pattern
-            var emailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
+            // Basic email validation using regex pattern
+            var emailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
             return System.Text.RegularExpressions.Regex.IsMatch(email, emailPattern);
         }
         catch
@@ -126,14 +125,14 @@ internal static class Tools
             string url = $"https://geocode.maps.co/search?q={encodedAddress}&api_key={apiKey}";
 
             var response = httpClient.GetAsync(url).Result;
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 return null;
             }
 
             string jsonResponse = response.Content.ReadAsStringAsync().Result;
-            
+
             // Parse JSON response - expecting array of results
             using var document = System.Text.Json.JsonDocument.Parse(jsonResponse);
             var root = document.RootElement;
@@ -141,16 +140,16 @@ internal static class Tools
             if (root.GetArrayLength() == 0)
             {
                 return null; // Address not found
-            }
+            }
 
-            // Get first result
-            var firstResult = root[0];
-            
-            if (firstResult.TryGetProperty("lat", out var latElement) && 
-                firstResult.TryGetProperty("lon", out var lonElement))
+            // Get first result
+            var firstResult = root[0];
+
+            if (firstResult.TryGetProperty("lat", out var latElement) &&
+              firstResult.TryGetProperty("lon", out var lonElement))
             {
                 if (double.TryParse(latElement.GetString(), out double latitude) &&
-                    double.TryParse(lonElement.GetString(), out double longitude))
+                  double.TryParse(lonElement.GetString(), out double longitude))
                 {
                     return (latitude, longitude);
                 }
@@ -163,57 +162,222 @@ internal static class Tools
             return null;
         }
     }
-    internal static (double WalkDistance, double DriveDistance)? GetRouteDistances(double lat1, double lon1, double lat2, double lon2)
+    public static (double WalkDistance, double DriveDistance)? GetRouteDistances(double lat1, double lon1, double lat2, double lon2)
     {
         try
         {
             using var httpClient = new HttpClient();
-            
+
             // Get driving distance
             string driveUrl = $"https://router.project-osrm.org/route/v1/driving/{lon1},{lat1};{lon2},{lat2}?overview=false";
             var driveResponse = httpClient.GetAsync(driveUrl).Result;
-            
+
             if (!driveResponse.IsSuccessStatusCode)
             {
                 return null;
             }
-            
+
             string driveJsonResponse = driveResponse.Content.ReadAsStringAsync().Result;
             using var driveDocument = System.Text.Json.JsonDocument.Parse(driveJsonResponse);
-            
-            if (!driveDocument.RootElement.TryGetProperty("routes", out var driveRoutes) || 
-                driveRoutes.GetArrayLength() == 0)
+
+            if (!driveDocument.RootElement.TryGetProperty("routes", out var driveRoutes) ||
+              driveRoutes.GetArrayLength() == 0)
             {
                 return null;
             }
-            
+
             double driveDistance = driveRoutes[0].GetProperty("distance").GetDouble() / 1000.0; // Convert meters to km
-            
+
             // Get walking distance
             string walkUrl = $"https://router.project-osrm.org/route/v1/foot/{lon1},{lat1};{lon2},{lat2}?overview=false";
             var walkResponse = httpClient.GetAsync(walkUrl).Result;
-            
+
             if (!walkResponse.IsSuccessStatusCode)
             {
                 return null;
             }
-            
+
             string walkJsonResponse = walkResponse.Content.ReadAsStringAsync().Result;
             using var walkDocument = System.Text.Json.JsonDocument.Parse(walkJsonResponse);
-            
-            if (!walkDocument.RootElement.TryGetProperty("routes", out var walkRoutes) || 
-                walkRoutes.GetArrayLength() == 0)
+
+            if (!walkDocument.RootElement.TryGetProperty("routes", out var walkRoutes) ||
+              walkRoutes.GetArrayLength() == 0)
             {
                 return null;
             }
-            
+
             double walkDistance = walkRoutes[0].GetProperty("distance").GetDouble() / 1000.0; // Convert meters to km
-            
+
             return (walkDistance, driveDistance);
         }
         catch
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Gets the route geometry (polyline) for walking from start to end coordinates
+    /// </summary>
+    public static string? GetWalkingRouteGeometry(double lat1, double lon1, double lat2, double lon2)
+    {
+        try
+        {
+            using var httpClient = new HttpClient();
+            string walkUrl = $"https://router.project-osrm.org/route/v1/foot/{lon1},{lat1};{lon2},{lat2}?overview=full&geometries=geojson";
+            var walkResponse = httpClient.GetAsync(walkUrl).Result;
+
+            if (!walkResponse.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            string jsonResponse = walkResponse.Content.ReadAsStringAsync().Result;
+            using var document = System.Text.Json.JsonDocument.Parse(jsonResponse);
+
+            if (!document.RootElement.TryGetProperty("routes", out var routes) ||
+              routes.GetArrayLength() == 0)
+            {
+                return null;
+            }
+
+            var firstRoute = routes[0];
+            if (firstRoute.TryGetProperty("geometry", out var geometry))
+            {
+                return geometry.GetRawText();
+            }
+
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Gets the route geometry (polyline) for driving from start to end coordinates
+    /// </summary>
+    public static string? GetDrivingRouteGeometry(double lat1, double lon1, double lat2, double lon2)
+    {
+        try
+        {
+            using var httpClient = new HttpClient();
+            string driveUrl = $"https://router.project-osrm.org/route/v1/driving/{lon1},{lat1};{lon2},{lat2}?overview=full&geometries=geojson";
+            var driveResponse = httpClient.GetAsync(driveUrl).Result;
+
+            if (!driveResponse.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            string jsonResponse = driveResponse.Content.ReadAsStringAsync().Result;
+            using var document = System.Text.Json.JsonDocument.Parse(jsonResponse);
+
+            if (!document.RootElement.TryGetProperty("routes", out var routes) ||
+              routes.GetArrayLength() == 0)
+            {
+                return null;
+            }
+
+            var firstRoute = routes[0];
+            if (firstRoute.TryGetProperty("geometry", out var geometry))
+            {
+                return geometry.GetRawText();
+            }
+
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Generates HTML for an interactive map showing two locations and optionally a route
+    /// </summary>
+    public static string GenerateMapHtml(
+    double companyLat, double companyLon, string companyAddress,
+    double orderLat, double orderLon, string orderAddress,
+    string? routeGeometry = null, string routeType = "")
+    {
+        var html = new StringBuilder();
+        html.AppendLine("<!DOCTYPE html>");
+        html.AppendLine("<html>");
+        html.AppendLine("<head>");
+        html.AppendLine("<meta charset='utf-8' />");
+        html.AppendLine("<meta name='viewport' content='width=device-width, initial-scale=1.0'>");
+        html.AppendLine("<title>Order Delivery Map</title>");
+        html.AppendLine("<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css' />");
+        html.AppendLine("<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>");
+        html.AppendLine("<style>");
+        html.AppendLine("body { margin:0; padding:0; }");
+        html.AppendLine("#map { height:100vh; width:100%; }");
+        html.AppendLine(".custom-popup { font-family: 'Segoe UI', Tahoma, sans-serif; }");
+        html.AppendLine(".custom-popup h3 { margin:0010px0; color: #00809D; }");
+        html.AppendLine(".custom-popup p { margin:5px0; }");
+        html.AppendLine("</style>");
+        html.AppendLine("</head>");
+        html.AppendLine("<body>");
+        html.AppendLine("<div id='map'></div>");
+        html.AppendLine("<script>");
+        html.AppendLine($"var companyLat = {companyLat.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
+        html.AppendLine($"var companyLon = {companyLon.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
+        html.AppendLine($"var orderLat = {orderLat.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
+        html.AppendLine($"var orderLon = {orderLon.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
+
+        html.AppendLine("var map = L.map('map').setView([companyLat, companyLon],13);");
+        html.AppendLine("L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {");
+        html.AppendLine(" attribution: '© OpenStreetMap contributors'");
+        html.AppendLine("}).addTo(map);");
+
+        // Company marker
+        html.AppendLine("var companyIcon = L.icon({");
+        html.AppendLine(" iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',");
+        html.AppendLine(" shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',");
+        html.AppendLine(" iconSize: [25,41], iconAnchor: [12,41], popupAnchor: [1, -34], shadowSize: [41,41]");
+        html.AppendLine("});");
+        html.AppendLine($"var companyMarker = L.marker([companyLat, companyLon], {{icon: companyIcon}}).addTo(map);");
+        html.AppendLine($"companyMarker.bindPopup(\"<div class='custom-popup'><h3>🏢 Company Location</h3><p>{EscapeHtml(companyAddress)}</p></div>\");");
+
+        // Order marker
+        html.AppendLine("var orderIcon = L.icon({");
+        html.AppendLine(" iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',");
+        html.AppendLine(" shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',");
+        html.AppendLine(" iconSize: [25,41], iconAnchor: [12,41], popupAnchor: [1, -34], shadowSize: [41,41]");
+        html.AppendLine("});");
+        html.AppendLine($"var orderMarker = L.marker([orderLat, orderLon], {{icon: orderIcon}}).addTo(map);");
+        html.AppendLine($"orderMarker.bindPopup(\"<div class='custom-popup'><h3>📦 Delivery Address</h3><p>{EscapeHtml(orderAddress)}</p></div>\");");
+
+        // Route if provided
+        if (!string.IsNullOrEmpty(routeGeometry))
+        {
+            string color = routeType.ToLower() == "walking" ? "#FF7601" : "#00809D";
+            html.AppendLine($"var routeGeoJSON = {routeGeometry};");
+            html.AppendLine("L.geoJSON(routeGeoJSON, {");
+            html.AppendLine($" style: {{ color: '{color}', weight:5, opacity:0.7 }}");
+            html.AppendLine("}).addTo(map);");
+        }
+
+        // Fit bounds
+        html.AppendLine("var bounds = L.latLngBounds([companyLat, companyLon], [orderLat, orderLon]);");
+        html.AppendLine("map.fitBounds(bounds, { padding: [50,50] });");
+
+        html.AppendLine("</script>");
+        html.AppendLine("</body>");
+        html.AppendLine("</html>");
+
+        return html.ToString();
+    }
+
+    private static string EscapeHtml(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return string.Empty;
+        return text.Replace("&", "&amp;")
+             .Replace("<", "&lt;")
+             .Replace(">", "&gt;")
+             .Replace("\"", "&quot;")
+             .Replace("'", "&#39;");
     }
 }

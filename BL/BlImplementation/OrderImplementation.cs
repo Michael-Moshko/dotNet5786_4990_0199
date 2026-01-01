@@ -138,6 +138,9 @@ internal class OrderImplementation : IOrder
         return openOrders;
     }
 
+    public void FinishDeliveryWithStatus(int courierId, int deliveryId, DO.OrderStatus status)
+        => OrderManager.FinishDeliveryWithStatus(courierId, deliveryId, status);
+
     #region Stage 5
     public void AddObserver(Action listObserver) =>
         OrderManager.Observers.AddListObserver(listObserver); //stage 5

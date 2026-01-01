@@ -1,17 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace PL.Courier
 {
@@ -21,16 +14,21 @@ namespace PL.Courier
     public partial class CourierListWindow : Window
     {
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
+        private int _requesterId;
 
-        // ✅ Task 10a: Property to hold selected courier (NOT a Dependency Property)
         public BO.CourierInList? SelectedCourier { get; set; }
         
-        public CourierListWindow()
+        /// <summary>
+        /// Constructor for CourierListWindow
+        /// </summary>
+        /// <param name="requesterId">ID of the user (manager or courier) requesting access</param>
+        public CourierListWindow(int requesterId)
         {
+            _requesterId = requesterId;
+            
             InitializeComponent();
             UpdateCourierList();
 
-            // ✅ Register observer for list updates (automatic refresh)
             s_bl.Courier.AddObserver(CourierListObserver);
         }
 
@@ -84,12 +82,21 @@ namespace PL.Courier
                     _ => null
                 };
 
-                CourierList = s_bl.Courier.GetAllCouriers(0, isActive, null);
+                CourierList = s_bl.Courier.GetAllCouriers(_requesterId, isActive, null);
                 
                 if (CourierListView != null)
                 {
                     CourierListView.ItemsSource = CourierList;
                 }
+            }
+            catch (BO.BlInvalidActionException ex)
+            {
+                MessageBox.Show(
+                    $"Permission denied:\n\n{ex.Message}\n\nYou don't have access to courier management.",
+                    "Access Denied",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                this.Close();
             }
             catch (Exception ex)
             {
@@ -97,11 +104,6 @@ namespace PL.Courier
             }
         }
 
-       
-        /// <summary>
-        /// Observer method invoked by BL when courier list changes.
-        /// Automatically refreshes the list display.
-        /// </summary>
         private void CourierListObserver()
         {
             Dispatcher.Invoke(() =>
@@ -110,43 +112,27 @@ namespace PL.Courier
             });
         }
 
-        /// <summary>
-        /// Unregister observer when window closes to prevent memory leaks.
-        /// </summary>
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);
             s_bl.Courier.RemoveObserver(CourierListObserver);
         }
 
-        /// <summary>
-        /// Task 10b: Event handler for ListView double-click.
-        /// Opens CourierWindow in Update mode for the selected courier.
-        /// </summary>
         private void CourierListView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (SelectedCourier != null)
             {
-                // Open CourierWindow in Update mode with the selected courier's ID
-                new CourierWindow(SelectedCourier.CourierID, SelectedCourier.CourierID).Show();
+                // Pass requester ID to CourierWindow
+                new CourierWindow(SelectedCourier.CourierID, _requesterId).Show();
             }
         }
 
-        /// <summary>
-        /// Task 10c: Event handler for Add button click.
-        /// Opens CourierWindow in Add mode for creating a new courier.
-        /// </summary>
         private void btnAddCourier_Click(object sender, RoutedEventArgs e)
         {
-            int managerId = s_bl.Admin.GetConfig().ManagerId;
-            new CourierWindow(0, managerId).Show();
-            UpdateCourierList();
+            // Pass requester ID to CourierWindow for Add mode
+            new CourierWindow(0, _requesterId).Show();
         }
 
-        /// <summary>
-        /// Event handler for Delete button click.
-        /// Deletes the selected courier after confirmation.
-        /// </summary>
         private void btnDeleteCourier_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -163,8 +149,21 @@ namespace PL.Courier
                     {
                         try
                         {
-                            s_bl.Courier.DeleteCourier(0, courier.CourierID);
+                            s_bl.Courier.DeleteCourier(_requesterId, courier.CourierID);
+                            MessageBox.Show(
+                                "Courier deleted successfully.",
+                                "Success",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Information);
                             UpdateCourierList();
+                        }
+                        catch (BO.BlInvalidActionException ex)
+                        {
+                            MessageBox.Show(
+                                $"Permission denied:\n\n{ex.Message}\n\nYou don't have permission to delete couriers.",
+                                "Access Denied",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
                         }
                         catch (Exception ex)
                         {
@@ -187,23 +186,20 @@ namespace PL.Courier
             }
         }    
 
-
         private void ListViewItem_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (sender is ListView listView)
             {
-                // Get the item that was clicked using the mouse position
                 var hitTest = VisualTreeHelper.HitTest(listView, e.GetPosition(listView));
                 if (hitTest != null)
                 {
-                    // Walk up the visual tree to find the ListViewItem
                     var item = FindAncestor<ListViewItem>((DependencyObject)hitTest.VisualHit);
                     
                     if (item?.DataContext is BO.CourierInList selectedCourier)
                     {
                         try
                         {
-                            CourierWindow courierWindow = new CourierWindow(selectedCourier.CourierID, 0);
+                            CourierWindow courierWindow = new CourierWindow(selectedCourier.CourierID, _requesterId);
                             courierWindow.ShowDialog();
                             
                             UpdateCourierList();
@@ -221,7 +217,6 @@ namespace PL.Courier
             }
         }
 
-        // Helper method to find ancestor of specific type
         private static T? FindAncestor<T>(DependencyObject current) where T : DependencyObject
         {
             while (current != null)
@@ -235,4 +230,3 @@ namespace PL.Courier
         }
     }
 }
-           

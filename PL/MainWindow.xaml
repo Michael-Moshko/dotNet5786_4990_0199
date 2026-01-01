@@ -48,6 +48,41 @@
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="#0099BB"/>
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Success Button Style (for Handle Orders) -->
+        <Style x:Key="SuccessButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+            <Setter Property="Background" Value="#28A745"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#34C759"/>
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Initialize Button Style (Bright Warning) -->
+        <Style x:Key="InitializeButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+            <Setter Property="Background" Value="#FFC107"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FFD54F"/>
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
+                        </Setter.Value>
+                    </Setter>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -58,6 +93,11 @@
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="#D96000"/>
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
+                        </Setter.Value>
+                    </Setter>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -363,29 +403,37 @@
             <Grid VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="15"/>
+                    <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="15"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Button: Opens the list display screen to view and manage orders/deliveries -->
+                <!-- Button: Opens the courier list window -->
                 <Button Grid.Column="0" 
-                        Content="📋 Handle Couriers" 
+                        Content="👥 Handle Couriers" 
                         Height="52" 
                         Style="{StaticResource PrimaryButtonStyle}"
                         Click="BtnOpenListDisplay_Click"/>
 
-                <!-- Button: Initializes the database with sample data -->
+                <!-- Button: Opens the order list window -->
                 <Button Grid.Column="2" 
+                        Content="📦 Handle Orders" 
+                        Height="52" 
+                        Style="{StaticResource SuccessButtonStyle}"
+                        Click="BtnHandleOrders_Click"/>
+
+                <!-- Button: Initializes the database with sample data -->
+                <Button Grid.Column="4" 
                         Content="🔧 Initialize Database" 
                         Height="52" 
-                        Background="#F3A26D"
-                        Style="{StaticResource ModernButtonStyle}"
+                        Style="{StaticResource InitializeButtonStyle}"
                         Click="BtnInitializeDatabase_Click"/>
 
                 <!-- Button: Resets the database to its initial state -->
-                <Button Grid.Column="4" 
+                <Button Grid.Column="6" 
                         Content="⚠ Reset Database" 
                         Height="52" 
                         Style="{StaticResource DangerButtonStyle}"

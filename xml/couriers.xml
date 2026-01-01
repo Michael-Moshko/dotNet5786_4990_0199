@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ArrayOfCourier xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Courier>
-    <Id>370662040</Id>
-    <Password>V7r!p9Kz2LmQ</Password>
-    <FullName>David Cohen</FullName>
-    <PhoneNumber>050-1234567</PhoneNumber>
-    <Email>david.cohen@gmail.com</Email>
-    <CourierType>Motorcycle</CourierType>
-    <StartWorkTime>2002-07-08T00:00:00</StartWorkTime>
-    <MaxDistance>40</MaxDistance>
-    <IsActive>true</IsActive>
-  </Courier>
-  <Courier>
     <Id>316586785</Id>
     <Password>V7r!p9Kz2LmQ</Password>
     <FullName>Sarah Levi</FullName>
@@ -21,17 +10,6 @@
     <StartWorkTime>2018-08-31T00:00:00</StartWorkTime>
     <MaxDistance>40</MaxDistance>
     <IsActive>false</IsActive>
-  </Courier>
-  <Courier>
-    <Id>359845960</Id>
-    <Password>V7r!p9Kz2LmQ</Password>
-    <FullName>Michael Mizrahi</FullName>
-    <PhoneNumber>050-1234567</PhoneNumber>
-    <Email>david.cohen@gmail.com</Email>
-    <CourierType>Truck</CourierType>
-    <StartWorkTime>2016-09-07T00:00:00</StartWorkTime>
-    <MaxDistance>70</MaxDistance>
-    <IsActive>true</IsActive>
   </Courier>
   <Courier>
     <Id>248122264</Id>
@@ -74,17 +52,6 @@
     <Email>david.cohen@gmail.com</Email>
     <CourierType>Truck</CourierType>
     <StartWorkTime>2007-06-03T00:00:00</StartWorkTime>
-    <MaxDistance>70</MaxDistance>
-    <IsActive>true</IsActive>
-  </Courier>
-  <Courier>
-    <Id>377313338</Id>
-    <Password>V7r!p9Kz2LmQ</Password>
-    <FullName>Omer Sela</FullName>
-    <PhoneNumber>050-1234567</PhoneNumber>
-    <Email>david.cohen@gmail.com</Email>
-    <CourierType>Truck</CourierType>
-    <StartWorkTime>2000-06-21T00:00:00</StartWorkTime>
     <MaxDistance>70</MaxDistance>
     <IsActive>true</IsActive>
   </Courier>
@@ -174,6 +141,39 @@
     <CourierType>Car</CourierType>
     <StartWorkTime>2027-12-12T18:06:17</StartWorkTime>
     <MaxDistance>100</MaxDistance>
+    <IsActive>true</IsActive>
+  </Courier>
+  <Courier>
+    <Id>359845960</Id>
+    <Password>V7r!p9Kz2LmQ</Password>
+    <FullName>Michael Mizrahi</FullName>
+    <PhoneNumber>050-1234567</PhoneNumber>
+    <Email>david.cohen@gmail.com</Email>
+    <CourierType>Truck</CourierType>
+    <StartWorkTime>2016-09-07T00:00:00</StartWorkTime>
+    <MaxDistance>70</MaxDistance>
+    <IsActive>true</IsActive>
+  </Courier>
+  <Courier>
+    <Id>370662040</Id>
+    <Password>V7r!p9Kz2LmQ</Password>
+    <FullName>David Cohen</FullName>
+    <PhoneNumber>050-1234567</PhoneNumber>
+    <Email>david.cohen@gmail.com</Email>
+    <CourierType>Motorcycle</CourierType>
+    <StartWorkTime>2002-07-08T00:00:00</StartWorkTime>
+    <MaxDistance>40</MaxDistance>
+    <IsActive>true</IsActive>
+  </Courier>
+  <Courier>
+    <Id>377313338</Id>
+    <Password>V7r!p9Kz2LmQ</Password>
+    <FullName>Omer Sela</FullName>
+    <PhoneNumber>050-1234565</PhoneNumber>
+    <Email>david.cohen@gmail.com</Email>
+    <CourierType>Truck</CourierType>
+    <StartWorkTime>2000-06-21T00:00:00</StartWorkTime>
+    <MaxDistance>70</MaxDistance>
     <IsActive>true</IsActive>
   </Courier>
   <Courier>

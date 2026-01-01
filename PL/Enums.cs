@@ -28,3 +28,31 @@ internal class VehicleTypeCollection : IEnumerable<BO.VehicleType>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
+/// <summary>
+/// Collection class for OrderInListSortBy enum values.
+/// Used for binding to ComboBox in XAML.
+/// </summary>
+internal class OrderInListSortByCollection : IEnumerable<BO.OrderInListSortBy>
+{
+    static readonly IEnumerable<BO.OrderInListSortBy> s_enums =
+        (Enum.GetValues(typeof(BO.OrderInListSortBy)) as IEnumerable<BO.OrderInListSortBy>)!;
+
+    public IEnumerator<BO.OrderInListSortBy> GetEnumerator() => s_enums.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+}
+
+/// <summary>
+/// Collection class for OrderType enum values.
+/// Used for binding to ComboBox in XAML.
+/// </summary>
+internal class OrderTypeCollection : IEnumerable<BO.OrderType>
+{
+    static readonly IEnumerable<BO.OrderType> s_enums =
+        (Enum.GetValues(typeof(BO.OrderType)) as IEnumerable<BO.OrderType>)!;
+
+    public IEnumerator<BO.OrderType> GetEnumerator() => s_enums.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+}
+

@@ -10,19 +10,26 @@
         <!-- CourierFilterBy Enum Collection for ComboBox binding -->
         <local:CouriersCollection x:Key="CouriersCollectionKey"/>
         
-        <!-- ✅ NEW: OrderStatus Enum Collection for delivery end status -->
-        <local:OrderStatusCollection x:Key="OrderStatusCollectionKey"/>
-
+        <!-- OrderInListSortBy Enum Collection for ComboBox binding -->
+        <local:OrderInListSortByCollection x:Key="OrderInListSortByCollectionKey"/>
+        
+        <!-- OrderType Enum Collection for ComboBox binding -->
+        <local:OrderTypeCollection x:Key="OrderTypeCollectionKey"/>
+        
         <!-- Converters for dynamic UI behavior -->
         <local:StatusToReadOnlyConverter x:Key="StatusToReadOnlyKey"/>
         <local:StatusToBackgroundConverter x:Key="StatusToBackgroundKey"/>
         <local:StatusToForegroundConverter x:Key="StatusToForegroundKey"/>
         <local:StatusToCursorConverter x:Key="StatusToCursorKey"/>
         <local:StatusToIsEnabledConverter x:Key="StatusToIsEnabledKey"/>
+        
+        <!-- Boolean to Visibility Converter -->
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <local:StatusToVisibilityConverter x:Key="StatusToVisibilityKey"/>
         <local:NullToVisibilityConverter x:Key="NullToVisibilityKey"/>
         
         <!-- ✅ NEW: BooleanToVisibilityConverter for IsCourierMode binding -->
+        <local:OrderStatusCollection x:Key="OrderStatusCollectionKey"/>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
     </Application.Resources>
 </Application>

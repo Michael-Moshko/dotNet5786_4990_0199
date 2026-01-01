@@ -49,8 +49,6 @@
                       Margin="10,5"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Auto">
-            <!-- ✅ Task 10a: Bind SelectedItem to SelectedCourier property -->
-            <!-- ✅ Task 10b: Add MouseDoubleClick event handler -->
             <ListView x:Name="CourierListView" 
                       ItemsSource="{Binding CourierList}"
                       SelectedItem="{Binding SelectedCourier, Mode=TwoWay}"
@@ -173,7 +171,7 @@
             </ListView>
         </ScrollViewer>
 
-        <!-- ✅ Task 10c: Add Button -->
+        <!-- Add Button -->
         <Grid Grid.Row="2" Margin="10">
             <Button Content="➕ Add New Courier"
                     Click="btnAddCourier_Click"
@@ -203,6 +201,11 @@
                         <Style.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Background" Value="#0099BB"/>
+                                <Setter Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
+                                    </Setter.Value>
+                                </Setter>
                             </Trigger>
                         </Style.Triggers>
                     </Style>
