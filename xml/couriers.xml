@@ -45,17 +45,6 @@
     <IsActive>true</IsActive>
   </Courier>
   <Courier>
-    <Id>338661644</Id>
-    <Password>V7r!p9Kz2LmQ</Password>
-    <FullName>Ariel Harel</FullName>
-    <PhoneNumber>050-1234567</PhoneNumber>
-    <Email>david.cohen@gmail.com</Email>
-    <CourierType>Truck</CourierType>
-    <StartWorkTime>2007-06-03T00:00:00</StartWorkTime>
-    <MaxDistance>70</MaxDistance>
-    <IsActive>true</IsActive>
-  </Courier>
-  <Courier>
     <Id>316771367</Id>
     <Password>V7r!p9Kz2LmQ</Password>
     <FullName>Yaakov Rahamim</FullName>
@@ -74,17 +63,6 @@
     <Email>david.cohen@gmail.com</Email>
     <CourierType>Motorcycle</CourierType>
     <StartWorkTime>2008-05-25T00:00:00</StartWorkTime>
-    <MaxDistance>40</MaxDistance>
-    <IsActive>true</IsActive>
-  </Courier>
-  <Courier>
-    <Id>383137867</Id>
-    <Password>V7r!p9Kz2LmQ</Password>
-    <FullName>Tali Rosen</FullName>
-    <PhoneNumber>050-1234567</PhoneNumber>
-    <Email>david.cohen@gmail.com</Email>
-    <CourierType>Motorcycle</CourierType>
-    <StartWorkTime>1995-07-23T00:00:00</StartWorkTime>
     <MaxDistance>40</MaxDistance>
     <IsActive>true</IsActive>
   </Courier>
@@ -186,5 +164,16 @@
     <StartWorkTime>2020-08-10T00:00:00</StartWorkTime>
     <MaxDistance>70</MaxDistance>
     <IsActive>false</IsActive>
+  </Courier>
+  <Courier>
+    <Id>383137867</Id>
+    <Password>V7r!p9Kz2LmQ</Password>
+    <FullName>Tali Rosen</FullName>
+    <PhoneNumber>050-1234567</PhoneNumber>
+    <Email>david.cohen@gmail.com</Email>
+    <CourierType>Motorcycle</CourierType>
+    <StartWorkTime>1995-07-23T00:00:00</StartWorkTime>
+    <MaxDistance>40</MaxDistance>
+    <IsActive>true</IsActive>
   </Courier>
 </ArrayOfCourier>

@@ -2,7 +2,7 @@
 <config>
   <NextOrderId>160</NextOrderId>
   <NextDeliveryId>105</NextDeliveryId>
-  <Clock>13/12/2027 18:06:17</Clock>
+  <Clock>13/12/2027 19:06:17</Clock>
   <ManagerId>12345</ManagerId>
   <ManagerPassword>manager1234</ManagerPassword>
   <CompanyAddress>jaffa, 100, jerusalem, israel</CompanyAddress>
