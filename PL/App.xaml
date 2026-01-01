@@ -27,6 +27,9 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <local:StatusToVisibilityConverter x:Key="StatusToVisibilityKey"/>
         <local:NullToVisibilityConverter x:Key="NullToVisibilityKey"/>
-
+        
+        <!-- ✅ NEW: BooleanToVisibilityConverter for IsCourierMode binding -->
+        <local:OrderStatusCollection x:Key="OrderStatusCollectionKey"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
     </Application.Resources>
 </Application>

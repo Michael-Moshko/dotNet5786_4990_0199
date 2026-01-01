@@ -68,11 +68,28 @@ namespace PL.Courier
         /// </summary>
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // Initial list load
-            RefreshList();
+            try
+            {
+                // Initial list load
+                RefreshList();
 
-            // Register observer for automatic updates when orders change
-            s_bl.Order.AddObserver(OrderListObserver);
+                // Register observer for automatic updates when orders change
+                s_bl.Order.AddObserver(OrderListObserver);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"CRITICAL ERROR in Window_Loaded:\n\n" +
+                    $"Type: {ex.GetType().Name}\n" +
+                    $"Message: {ex.Message}\n\n" +
+                    $"StackTrace:\n{ex.StackTrace}\n\n" +
+                    $"InnerException: {ex.InnerException?.Message ?? "None"}",
+                    "Fatal Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                
+                this.Close();
+            }
         }
 
         /// <summary>
@@ -100,21 +117,33 @@ namespace PL.Courier
         {
             try
             {
+                // ✅ Add detailed logging
+                System.Diagnostics.Debug.WriteLine($"[RefreshList] Starting refresh for courier ID: {_currentCourier.Id}");
+                
                 // Get selected filter values
                 BO.OrderType? filterByType = GetSelectedOrderType();
+                System.Diagnostics.Debug.WriteLine($"[RefreshList] Filter by type: {filterByType?.ToString() ?? "NULL"}");
+                
                 BO.OpenOrderInListSortBy? sortBy = GetSelectedSortBy();
+                System.Diagnostics.Debug.WriteLine($"[RefreshList] Sort by: {sortBy?.ToString() ?? "NULL"}");
 
                 // Call BL to get open orders within courier's max distance
+                System.Diagnostics.Debug.WriteLine($"[RefreshList] Calling BL.GetOpenOrdersForCourierSelection...");
+                
                 OpenOrdersList = s_bl.Order.GetOpenOrdersForCourierSelection(
                     requesterId: _requesterId,
                     courierId: _currentCourier.Id,
                     orderTypeToFilterBy: filterByType,
                     sortBy: sortBy);
+                
+                int count = OpenOrdersList?.Count() ?? 0;
+                System.Diagnostics.Debug.WriteLine($"[RefreshList] Success! Retrieved {count} orders");
             }
             catch (BO.BlDoesNotExistException ex)
             {
+                System.Diagnostics.Debug.WriteLine($"[RefreshList] ERROR - BlDoesNotExistException: {ex.Message}");
                 MessageBox.Show(
-                    $"Courier not found:\n\n{ex.Message}",
+                    $"Courier not found:\n\n{ex.Message}\n\nInner: {ex.InnerException?.Message ?? "None"}",
                     "Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -122,9 +151,16 @@ namespace PL.Courier
             }
             catch (Exception ex)
             {
+                System.Diagnostics.Debug.WriteLine($"[RefreshList] ERROR - {ex.GetType().Name}: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"[RefreshList] StackTrace: {ex.StackTrace}");
+                
                 MessageBox.Show(
-                    $"Error loading available orders:\n\n{ex.Message}",
-                    "Error",
+                    $"Error loading available orders:\n\n" +
+                    $"Type: {ex.GetType().Name}\n" +
+                    $"Message: {ex.Message}\n\n" +
+                    $"StackTrace:\n{ex.StackTrace}\n\n" +
+                    $"InnerException: {ex.InnerException?.Message ?? "None"}",
+                    "Error Loading Orders",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -136,6 +172,10 @@ namespace PL.Courier
         /// <returns>Selected OrderType or null if "All Types" is selected</returns>
         private BO.OrderType? GetSelectedOrderType()
         {
+            // ✅ Add null check for ComboBox itself
+            if (cmbOrderTypeFilter == null || cmbOrderTypeFilter.SelectedItem == null)
+                return null;
+            
             if (cmbOrderTypeFilter.SelectedItem is ComboBoxItem selectedItem)
             {
                 string tag = selectedItem.Tag?.ToString() ?? "";
@@ -156,18 +196,22 @@ namespace PL.Courier
         /// <returns>Selected sort option</returns>
         private BO.OpenOrderInListSortBy? GetSelectedSortBy()
         {
+            // ✅ Add null check for ComboBox itself
+            if (cmbSortBy == null || cmbSortBy.SelectedItem == null)
+                return BO.OpenOrderInListSortBy.AirDistance; // Default sort
+            
             if (cmbSortBy.SelectedItem is ComboBoxItem selectedItem)
             {
                 string tag = selectedItem.Tag?.ToString() ?? "";
 
                 if (string.IsNullOrEmpty(tag))
-                    return null;
+                    return BO.OpenOrderInListSortBy.AirDistance; // Default sort
 
                 if (Enum.TryParse<BO.OpenOrderInListSortBy>(tag, out var sortBy))
                     return sortBy;
             }
 
-            return null;
+            return BO.OpenOrderInListSortBy.AirDistance; // Fallback default
         }
 
         /// <summary>
@@ -256,15 +300,15 @@ namespace PL.Courier
                     courierId: _currentCourier.Id,
                     orderId: orderId);
 
+                // ✅ Force immediate UI refresh
+                RefreshList();
+
                 MessageBox.Show(
                     $"Order #{orderId} has been successfully assigned to you!\n\n" +
                     "The order will now appear in your active deliveries.",
                     "Order Picked Successfully",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
-
-                // Refresh the list (the picked order should disappear)
-                RefreshList();
             }
             catch (BO.BlDoesNotExistException ex)
             {

@@ -1,5 +1,4 @@
-﻿
-using BO;
+﻿using BO;
 
 namespace BlApi;
 
@@ -27,4 +26,11 @@ public interface IOrder : IObservable
         int courierId,
         OrderType? orderTypeToFilterBy,
         OpenOrderInListSortBy? sortBy);
+    /// <summary>
+    /// Finishes a delivery with a specific end status.
+    /// </summary>
+    /// <param name="courierId">ID of the courier completing the delivery</param>
+    /// <param name="deliveryId">ID of the delivery to complete</param>
+    /// <param name="status">Final delivery status (DO.OrderStatus)</param>
+    void FinishDeliveryWithStatus(int courierId, int deliveryId, DO.OrderStatus status);
 }

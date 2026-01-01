@@ -91,7 +91,7 @@ namespace PL.Courier
             set { SetValue(PasswordTextBoxVisibilityProperty, value); }
         }
 
-        // ✅ NEW: Dependency Property for Courier Mode flag
+        // ✅ Dependency Property for Courier Mode flag
         public static readonly DependencyProperty IsCourierModeProperty =
             DependencyProperty.Register(
                 nameof(IsCourierMode),
@@ -109,7 +109,7 @@ namespace PL.Courier
         private int _requesterId; // The user performing the operation (from session/login)
         private bool _isPasswordVisible = false;
 
-        public CourierWindow() : this(0, 0, false) // ✅ Updated to include isCourierMode
+        public CourierWindow() : this(316586785, 316586785, true) // ✅ Default: Courier Mode with Sarah Levi
         {
         }
 
@@ -207,8 +207,8 @@ namespace PL.Courier
                 btnHistory.Visibility = Visibility.Visible;
                 btnPickOrder.Visibility = Visibility.Visible;
                 
-                // Note: Finish Delivery section visibility is handled by NullToVisibilityConverter
-                // binding to CurrentCourier.CourierOrderInProgress in XAML
+                // Note: Finish Delivery section visibility is handled by BooleanToVisibilityConverter
+                // binding to IsCourierMode in XAML
             }
             else
             {
@@ -545,6 +545,100 @@ namespace PL.Courier
             {
                 MessageBox.Show(
                     $"Error opening order selection:\n\n{ex.Message}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+        /// <summary>
+        /// Event handler for Finish Delivery button click.
+        /// Completes the current delivery with the selected end status.
+        /// </summary>
+        private void btnFinishDelivery_Click(object sender, RoutedEventArgs e)
+        {
+            // Step 1: Validate that there's an active order
+            if (CurrentCourier?.CourierOrderInProgress == null)
+            {
+                MessageBox.Show(
+                    "No active delivery to finish.",
+                    "No Active Delivery",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            // Step 2: Get the selected status from the ComboBox
+            if (cmbDeliveryStatus.SelectedItem == null)
+            {
+                MessageBox.Show(
+                    "Please select a delivery end status.",
+                    "Status Required",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            var selectedStatus = (BO.OrderStatus)cmbDeliveryStatus.SelectedItem;
+
+            // Step 3: Confirm with the user
+            var result = MessageBox.Show(
+                $"Are you sure you want to finish this delivery with status: {selectedStatus}?\n\n" +
+                $"Order ID: {CurrentCourier.CourierOrderInProgress.OrderId}\n" +
+                $"Delivery ID: {CurrentCourier.CourierOrderInProgress.DeliveryId}\n" +
+                $"Address: {CurrentCourier.CourierOrderInProgress.OrderAddress}",
+                "Confirm Finish Delivery",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                // Step 4: Call BL to finish the delivery with the selected status
+                // Convert BO.OrderStatus to DO.OrderStatus
+                var doStatus = (DO.OrderStatus)selectedStatus;
+                
+                s_bl.Order.FinishDeliveryWithStatus(
+                    courierId: CurrentCourier.Id,
+                    deliveryId: CurrentCourier.CourierOrderInProgress.DeliveryId,
+                    status: doStatus);
+
+                MessageBox.Show(
+                    "Delivery finished successfully!",
+                    "Success",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                // Step 5: Refresh the courier data to update UI
+                // This will set CourierOrderInProgress to null, which will hide the order section
+                CurrentCourier = s_bl.Courier.RequestCourier(_requesterId, CurrentCourier.Id);
+                
+                // Update password boxes after refresh
+                passwordBox.Password = CurrentCourier.Password ?? string.Empty;
+                passwordTextBox.Text = CurrentCourier.Password ?? string.Empty;
+            }
+            catch (BO.BlDoesNotExistException ex)
+            {
+                MessageBox.Show(
+                    $"Delivery not found:\n\n{ex.Message}",
+                    "Not Found",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            catch (BO.BlInvalidActionException ex)
+            {
+                MessageBox.Show(
+                    $"Cannot finish delivery:\n\n{ex.Message}",
+                    "Invalid Action",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"An unexpected error occurred:\n\n{ex.Message}",
                     "Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
