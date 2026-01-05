@@ -1,21 +1,17 @@
 ﻿using DalApi;
 namespace Helpers;
-/// <summary>
-/// I used copilot to all of those methods, I gave him the method signatures and what I want to do in each method
-/// </summary>
+
 internal static class CourierManager
 {
-    internal static ObserverManager Observers = new(); //stage 5 
-    private static IDal s_dal = Factory.Get; //stage 4
-    
+    internal static ObserverManager Observers = new(); //stage5 
+    private static IDal s_dal = Factory.Get; //stage4
+
     internal static string GetUserType(int userId, string? userPassword)
     {
         // Validate input
         if (string.IsNullOrEmpty(userPassword))
-        {
             throw new BO.BlInvalidValueException("Password is required");
-        }
-        
+
         // Get all couriers from DAL
         var allCouriers = s_dal.Courier.ReadAll();
 
@@ -25,11 +21,11 @@ internal static class CourierManager
         if (courier != null)
         {
             // Decode the stored password and compare
+            // Decode stored password (supports both RSA-encrypted Base64 and plain text)
             var decodedPassword = DecodePassword(courier.Password);
             if (decodedPassword != userPassword)
-            {
                 throw new BO.BlInvalidValueException("Invalid credentials");
-            }
+
             return "Courier";
         }
 
@@ -39,9 +35,8 @@ internal static class CourierManager
             // Decode the stored manager password and compare
             var decodedManagerPassword = DecodePassword(s_dal.Config.ManagerPassword);
             if (decodedManagerPassword != userPassword)
-            {
                 throw new BO.BlInvalidValueException("Invalid credentials");
-            }
+
             return "Manager";
         }
 
@@ -112,13 +107,16 @@ internal static class CourierManager
             throw new BO.BlDoesNotExistException($"Courier with ID {CourierId} does not exist");
         }
 
+        // Decrypt password for presentation layer (keeps backward compatibility)
+        string decodedPassword = Tools.DecryptFromBase64(courier.Password);
+
         return new BO.Courier
         {
             Id = courier.Id,
             Name = courier.FullName,
             Phone = courier.PhoneNumber,
             Email = courier.Email,
-            Password = courier.Password,
+            Password = decodedPassword,
             IsActive = courier.IsActive,
             VehicleType = (BO.VehicleType)courier.CourierType,
             MaxDistance = courier.MaxDistance,
@@ -373,10 +371,23 @@ internal static class CourierManager
             }
         }
 
+        // Validate password presence and strength
+        if (string.IsNullOrWhiteSpace(courier.Password))
+        {
+            throw new BO.BlInvalidValueException("Password is required");
+        }
+        if (!IsPasswordSecure(courier.Password))
+        {
+            throw new BO.BlInvalidValueException("Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character");
+        }
+
+        // Encode password before storing in DAL
+        var encodedPassword = Tools.EncryptToBase64(courier.Password);
+
         // Map BO.Courier to DO.Courier
         var doCourier = new DO.Courier(
             Id: courier.Id,
-            Password: courier.Password,
+            Password: encodedPassword,
             FullName: courier.Name,
             PhoneNumber: courier.Phone,
             Email: courier.Email,
@@ -399,7 +410,7 @@ internal static class CourierManager
         {
             throw new BO.BlInvalidActionException($"Failed to create courier: {ex.Message}", ex);
         }
-        Observers.NotifyListUpdated(); //stage 5
+        Observers.NotifyListUpdated(); //stage5
     }
 
     internal static void UpdateCourier(int requesterId, int courierId, BO.Courier courier)
@@ -427,12 +438,6 @@ internal static class CourierManager
         {
             throw new BO.BlInvalidActionException("Only the courier themselves or a manager can update courier details");
         }
-
-        // Check for attempts to modify restricted fields
-        //if (courier.StartWorkTime != existingCourier.StartWorkTime)
-        //{
-        //    throw new BO.BlInvalidActionException("Cannot modify StartWorkTime");
-        //}
 
         // Couriers cannot modify their own IsActive status
         if (isCourier && !isManager && courier.IsActive != existingCourier.IsActive)
@@ -467,15 +472,31 @@ internal static class CourierManager
             }
         }
 
+        // Determine encoded password: if incoming password is empty/null, keep existing encoded password
+        string encodedPassword;
+        if (string.IsNullOrEmpty(courier.Password))
+        {
+            // Preserve existing encoded password from DAL
+            encodedPassword = existingCourier.Password;
+        }
+        else
+        {
+            // If updating password, validate strength
+            if (!IsPasswordSecure(courier.Password))
+                throw new BO.BlInvalidValueException("Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character");
+
+            encodedPassword = Tools.EncryptToBase64(courier.Password);
+        }
+
         // Map BO.Courier to DO.Courier, preserving restricted fields
         var updatedCourier = new DO.Courier(
             Id: existingCourier.Id, // Preserve original ID
-            Password: courier.Password,
+            Password: encodedPassword,
             FullName: courier.Name,
             PhoneNumber: courier.Phone,
             Email: courier.Email,
             CourierType: (DO.VehicleType)courier.VehicleType,
-            StartWorkTime: existingCourier.StartWorkTime,  // Preserve original StartWorkTime
+            StartWorkTime: existingCourier.StartWorkTime, // Preserve original StartWorkTime
             MaxDistance: courier.MaxDistance,
             IsActive: courier.IsActive
         );
@@ -493,7 +514,7 @@ internal static class CourierManager
         {
             throw new BO.BlInvalidActionException($"Failed to update courier with ID {courierId}: {ex.Message}", ex);
         }
-        Observers.NotifyItemUpdated(courierId); //stage 5
+        Observers.NotifyItemUpdated(courierId); //stage5
 
     }
 
@@ -523,7 +544,7 @@ internal static class CourierManager
         }
         
         // Encode the new password
-        var encodedPassword = EncodePassword(password);
+        var encodedPassword = Tools.EncryptToBase64(password);
         
         // Create updated courier with new password
         var updatedCourier = new DO.Courier(
@@ -551,7 +572,7 @@ internal static class CourierManager
         {
             throw new BO.BlInvalidActionException($"Failed to update password for courier with ID {courierId}: {ex.Message}", ex);
         }
-        Observers.NotifyItemUpdated(courierId); //stage 5
+        Observers.NotifyItemUpdated(courierId); //stage5
 
     }
 
@@ -680,12 +701,9 @@ internal static class CourierManager
         {
             throw new BO.BlInvalidValueException("Password cannot be null or empty");
         }
-        
-        // Convert password to bytes
-        var passwordBytes = System.Text.Encoding.UTF8.GetBytes(password);
-        
-        // Encode to Base64
-        return Convert.ToBase64String(passwordBytes);
+
+        // Reversible encryption for storage
+        return Tools.EncryptToBase64(password);
     }
 
     internal static string DecodePassword(string encodedPassword)
@@ -694,21 +712,11 @@ internal static class CourierManager
         {
             throw new BO.BlInvalidValueException("Encoded password cannot be null or empty");
         }
-        
-        try
-        {
-            // Decode from Base64
-            var passwordBytes = Convert.FromBase64String(encodedPassword);
-            
-            // Convert bytes back to string
-            return System.Text.Encoding.UTF8.GetString(passwordBytes);
-        }
-        catch (FormatException)
-        {
-            throw new BO.BlInvalidValueException("Invalid encoded password format");
-        }
+
+        return Tools.DecryptFromBase64(encodedPassword);
     }
 
+    // NOTE: IsBase64() is implemented inside Tools.
 
 }
 

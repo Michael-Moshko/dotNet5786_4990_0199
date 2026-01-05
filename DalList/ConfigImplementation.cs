@@ -86,5 +86,17 @@ internal class ConfigImplementation : IConfig
         set => Config.InactivityRange = value;
     }
 
+    public string? RsaPrivateKeyPem
+    {
+        get => Config.RsaPrivateKeyPem;
+        set => Config.RsaPrivateKeyPem = value;
+    }
+
+    public string? RsaPublicKeyPem
+    {
+        get => Config.RsaPublicKeyPem;
+        set => Config.RsaPublicKeyPem = value;
+    }
+
     public void Reset() => Config.Reset();
 }

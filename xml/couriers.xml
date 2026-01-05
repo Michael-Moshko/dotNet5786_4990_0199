@@ -176,4 +176,15 @@
     <MaxDistance>40</MaxDistance>
     <IsActive>true</IsActive>
   </Courier>
+  <Courier>
+    <Id>222717944</Id>
+    <Password>O5R2BkBVjbiYU5uCotuI6h3iyI0HRLl4qS/6aA8s3Ej3BnRS7kqCC9EFQWrzT6U1/mZF+R+FWcTB0lefzX6FhMOfLsO0ExZvVGb1nz74EXAJ/60fqFjOJHgZg5S9b54pEmobz0GZXEQbhrhVxvEQw814+42OBwz2IXmx2fEg2ilCXcY8wMJy3tia7l6ILHdrpHHqhZRRkx1DrV/7i957cF7+7YBXiGZTCPDfWh01zBF6gieoiIi+3P1haYjxZbwhHPalOR+PwtWHtxIwU5CLC1J3iE0s7X/44VrKyOez4Efl2DZIoSLGAqDi77+rEelN2lZ6LUimc9UnszzD49zu8A==</Password>
+    <FullName>m m</FullName>
+    <PhoneNumber>0545892004</PhoneNumber>
+    <Email>michaec@gmail.com</Email>
+    <CourierType>Bike</CourierType>
+    <StartWorkTime>2027-12-13T18:06:17</StartWorkTime>
+    <MaxDistance>72</MaxDistance>
+    <IsActive>true</IsActive>
+  </Courier>
 </ArrayOfCourier>

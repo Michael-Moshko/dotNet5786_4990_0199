@@ -100,6 +100,17 @@ internal static class Config
         get => XMLTools.GetConfigTimeSpanVal(s_data_config_xml, "InactivityRange");
         set => XMLTools.SetConfigTimeSpanVal(s_data_config_xml, "InactivityRange", value);
     }
+    internal static string? RsaPrivateKeyPem
+    {
+        get => XMLTools.GetConfigStringVal(s_data_config_xml, "RsaPrivateKeyPem");
+        set => XMLTools.SetConfigStringVal(s_data_config_xml, "RsaPrivateKeyPem", value);
+    }
+
+    internal static string? RsaPublicKeyPem
+    {
+        get => XMLTools.GetConfigStringVal(s_data_config_xml, "RsaPublicKeyPem");
+        set => XMLTools.SetConfigStringVal(s_data_config_xml, "RsaPublicKeyPem", value);
+    }
 
     internal static void Reset()
     {
@@ -123,5 +134,9 @@ internal static class Config
         MaxSupplyRange = TimeSpan.FromHours(4);
         RiskRange = TimeSpan.FromHours(1);
         InactivityRange = TimeSpan.FromDays(7);
+
+        // RSA keys are generated lazily by BL when first needed.
+        RsaPrivateKeyPem = string.Empty;
+        RsaPublicKeyPem = string.Empty;
     }
 }

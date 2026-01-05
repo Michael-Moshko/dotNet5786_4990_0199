@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <config>
   <NextOrderId>160</NextOrderId>
-  <NextDeliveryId>111</NextDeliveryId>
+  <NextDeliveryId>112</NextDeliveryId>
   <Clock>13/12/2027 18:06:17</Clock>
   <ManagerId>12345</ManagerId>
   <ManagerPassword>manager1234</ManagerPassword>
@@ -16,4 +16,39 @@
   <MaxSupplyRange>04:00:00</MaxSupplyRange>
   <RiskRange>01:00:00</RiskRange>
   <InactivityRange>7.00:00:00</InactivityRange>
+  <RsaPrivateKeyPem>-----BEGIN RSA PRIVATE KEY-----
+MIIEowIBAAKCAQEAmAVgrvEB7ZYtBGd2O+Jr6em9TZxwo9NErFJR2YmxmTSWyxAK
+9+0oCjSIPfNvhig8L1kI7OBXcecn+8b7CmjkdY8zeCITyWa9Bn32qfIqjBpGs2b5
+rtKTRRa6LZksLxV80RdG2x9DbkoKPSqGG85JgG64ruvffxSMrmx0X1B+AOmKE8D6
+1Q+BRH51mkkC9GE2/r4Kebm1+mpkkQEJave8PlSzZRzjfXkH/+5PGIjDH9MElmZm
+bvGXmr7ZRx56dUjJYoA6GdnGZ4J3QW1sbAHiMIrN0+99cqz2Eg42edZ3haNDZdCA
+U8zBxeVr6sHzxqX+xerjUddaDRcflUcgGMYwmQIDAQABAoIBAQCNfpvh2LLJt7jI
+25/B11pICuXGwjBZW4AUwD4ssyuZhMhB0vnSj2twLDsPJnEMNpDmJQHYsGrTuqqN
+f0QUCVNzVEk8rMMr9zNDQqT+w0b0xlQ+ET+eh6LJcIDzhhkI7gASAY9SzoONuN5U
+1iqi4Nuq7eN59FM+zhqvEoUyXhIZt9YtVx89+iuVdmS+msh3AwAY0Y0f3wmms6G3
++dmJMiecuj1RZr5jEwkj5DEPW0yUIAbKGFvVRQ9c/ANQA06AZUmmPy6mXJLt08r6
+bkfrbd+GxHucfRbyV+NEfeQH1pM3wFoWgBokq0k9j8PmIEHHIoF0R/UHLpko6tMr
+c5n7Wa+9AoGBAMaiNoAygAh2G3uBvRuJucwQU7DuLtznHdiG1+mqv1JdJz7w2bbN
+uu3zATyVFvVmURH3ui/lAGT1VM4eLEA/L7Ju4zG68MPNSgzEh5vLAVV/ggjF5kjm
+u3uAhIAwoIRRhB0tOAmevK3D6negzCyLM31A2uNeEddKIJxUTbohMxLzAoGBAMPs
+54HAmW2z+fBVi2zc4Vh1MmLFpXDZZQvO9EJVDFkdKbPpP2cMPgTengamqZmnPZp2
+Ju6CyX9sCuN2X9dYNu/hpt/mGKR7yD/J7tLxS8b4PKlVzFISzbpbrguxGYiHOWAu
+/hUC213p8fvZCD2GhtQZ1TFuirMhsWU5gC0o15lDAoGAKoE7uGMWErlzWBKDLQlj
+wM8dmZbeYFb0hAkW2uG23yEf7NANRpjvj0uY0CX3K7whTP790JHoa7Iz24eJYJYk
+1sHzzAh8zOl5FxJXEnd2aZ1HbikrBh6Zr+vobqX5M1deNgAfJa/aIDT0T3URO9bt
+xbfDHzRaDP/HyqwfldzU2RECgYBgNA9pEt1DlMABVr/jcIHmIYXgIhSeWODY74HY
+oFIz37H+eWV8f/JkCbumoGde31PMaH+tVeMDAlZGYnWlE9fF6hM6lY08Ftu5FrqC
+MaF3zaRbsZlmI32JKENJ0mgrNdric7CnOIPmlV0QwPze2ROTSiv43cKVOtIUViuu
+AQP8aQKBgC3Ol5VY/NLXdpdz1YsNkjfKiPv4JDNbC6u5D7BVyf2+yUVz5ER5wSQ6
+HvlvjBdxPqNg38LHUtgbyqjrGjddwi9mAcZT/ejuXMwAzIOa8ATNIG5vjiAk+X0u
+3HBlGbPijHU9FJd9Myn2GZGw7SlLp28pBd/4w9s55Ze2ibB4rRmM
+-----END RSA PRIVATE KEY-----</RsaPrivateKeyPem>
+  <RsaPublicKeyPem>-----BEGIN RSA PUBLIC KEY-----
+MIIBCgKCAQEAmAVgrvEB7ZYtBGd2O+Jr6em9TZxwo9NErFJR2YmxmTSWyxAK9+0o
+CjSIPfNvhig8L1kI7OBXcecn+8b7CmjkdY8zeCITyWa9Bn32qfIqjBpGs2b5rtKT
+RRa6LZksLxV80RdG2x9DbkoKPSqGG85JgG64ruvffxSMrmx0X1B+AOmKE8D61Q+B
+RH51mkkC9GE2/r4Kebm1+mpkkQEJave8PlSzZRzjfXkH/+5PGIjDH9MElmZmbvGX
+mr7ZRx56dUjJYoA6GdnGZ4J3QW1sbAHiMIrN0+99cqz2Eg42edZ3haNDZdCAU8zB
+xeVr6sHzxqX+xerjUddaDRcflUcgGMYwmQIDAQAB
+-----END RSA PUBLIC KEY-----</RsaPublicKeyPem>
 </config>

@@ -84,7 +84,7 @@ static class XMLTools
     public static int GetAndIncreaseConfigIntVal(string xmlFileName, string elemName)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
-        int nextId = root.ToIntNullable(elemName) ?? throw new FormatException($"can't convert:  {xmlFileName}, {elemName}");
+        int nextId = root.ToIntNullable(elemName) ?? throw new FormatException($"can't convert: {xmlFileName}, {elemName}");
         root.Element(elemName)?.SetValue((nextId + 1).ToString());
         XMLTools.SaveListToXMLElement(root, xmlFileName);
         return nextId;
@@ -117,39 +117,59 @@ static class XMLTools
     public static TimeSpan GetConfigTimeSpanVal(string xmlFileName, string elemName)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
-        TimeSpan ts = TimeSpan.Parse((string?)root.Element(elemName) ?? throw new FormatException($"can't convert:  {xmlFileName}, {elemName}"));
+        TimeSpan ts = TimeSpan.Parse((string?)root.Element(elemName) ?? throw new FormatException($"can't convert: {xmlFileName}, {elemName}"));
         return ts;
     }
     public static void SetConfigIntVal(string xmlFileName, string elemName, int elemVal)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
-        root.Element(elemName)?.SetValue((elemVal).ToString());
+        // Create or set element
+        var el = root.Element(elemName);
+        if (el != null)
+            el.SetValue((elemVal).ToString());
+        else
+            root.Add(new XElement(elemName, (elemVal).ToString()));
         XMLTools.SaveListToXMLElement(root, xmlFileName);
     }
+
     public static void SetConfigDateVal(string xmlFileName, string elemName, DateTime elemVal)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
-        root.Element(elemName)?.SetValue((elemVal).ToString());
+        var el = root.Element(elemName);
+        if (el != null)
+            el.SetValue((elemVal).ToString());
+        else
+            root.Add(new XElement(elemName, (elemVal).ToString()));
         XMLTools.SaveListToXMLElement(root, xmlFileName);
     }
     public static void SetConfigStringVal(string xmlFileName, string elemName, string? elemVal)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
-        if (root.Element(elemName) != null)
-            root.Element(elemName)!.SetValue(elemVal ?? string.Empty);
+        var el = root.Element(elemName);
+        if (el != null)
+            el.SetValue(elemVal ?? string.Empty);
+        else
+            root.Add(new XElement(elemName, elemVal ?? string.Empty));
         XMLTools.SaveListToXMLElement(root, xmlFileName);
     }
     public static void SetConfigDoubleVal(string xmlFileName, string elemName, double? elemVal)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
-        if (root.Element(elemName) != null)
-            root.Element(elemName)!.SetValue(elemVal?.ToString() ?? string.Empty);
+        var el = root.Element(elemName);
+        if (el != null)
+            el.SetValue(elemVal?.ToString() ?? string.Empty);
+        else
+            root.Add(new XElement(elemName, elemVal?.ToString() ?? string.Empty));
         XMLTools.SaveListToXMLElement(root, xmlFileName);
     }
     public static void SetConfigTimeSpanVal(string xmlFileName, string elemName, TimeSpan elemVal)
     {
         XElement root = XMLTools.LoadListFromXMLElement(xmlFileName);
-        root.Element(elemName)?.SetValue((elemVal).ToString());
+        var el = root.Element(elemName);
+        if (el != null)
+            el.SetValue((elemVal).ToString());
+        else
+            root.Add(new XElement(elemName, (elemVal).ToString()));
         XMLTools.SaveListToXMLElement(root, xmlFileName);
     }
     #endregion

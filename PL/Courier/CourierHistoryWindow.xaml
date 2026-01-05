@@ -164,7 +164,7 @@
                       CanUserResizeRows="False"
                       CanUserAddRows="False"
                       CanUserDeleteRows="False"
-                      GridLinesVisibility="Horizontal"
+                      GridLinesVisibility="None"
                       HeadersVisibility="Column"
                       Background="White"
                       BorderThickness="0"
