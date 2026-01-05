@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ArrayOfCourier xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Courier>
-    <Id>316586785</Id>
-    <Password>V7r!p9Kz2LmQ</Password>
-    <FullName>Sarah Levi</FullName>
-    <PhoneNumber>050-1234567</PhoneNumber>
-    <Email>david.cohen@gmail.com</Email>
-    <CourierType>Motorcycle</CourierType>
-    <StartWorkTime>2018-08-31T00:00:00</StartWorkTime>
-    <MaxDistance>40</MaxDistance>
-    <IsActive>false</IsActive>
-  </Courier>
-  <Courier>
     <Id>248122264</Id>
     <Password>V7r!p9Kz2LmQ</Password>
     <FullName>Daniel Peretz</FullName>
@@ -185,6 +174,17 @@
     <CourierType>Bike</CourierType>
     <StartWorkTime>2020-08-10T00:00:00</StartWorkTime>
     <MaxDistance>70</MaxDistance>
+    <IsActive>false</IsActive>
+  </Courier>
+  <Courier>
+    <Id>316586785</Id>
+    <Password>V7r!p9Kz2LmQ</Password>
+    <FullName>Sarah Lev</FullName>
+    <PhoneNumber>050-1234567</PhoneNumber>
+    <Email>sarah.lev@gmail.com</Email>
+    <CourierType>Motorcycle</CourierType>
+    <StartWorkTime>2018-08-31T00:00:00</StartWorkTime>
+    <MaxDistance>80</MaxDistance>
     <IsActive>false</IsActive>
   </Courier>
 </ArrayOfCourier>

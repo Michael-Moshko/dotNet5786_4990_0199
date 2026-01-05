@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <config>
   <NextOrderId>160</NextOrderId>
-  <NextDeliveryId>111</NextDeliveryId>
+  <NextDeliveryId>112</NextDeliveryId>
   <Clock>13/12/2027 18:06:17</Clock>
   <ManagerId>12345</ManagerId>
   <ManagerPassword>manager1234</ManagerPassword>
