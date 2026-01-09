@@ -23,7 +23,11 @@ namespace PL
     {
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
         private int _managerId;
-        
+
+        // Only one instance of each manager sub-window at a time
+        private CourierListWindow? _courierListWindow;
+        private OrderListWindow? _orderListWindow;
+
         public DateTime CurrentSystemTime
         {
             get { return (DateTime)GetValue(CurrentSystemTimeProperty); }
@@ -124,19 +128,56 @@ namespace PL
         /// <summary>
         /// Event handler for the "Handle Couriers" button.
         /// Opens the courier list window with manager ID as requester.
+        /// Ensures only one such window is open at a time.
         /// </summary>
         private void BtnOpenListDisplay_Click(object sender, RoutedEventArgs e)
         {
-            new CourierListWindow(_managerId).Show();
+            if (_courierListWindow is not null)
+            {
+                UiMessages.Info(
+                    "The Couriers window is already open.\n\nWe will bring it to the front.",
+                    "Window already open");
+
+                BringToFront(_courierListWindow);
+                return;
+            }
+
+            _courierListWindow = new CourierListWindow(_managerId);
+            _courierListWindow.Closed += (_, _) => _courierListWindow = null;
+            _courierListWindow.Show();
         }
 
         /// <summary>
         /// Event handler for the "Handle Orders" button.
         /// Opens the order list window with manager ID as requester.
+        /// Ensures only one such window is open at a time.
         /// </summary>
         private void BtnHandleOrders_Click(object sender, RoutedEventArgs e)
         {
-            new OrderListWindow(_managerId).Show();
+            if (_orderListWindow is not null)
+            {
+                UiMessages.Info(
+                    "The Orders window is already open.\n\nWe will bring it to the front.",
+                    "Window already open");
+
+                BringToFront(_orderListWindow);
+                return;
+            }
+
+            _orderListWindow = new OrderListWindow(_managerId);
+            _orderListWindow.Closed += (_, _) => _orderListWindow = null;
+            _orderListWindow.Show();
+        }
+
+        private static void BringToFront(Window window)
+        {
+            if (window.WindowState == WindowState.Minimized)
+                window.WindowState = WindowState.Normal;
+
+            window.Activate();
+            window.Topmost = true;
+            window.Topmost = false;
+            window.Focus();
         }
 
         private void BtnAdvanceMinute_Click(object sender, RoutedEventArgs e)
@@ -172,8 +213,8 @@ namespace PL
         {
             // User Confirmation
             MessageBoxResult result = MessageBox.Show(
-                "Are you sure you want to initialize the database? This will populate it with sample data.",
-                "Confirm Database Initialization",
+                "This will create sample data for the system.\n\nDo you want to continue?",
+                "Initialize database",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
@@ -182,29 +223,19 @@ namespace PL
 
             try
             {
-                // Change cursor to Wait
                 Mouse.OverrideCursor = Cursors.Wait;
-
-                // Call BL method to initialize database
                 s_bl.Admin.InitializeDB();
 
-                MessageBox.Show(
-                    "Database initialized successfully!",
-                    "Success",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                UiMessages.Info("The database was initialized successfully.", "Initialized");
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Error initializing database: {ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't initialize the database. Please try again.",
+                    "Initialization failed");
             }
             finally
             {
-                // Restore cursor to normal
                 Mouse.OverrideCursor = null;
             }
         }
@@ -217,8 +248,8 @@ namespace PL
         {
             // User Confirmation
             MessageBoxResult result = MessageBox.Show(
-                "Are you sure you want to reset the database? This will delete all data and cannot be undone!",
-                "Confirm Database Reset",
+                "This will delete all current data.\n\nDo you want to continue?",
+                "Reset database",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
 
@@ -227,29 +258,19 @@ namespace PL
 
             try
             {
-                // Change cursor to Wait
                 Mouse.OverrideCursor = Cursors.Wait;
-
-                // Call BL method to reset database
                 s_bl.Admin.ResetDB();
 
-                MessageBox.Show(
-                    "Database reset successfully!",
-                    "Success",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                UiMessages.Info("The database was reset successfully.", "Reset complete");
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Error resetting database: {ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't reset the database. Please try again.",
+                    "Reset failed");
             }
             finally
             {
-                // Restore cursor to normal
                 Mouse.OverrideCursor = null;
             }
         }

@@ -91,16 +91,16 @@ namespace PL.Courier
             }
             catch (BO.BlInvalidActionException ex)
             {
-                MessageBox.Show(
-                    $"Permission denied:\n\n{ex.Message}\n\nYou don't have access to courier management.",
-                    "Access Denied",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-                this.Close();
+                UiMessages.Error(ex,
+                    "You don't have permission to view the couriers list.",
+                    "Couriers");
+                Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error loading couriers: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't load the couriers list. Please try again.",
+                    "Couriers");
             }
         }
 
@@ -140,49 +140,39 @@ namespace PL.Courier
                 if (sender is Button button && button.DataContext is BO.CourierInList courier)
                 {
                     var result = MessageBox.Show(
-                        $"Are you sure you want to delete courier {courier.CourierName} (ID: {courier.CourierID})?",
-                        "Confirm Delete",
+                        $"Delete courier '{courier.CourierName}' (ID: {courier.CourierID})?\n\nThis action cannot be undone.",
+                        "Delete courier",
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Warning);
 
-                    if (result == MessageBoxResult.Yes)
+                    if (result != MessageBoxResult.Yes)
+                        return;
+
+                    try
                     {
-                        try
-                        {
-                            s_bl.Courier.DeleteCourier(_requesterId, courier.CourierID);
-                            MessageBox.Show(
-                                "Courier deleted successfully.",
-                                "Success",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Information);
-                            UpdateCourierList();
-                        }
-                        catch (BO.BlInvalidActionException ex)
-                        {
-                            MessageBox.Show(
-                                $"Permission denied:\n\n{ex.Message}\n\nYou don't have permission to delete couriers.",
-                                "Access Denied",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
-                        }
-                        catch (Exception ex)
-                        {
-                            MessageBox.Show(
-                                $"Failed to delete courier: {ex.Message}",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
-                        }
+                        s_bl.Courier.DeleteCourier(_requesterId, courier.CourierID);
+                        UiMessages.Info("The courier was deleted.", "Couriers");
+                        UpdateCourierList();
+                    }
+                    catch (BO.BlInvalidActionException ex)
+                    {
+                        UiMessages.Error(ex,
+                            "You don't have permission to delete couriers.",
+                            "Couriers");
+                    }
+                    catch (Exception ex)
+                    {
+                        UiMessages.Error(ex,
+                            "We couldn't delete the courier. Please try again.",
+                            "Couriers");
                     }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Unexpected error: {ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "Something went wrong. Please try again.",
+                    "Couriers");
             }
         }    
 
@@ -194,23 +184,21 @@ namespace PL.Courier
                 if (hitTest != null)
                 {
                     var item = FindAncestor<ListViewItem>((DependencyObject)hitTest.VisualHit);
-                    
+
                     if (item?.DataContext is BO.CourierInList selectedCourier)
                     {
                         try
                         {
                             CourierWindow courierWindow = new CourierWindow(selectedCourier.CourierID, _requesterId);
                             courierWindow.ShowDialog();
-                            
+
                             UpdateCourierList();
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show(
-                                $"Failed to open courier window: {ex.Message}",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
+                            UiMessages.Error(ex,
+                                "We couldn't open the courier details. Please try again.",
+                                "Couriers");
                         }
                     }
                 }

@@ -98,16 +98,16 @@ namespace PL.Order
             }
             catch (BO.BlInvalidActionException ex)
             {
-                MessageBox.Show(
-                    $"Permission denied:\n\n{ex.Message}\n\nYou don't have access to order management.",
-                    "Access Denied",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-                this.Close();
+                UiMessages.Error(ex,
+                    "You don't have permission to view orders.",
+                    "Orders");
+                Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error loading orders: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't load the orders list. Please try again.",
+                    "Orders");
             }
         }
 
@@ -154,16 +154,13 @@ namespace PL.Order
             {
                 try
                 {
-                    // Pass requester ID to OrderWindow
                     new OrderWindow(SelectedOrder.OrderId, _requesterId).Show();
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(
-                        $"Error opening order window: {ex.Message}",
-                        "Error",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
+                    UiMessages.Error(ex,
+                        "We couldn't open the order details. Please try again.",
+                        "Orders");
                 }
             }
         }
@@ -172,12 +169,13 @@ namespace PL.Order
         {
             try
             {
-                // Pass requester ID to OrderWindow for Add mode
                 new OrderWindow(0, _requesterId).Show();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't open the new order window. Please try again.",
+                    "Orders");
             }
         }
 
@@ -188,49 +186,39 @@ namespace PL.Order
                 if (sender is Button button && button.DataContext is BO.OrderInList order)
                 {
                     var result = MessageBox.Show(
-                        $"Are you sure you want to cancel order ID: {order.OrderId}?\n\nThis action cannot be undone.",
-                        "Confirm Cancel Order",
+                        $"Cancel order #{order.OrderId}?\n\nThis action cannot be undone.",
+                        "Cancel order",
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Warning);
 
-                    if (result == MessageBoxResult.Yes)
+                    if (result != MessageBoxResult.Yes)
+                        return;
+
+                    try
                     {
-                        try
-                        {
-                            s_bl.Order.CancelOrder(order.OrderId, _requesterId);
-                            MessageBox.Show(
-                                "Order cancelled successfully.",
-                                "Success",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Information);
-                            UpdateOrderList();
-                        }
-                        catch (BO.BlInvalidActionException ex)
-                        {
-                            MessageBox.Show(
-                                $"Permission denied:\n\n{ex.Message}\n\nYou don't have permission to cancel orders.",
-                                "Access Denied",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
-                        }
-                        catch (Exception ex)
-                        {
-                            MessageBox.Show(
-                                $"Failed to cancel order: {ex.Message}",
-                                "Error",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
-                        }
+                        s_bl.Order.CancelOrder(order.OrderId, _requesterId);
+                        UiMessages.Info("The order was cancelled.", "Orders");
+                        UpdateOrderList();
+                    }
+                    catch (BO.BlInvalidActionException ex)
+                    {
+                        UiMessages.Error(ex,
+                            "You don't have permission to cancel orders.",
+                            "Orders");
+                    }
+                    catch (Exception ex)
+                    {
+                        UiMessages.Error(ex,
+                            "We couldn't cancel the order. Please try again.",
+                            "Orders");
                     }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Unexpected error: {ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "Something went wrong. Please try again.",
+                    "Orders");
             }
         }
     }

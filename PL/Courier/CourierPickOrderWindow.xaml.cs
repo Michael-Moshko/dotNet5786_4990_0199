@@ -78,17 +78,11 @@ namespace PL.Courier
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"CRITICAL ERROR in Window_Loaded:\n\n" +
-                    $"Type: {ex.GetType().Name}\n" +
-                    $"Message: {ex.Message}\n\n" +
-                    $"StackTrace:\n{ex.StackTrace}\n\n" +
-                    $"InnerException: {ex.InnerException?.Message ?? "None"}",
-                    "Fatal Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-                
-                this.Close();
+                UiMessages.Error(ex,
+                    "We couldn't load the available orders list. Please try again.",
+                    "Orders");
+
+                Close();
             }
         }
 
@@ -117,52 +111,30 @@ namespace PL.Courier
         {
             try
             {
-                // ✅ Add detailed logging
+                // (Debug logging can stay for developers)
                 System.Diagnostics.Debug.WriteLine($"[RefreshList] Starting refresh for courier ID: {_currentCourier.Id}");
-                
-                // Get selected filter values
-                BO.OrderType? filterByType = GetSelectedOrderType();
-                System.Diagnostics.Debug.WriteLine($"[RefreshList] Filter by type: {filterByType?.ToString() ?? "NULL"}");
-                
-                BO.OpenOrderInListSortBy? sortBy = GetSelectedSortBy();
-                System.Diagnostics.Debug.WriteLine($"[RefreshList] Sort by: {sortBy?.ToString() ?? "NULL"}");
 
-                // Call BL to get open orders within courier's max distance
-                System.Diagnostics.Debug.WriteLine($"[RefreshList] Calling BL.GetOpenOrdersForCourierSelection...");
-                
+                BO.OrderType? filterByType = GetSelectedOrderType();
+                BO.OpenOrderInListSortBy? sortBy = GetSelectedSortBy();
+
                 OpenOrdersList = s_bl.Order.GetOpenOrdersForCourierSelection(
                     requesterId: _requesterId,
                     courierId: _currentCourier.Id,
                     orderTypeToFilterBy: filterByType,
                     sortBy: sortBy);
-                
-                int count = OpenOrdersList?.Count() ?? 0;
-                System.Diagnostics.Debug.WriteLine($"[RefreshList] Success! Retrieved {count} orders");
             }
             catch (BO.BlDoesNotExistException ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[RefreshList] ERROR - BlDoesNotExistException: {ex.Message}");
-                MessageBox.Show(
-                    $"Courier not found:\n\n{ex.Message}\n\nInner: {ex.InnerException?.Message ?? "None"}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-                this.Close();
+                UiMessages.Error(ex,
+                    "We couldn't find your courier profile. Please sign in again.",
+                    "Orders");
+                Close();
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[RefreshList] ERROR - {ex.GetType().Name}: {ex.Message}");
-                System.Diagnostics.Debug.WriteLine($"[RefreshList] StackTrace: {ex.StackTrace}");
-                
-                MessageBox.Show(
-                    $"Error loading available orders:\n\n" +
-                    $"Type: {ex.GetType().Name}\n" +
-                    $"Message: {ex.Message}\n\n" +
-                    $"StackTrace:\n{ex.StackTrace}\n\n" +
-                    $"InnerException: {ex.InnerException?.Message ?? "None"}",
-                    "Error Loading Orders",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't load the available orders list. Please try again.",
+                    "Orders");
             }
         }
 
@@ -175,11 +147,11 @@ namespace PL.Courier
             // ✅ Add null check for ComboBox itself
             if (cmbOrderTypeFilter == null || cmbOrderTypeFilter.SelectedItem == null)
                 return null;
-            
+
             if (cmbOrderTypeFilter.SelectedItem is ComboBoxItem selectedItem)
             {
                 string tag = selectedItem.Tag?.ToString() ?? "";
-                
+
                 if (string.IsNullOrEmpty(tag))
                     return null;
 
@@ -199,7 +171,7 @@ namespace PL.Courier
             // ✅ Add null check for ComboBox itself
             if (cmbSortBy == null || cmbSortBy.SelectedItem == null)
                 return BO.OpenOrderInListSortBy.AirDistance; // Default sort
-            
+
             if (cmbSortBy.SelectedItem is ComboBoxItem selectedItem)
             {
                 string tag = selectedItem.Tag?.ToString() ?? "";
@@ -254,87 +226,73 @@ namespace PL.Courier
         {
             if (sender is not Button button || button.Tag == null)
             {
-                MessageBox.Show(
-                    "Invalid order selection.",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error("Please select an order and try again.", "Pick an order");
                 return;
             }
 
-            // Get the Order ID from the button's Tag
             int orderId = (int)button.Tag;
 
             try
             {
-                // Find the order in the list to get its details
                 var order = OpenOrdersList?.FirstOrDefault(o => o.OrderId == orderId);
                 if (order == null)
                 {
-                    MessageBox.Show(
-                        "Order not found.",
-                        "Error",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
+                    UiMessages.Warning("We couldn't find the selected order. Please refresh and try again.", "Pick an order");
                     return;
                 }
 
-                // Confirm with the courier
+                var distanceText = order.DeliveryDistanceByCourier.HasValue
+                    ? $"{order.DeliveryDistanceByCourier.Value:F1} km"
+                    : $"{order.DeliveryAirDistance:F1} km (air distance)";
+
+                var etaText = order.ActualTimeEstimate.HasValue
+                    ? order.ActualTimeEstimate.Value.ToString(@"hh\:mm")
+                    : "Not available";
+
                 var result = MessageBox.Show(
-                    $"Are you sure you want to pick this order?\n\n" +
-                    $"Order ID: {order.OrderId}\n" +
+                    $"Do you want to take this order?\n\n" +
+                    $"Order: {order.OrderId}\n" +
                     $"Type: {order.OrderType}\n" +
                     $"Address: {order.DeliveryAddress}\n" +
-                    $"Distance: {order.DeliveryAirDistance:F1} km\n" +
-                    $"Estimated Time: {order.ActualTimeEstimate?.ToString(@"hh\:mm") ?? "N/A"}",
-                    "Confirm Order Selection",
+                    $"Distance: {distanceText}\n" +
+                    $"Estimated travel time: {etaText}",
+                    "Confirm order",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
 
                 if (result != MessageBoxResult.Yes)
                     return;
 
-                // Call BL to assign the order to this courier
                 s_bl.Order.ChooseOrderForTreatment(
                     requesterId: _requesterId,
                     courierId: _currentCourier.Id,
                     orderId: orderId);
 
-                // ✅ Force immediate UI refresh
                 RefreshList();
 
-                MessageBox.Show(
-                    $"Order #{orderId} has been successfully assigned to you!\n\n" +
-                    "The order will now appear in your active deliveries.",
-                    "Order Picked Successfully",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                UiMessages.Info(
+                    $"You have taken order #{orderId}.\n\nYou can now see it in your active delivery.",
+                    "Order taken");
             }
             catch (BO.BlDoesNotExistException ex)
             {
-                MessageBox.Show(
-                    $"Order not found:\n\n{ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "This order is no longer available. Please refresh the list.",
+                    "Pick an order");
                 RefreshList();
             }
             catch (BO.BlInvalidActionException ex)
             {
-                MessageBox.Show(
-                    $"Cannot pick this order:\n\n{ex.Message}",
-                    "Invalid Action",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                UiMessages.Warning(
+                    ex.Message,
+                    "Pick an order");
                 RefreshList();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"An unexpected error occurred:\n\n{ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't take the order. Please try again.",
+                    "Pick an order");
             }
         }
     }

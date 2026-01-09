@@ -17,39 +17,25 @@ internal class OrderImplementation : IOrder
     /// <summary>
     /// Creates a new order in the data store.
     /// </summary>
-    /// <param name="item">The order to be created. If ID is 0, it will be auto-generated.</param>
+    /// <param name="item">The order to be created. If ID is0, it will be auto-generated.</param>
     /// <exception cref="DalAlreadyExistsException">Thrown when an order with the same ID already exists.</exception>
     /// <remarks>
     /// The method first checks for duplicates before adding the new order.
     /// If the data source is null, the order will not be added.
-    /// If item.Id is 0, a new ID will be auto-generated from Config.NextOrderId.
+    /// If item.Id is0, a new ID will be auto-generated from Config.NextOrderId.
     /// </remarks>
     public void Create(Order item)
     {
-        // Auto-generate ID if it's 0
-        if (item.Id == 0)
+        // Auto-generate ID if it's0
+        if (item.Id ==0)
         {
-            DO.Order newOrder = new()
-            {
-                Id = Config.NextOrderId,
-                OrderTime = item.OrderTime,
-                Latitude = item.Latitude,
-                Longitude = item.Longitude,
-                Address = item.Address,
-                Description = item.Description,
-                OrderType = item.OrderType,
-                CustomerPhone = item.CustomerPhone,
-                CustomerName = item.CustomerName,
-                IsBreakable = item.IsBreakable,
-                Weight = item.Weight
-            };
+            item = item with { Id = Config.NextOrderId };
         }
-        
+
         if (Read(item.Id) != null)
             throw new DalAlreadyExistsException($"Order with Id {item.Id} already exists.");
 
-        if (DataSource.s_Orders != null)
-            DataSource.s_Orders.Add(item);
+        DataSource.s_Orders?.Add(item);
     }
 
     /// <summary>

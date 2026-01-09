@@ -90,4 +90,24 @@
     <DelvieryDistance>1.7277</DelvieryDistance>
     <Status xsi:nil="true" />
   </Delivery>
+  <Delivery>
+    <Id>112</Id>
+    <OrderId>160</OrderId>
+    <CourierId>222717944</CourierId>
+    <shippingType>Bike</shippingType>
+    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
+    <EndDeliveryTime>2027-12-13T18:06:17</EndDeliveryTime>
+    <DelvieryDistance>2.8943000000000003</DelvieryDistance>
+    <Status>DeliveryFailed</Status>
+  </Delivery>
+  <Delivery>
+    <Id>113</Id>
+    <OrderId>161</OrderId>
+    <CourierId>222717944</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
+    <EndDeliveryTime>2027-12-13T18:06:17</EndDeliveryTime>
+    <DelvieryDistance>1.6814</DelvieryDistance>
+    <Status>Delivered</Status>
+  </Delivery>
 </ArrayOfDelivery>

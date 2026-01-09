@@ -155,43 +155,37 @@ namespace PL.Courier
                 ButtonText = "✓ Update Courier";
                 IdTooltip = "ID cannot be changed";
                 
+                // Update Mode - Get courier from BL
                 try
                 {
                     CurrentCourier = s_bl.Courier.RequestCourier(_requesterId, id);
                     if (CurrentCourier == null)
                     {
-                        MessageBox.Show(
-                            "The requested courier could not be found.\n\nThe window will now close.",
-                            "Courier Not Found",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Error);
-                        this.Close();
+                        UiMessages.Error(
+                            "We couldn't find this courier. The window will now close.",
+                            "Courier");
+                        Close();
                         return;
                     }
                     
                     passwordBox.Password = CurrentCourier.Password ?? string.Empty;
                     passwordTextBox.Text = CurrentCourier.Password ?? string.Empty;
 
-                    // Register observer for this specific courier (Section 9e)
                     s_bl.Courier.AddObserver(CurrentCourier.Id, CourierObserver);
                 }
                 catch (BO.BlDoesNotExistException ex)
                 {
-                    MessageBox.Show(
-                        $"Unable to load courier information.\n\n{ex.Message}",
-                        "Load Error",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-                    this.Close();
+                    UiMessages.Error(ex,
+                        "We couldn't load the courier details. Please try again.",
+                        "Courier");
+                    Close();
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(
-                        "An unexpected error occurred while loading courier data.\n\nPlease try again or contact support.",
-                        "Load Error",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-                    this.Close();
+                    UiMessages.Error(ex,
+                        "We couldn't load the courier details. Please try again.",
+                        "Courier");
+                    Close();
                 }
             }
         }
@@ -224,52 +218,36 @@ namespace PL.Courier
         /// </summary>
         private void CourierObserver()
         {
-            // Use Dispatcher to update UI from potentially background thread
             Dispatcher.Invoke(() =>
             {
-                if (CurrentCourier?.Id is int id && id != 0)
+                if (CurrentCourier?.Id is int id && id !=0)
                 {
                     try
                     {
-                        // Re-fetch the courier from BL to get latest data
                         var updatedCourier = s_bl.Courier.RequestCourier(_requesterId, id);
-                        
+
                         if (updatedCourier != null)
                         {
                             CurrentCourier = updatedCourier;
-                            
-                            // Update password boxes with new data
                             passwordBox.Password = CurrentCourier.Password ?? string.Empty;
                             passwordTextBox.Text = CurrentCourier.Password ?? string.Empty;
                         }
                         else
                         {
-                            // Courier no longer exists, close the window
-                            MessageBox.Show(
-                                "This courier has been deleted.",
-                                "Courier Deleted",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Information);
-                            this.Close();
+                            UiMessages.Info("This courier was deleted.", "Courier");
+                            Close();
                         }
                     }
                     catch (BO.BlDoesNotExistException)
                     {
-                        // Courier was deleted, close the window
-                        MessageBox.Show(
-                            "This courier has been deleted.",
-                            "Courier Deleted",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Information);
-                        this.Close();
+                        UiMessages.Info("This courier was deleted.", "Courier");
+                        Close();
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(
-                            $"Error refreshing courier data:\n\n{ex.Message}",
-                            "Refresh Error",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Error);
+                        UiMessages.Error(ex,
+                            "We couldn't refresh the courier details. Please try again.",
+                            "Courier");
                     }
                 }
             });
@@ -343,129 +321,76 @@ namespace PL.Courier
                 // Validate that CurrentCourier is not null
                 if (CurrentCourier == null)
                 {
-                    MessageBox.Show(
-                        "Invalid courier data.",
-                        "Error",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
+                    UiMessages.Error("Please fill in the courier details and try again.", "Courier");
                     return;
                 }
 
-                // Ensure password is set from the visible control
-                if (_isPasswordVisible)
-                {
-                    CurrentCourier.Password = passwordTextBox.Text;
-                }
-                else
-                {
-                    CurrentCourier.Password = passwordBox.Password;
-                }
+                CurrentCourier.Password = _isPasswordVisible ? passwordTextBox.Text : passwordBox.Password;
 
-                // Determine operation based on ButtonText (as per Section 9d requirement)
+                // Determine operation based on ButtonText (as per Section9d requirement)
                 if (ButtonText.Contains("Add"))
                 {
                     // Add Mode - Call BL to add new courier
                     s_bl.Courier.AddCourier(_requesterId, CurrentCourier);
-                    MessageBox.Show(
-                        "Courier added successfully!",
-                        "Success",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                    UiMessages.Info("The courier was added.", "Courier");
                 }
                 else if (ButtonText.Contains("Update"))
                 {
                     // Update Mode - Call BL to update existing courier
                     s_bl.Courier.UpdateCourier(_requesterId, CurrentCourier);
-                    MessageBox.Show(
-                        "Courier updated successfully!",
-                        "Success",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                    UiMessages.Info("Your changes were saved.", "Courier");
+
+                    if (IsCourierMode)
+                    {
+                        CurrentCourier = s_bl.Courier.RequestCourier(_requesterId, CurrentCourier.Id);
+                        passwordBox.Password = CurrentCourier.Password ?? string.Empty;
+                        passwordTextBox.Text = CurrentCourier.Password ?? string.Empty;
+                        return;
+                    }
                 }
                 else
                 {
-                    MessageBox.Show(
-                        "Invalid operation mode.",
-                        "Error",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
+                    UiMessages.Error("We couldn't determine what action to take. Please close the window and try again.", "Courier");
                     return;
                 }
 
-                // Close window on success
-                this.Close();
+                Close();
             }
             catch (BO.BlInvalidEntityException ex)
             {
-                // Handle entity validation errors from BL
-                MessageBox.Show(
-                    $"Please check your input:\n\n{ex.Message}",
-                    "Validation Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                UiMessages.Warning(UiMessages.ToUserMessage(ex), "Check your details");
             }
             catch (BO.BlInvalidValueException ex)
             {
-                // Handle invalid value errors from BL
-                MessageBox.Show(
-                    $"Invalid value provided:\n\n{ex.Message}",
-                    "Validation Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                UiMessages.Warning(UiMessages.ToUserMessage(ex), "Check your details");
             }
             catch (BO.BlNullPropertyException ex)
             {
-                // Handle null property errors from BL
-                MessageBox.Show(
-                    $"Required field missing:\n\n{ex.Message}",
-                    "Validation Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                UiMessages.Warning(UiMessages.ToUserMessage(ex), "Missing information");
             }
             catch (BO.BlDoesNotExistException ex)
             {
-                // Handle entity not found errors
-                MessageBox.Show(
-                    $"Courier not found:\n\n{ex.Message}",
-                    "Not Found",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't find this courier. It may have been deleted.",
+                    "Courier");
             }
             catch (BO.BlAlreadyExistsException ex)
             {
-                // Handle duplicate entity errors
-                MessageBox.Show(
-                    $"This courier already exists:\n\n{ex.Message}",
-                    "Duplicate Entry",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                UiMessages.Warning(UiMessages.ToUserMessage(ex), "Courier already exists");
             }
             catch (BO.BlInvalidActionException ex)
             {
-                // Handle invalid action errors
-                MessageBox.Show(
-                    $"This action cannot be performed:\n\n{ex.Message}",
-                    "Invalid Action",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                UiMessages.Warning(UiMessages.ToUserMessage(ex), "Action not allowed");
             }
             catch (ArgumentException ex)
             {
-                // Handle argument exceptions
-                MessageBox.Show(
-                    $"Invalid input:\n\n{ex.Message}",
-                    "Input Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                UiMessages.Warning(ex.Message, "Check your details");
             }
             catch (Exception ex)
             {
-                // Handle any unexpected errors
-                MessageBox.Show(
-                    $"An unexpected error occurred:\n\n{ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "Something went wrong while saving. Please try again.",
+                    "Courier");
             }
         }
 
@@ -482,26 +407,19 @@ namespace PL.Courier
         {
             if (CurrentCourier == null)
             {
-                MessageBox.Show(
-                    "No courier loaded.",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                UiMessages.Warning("Please open a courier first.", "Delivery history");
                 return;
             }
 
             try
             {
-                // Open the history window for this courier
                 new CourierHistoryWindow(CurrentCourier.Id, _requesterId).Show();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Error opening delivery history:\n\n{ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't open the delivery history. Please try again.",
+                    "Delivery history");
             }
         }
 
@@ -513,41 +431,28 @@ namespace PL.Courier
         {
             if (CurrentCourier == null)
             {
-                MessageBox.Show(
-                    "No courier loaded.",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                UiMessages.Warning("Please open a courier first.", "Pick an order");
                 return;
             }
 
-            // Check if courier already has an active order
             if (CurrentCourier.CourierOrderInProgress != null)
             {
-                MessageBox.Show(
-                    "You already have an active delivery in progress.\n\n" +
-                    "Please complete your current delivery before picking a new order.",
-                    "Active Delivery",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                UiMessages.Info(
+                    "You already have an active delivery.\n\nPlease finish it before taking a new order.",
+                    "Active delivery");
                 return;
             }
 
             try
             {
-                // Open the pick order window
                 new CourierPickOrderWindow(CurrentCourier, _requesterId).ShowDialog();
-                
-                // Refresh courier data after window closes to show any newly picked order
                 CurrentCourier = s_bl.Courier.RequestCourier(_requesterId, CurrentCourier.Id);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Error opening order selection:\n\n{ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't open the available orders list. Please try again.",
+                    "Pick an order");
             }
         }
 
@@ -557,37 +462,26 @@ namespace PL.Courier
         /// </summary>
         private void btnFinishDelivery_Click(object sender, RoutedEventArgs e)
         {
-            // Step 1: Validate that there's an active order
             if (CurrentCourier?.CourierOrderInProgress == null)
             {
-                MessageBox.Show(
-                    "No active delivery to finish.",
-                    "No Active Delivery",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                UiMessages.Warning("You don't have an active delivery to finish.", "Finish delivery");
                 return;
             }
 
-            // Step 2: Get the selected status from the ComboBox
             if (cmbDeliveryStatus.SelectedItem == null)
             {
-                MessageBox.Show(
-                    "Please select a delivery end status.",
-                    "Status Required",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                UiMessages.Warning("Please select a delivery result.", "Finish delivery");
                 return;
             }
 
             var selectedStatus = (BO.OrderStatus)cmbDeliveryStatus.SelectedItem;
 
-            // Step 3: Confirm with the user
             var result = MessageBox.Show(
-                $"Are you sure you want to finish this delivery with status: {selectedStatus}?\n\n" +
-                $"Order ID: {CurrentCourier.CourierOrderInProgress.OrderId}\n" +
-                $"Delivery ID: {CurrentCourier.CourierOrderInProgress.DeliveryId}\n" +
+                $"Finish this delivery as '{selectedStatus}'?\n\n" +
+                $"Order: {CurrentCourier.CourierOrderInProgress.OrderId}\n" +
+                $"Delivery: {CurrentCourier.CourierOrderInProgress.DeliveryId}\n" +
                 $"Address: {CurrentCourier.CourierOrderInProgress.OrderAddress}",
-                "Confirm Finish Delivery",
+                "Finish delivery",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
@@ -596,52 +490,34 @@ namespace PL.Courier
 
             try
             {
-                // Step 4: Call BL to finish the delivery with the selected status
-                // Convert BO.OrderStatus to DO.OrderStatus
                 var doStatus = (DO.OrderStatus)selectedStatus;
-                
+
                 s_bl.Order.FinishDeliveryWithStatus(
                     courierId: CurrentCourier.Id,
                     deliveryId: CurrentCourier.CourierOrderInProgress.DeliveryId,
                     status: doStatus);
 
-                MessageBox.Show(
-                    "Delivery finished successfully!",
-                    "Success",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                UiMessages.Info("The delivery was finished.", "Finish delivery");
 
-                // Step 5: Refresh the courier data to update UI
-                // This will set CourierOrderInProgress to null, which will hide the order section
                 CurrentCourier = s_bl.Courier.RequestCourier(_requesterId, CurrentCourier.Id);
-                
-                // Update password boxes after refresh
                 passwordBox.Password = CurrentCourier.Password ?? string.Empty;
                 passwordTextBox.Text = CurrentCourier.Password ?? string.Empty;
             }
             catch (BO.BlDoesNotExistException ex)
             {
-                MessageBox.Show(
-                    $"Delivery not found:\n\n{ex.Message}",
-                    "Not Found",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't find this delivery. It may have been updated already.",
+                    "Finish delivery");
             }
             catch (BO.BlInvalidActionException ex)
             {
-                MessageBox.Show(
-                    $"Cannot finish delivery:\n\n{ex.Message}",
-                    "Invalid Action",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                UiMessages.Warning(ex.Message, "Finish delivery");
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"An unexpected error occurred:\n\n{ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't finish the delivery. Please try again.",
+                    "Finish delivery");
             }
         }
     }

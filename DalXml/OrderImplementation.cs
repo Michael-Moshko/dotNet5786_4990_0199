@@ -32,7 +32,9 @@ internal class OrderImplementation : IOrder
                 CustomerPhone = item.CustomerPhone,
                 CustomerName = item.CustomerName,
                 IsBreakable = item.IsBreakable,
-                Weight = item.Weight
+                Weight = item.Weight,
+                WalkDistanceKm = item.WalkDistanceKm,
+                DriveDistanceKm = item.DriveDistanceKm
             };
         
         List<Order> Orders = XMLTools.LoadListFromXMLSerializer<Order>(Config.s_orders_xml);
@@ -132,7 +134,9 @@ internal class OrderImplementation : IOrder
             CustomerPhone = (string?)s.Element("CustomerPhone") ?? "",
             CustomerName = (string?)s.Element("CustomerName") ?? "",
             IsBreakable = (bool?)s.Element("IsBreakable") ?? false,
-            Weight = (double?)s.Element("Weight") ?? 0
+            Weight = (double?)s.Element("Weight") ?? 0,
+            WalkDistanceKm = s.ToDoubleNullable("WalkDistanceKm"),
+            DriveDistanceKm = s.ToDoubleNullable("DriveDistanceKm")
         };
     }
 }

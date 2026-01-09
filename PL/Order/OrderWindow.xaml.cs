@@ -72,7 +72,7 @@ namespace PL.Order
         /// </summary>
         /// <param name="orderId">Order ID (0 for Add mode, >0 for Update mode)</param>
         /// <param name="requesterId">ID of the manager making the request</param>
-        public OrderWindow(int orderId = 0, int requesterId = 0)
+        public OrderWindow(int orderId =0, int requesterId =0)
         {
             _orderId = orderId;
             _requesterId = requesterId;
@@ -105,7 +105,7 @@ namespace PL.Order
             }
             else
             {
-                // Update Mode - Get order from BL
+                // Update Mode
                 ButtonText = "✓ Update Order";
                 IsUpdateMode = true;
 
@@ -115,12 +115,10 @@ namespace PL.Order
 
                     if (CurrentOrder == null)
                     {
-                        MessageBox.Show(
-                          "The requested order could not be found.\n\nThe window will now close.",
-                          "Order Not Found",
-                          MessageBoxButton.OK,
-                          MessageBoxImage.Error);
-                        this.Close();
+                        UiMessages.Error(
+                          "We couldn't find this order. The window will now close.",
+                          "Order");
+                        Close();
                         return;
                     }
 
@@ -136,12 +134,10 @@ namespace PL.Order
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(
-                      $"Error loading order:\n\n{ex.Message}",
-                      "Load Error",
-                      MessageBoxButton.OK,
-                      MessageBoxImage.Error);
-                    this.Close();
+                    UiMessages.Error(ex,
+                      "We couldn't load the order details. Please try again.",
+                      "Order");
+                    Close();
                 }
             }
         }
@@ -156,16 +152,16 @@ namespace PL.Order
             }
             catch (FileNotFoundException)
             {
-                MessageBox.Show(
-                  "WebView2 Runtime is not installed.\n\nPlease install Microsoft Edge WebView2 Runtime.",
-                  "Map Unavailable",
-                  MessageBoxButton.OK,
-                  MessageBoxImage.Warning);
+                UiMessages.Warning(
+                  "The map component isn't available on this computer (WebView2 Runtime is missing).\n\nYou can continue without the map.",
+                  "Map");
                 _isWebViewInitialized = false;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to initialize map: {ex.Message}", "Map Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                UiMessages.Error(ex,
+                  "We couldn't load the map. You can continue without it.",
+                  "Map");
                 _isWebViewInitialized = false;
             }
         }
@@ -202,7 +198,9 @@ namespace PL.Order
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error loading map: {ex.Message}", "Map Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                UiMessages.Error(ex,
+                  "We couldn't display the map.",
+                  "Map");
             }
         }
 
@@ -213,7 +211,7 @@ namespace PL.Order
         {
             Dispatcher.Invoke(() =>
             {
-                if (CurrentOrder?.OrderId is int id && id != 0)
+                if (CurrentOrder?.OrderId is int id && id !=0)
                 {
                     try
                     {
@@ -221,8 +219,8 @@ namespace PL.Order
                     }
                     catch (BO.BlDoesNotExistException)
                     {
-                        MessageBox.Show("This order has been deleted.", "Order Deleted", MessageBoxButton.OK, MessageBoxImage.Information);
-                        this.Close();
+                        UiMessages.Info("This order was deleted.", "Order");
+                        Close();
                     }
                 }
             });
@@ -253,24 +251,42 @@ namespace PL.Order
                 {
                     // BL will validate, calculate coordinates from address using API, and save
                     s_bl.Order.AddOrder(CurrentOrder, _requesterId);
-                    MessageBox.Show("Order added successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                    UiMessages.Info("The order was added.", "Order");
                 }
                 else
                 {
                     // BL will validate, detect address changes, recalculate coordinates if needed, and update
                     s_bl.Order.UpdateOrderDetails(CurrentOrder, _requesterId);
-                    MessageBox.Show("Order updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                    UiMessages.Info("The order was updated.", "Order");
                 }
 
                 // Reload from BL to show updated calculated values in UI
-                if (CurrentOrder.OrderId > 0)
+                if (CurrentOrder.OrderId >0)
                 {
                     CurrentOrder = s_bl.Order.GetOrderDetails(CurrentOrder.OrderId, _requesterId);
                 }
             }
+            catch (BO.BlBadAddress ex)
+            {
+                UiMessages.Warning(UiMessages.ToUserMessage(ex), "Check the address");
+            }
+            catch (BO.BlInvalidValueException ex)
+            {
+                UiMessages.Warning(UiMessages.ToUserMessage(ex), "Check your details");
+            }
+            catch (BO.BlNullPropertyException ex)
+            {
+                UiMessages.Warning(UiMessages.ToUserMessage(ex), "Missing information");
+            }
+            catch (BO.BlInvalidEntityException ex)
+            {
+                UiMessages.Warning(UiMessages.ToUserMessage(ex), "Check your details");
+            }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error:\n\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                  "We couldn't save the order. Please try again.",
+                  "Order");
             }
         }
 
@@ -282,8 +298,8 @@ namespace PL.Order
             if (CurrentOrder == null) return;
 
             var result = MessageBox.Show(
-              $"Are you sure you want to cancel order {CurrentOrder.OrderId}?",
-              "Confirm Cancel",
+              $"Cancel order #{CurrentOrder.OrderId}?\n\nThis action cannot be undone.",
+              "Cancel order",
               MessageBoxButton.YesNo,
               MessageBoxImage.Warning);
 
@@ -292,12 +308,14 @@ namespace PL.Order
                 try
                 {
                     s_bl.Order.CancelOrder(CurrentOrder.OrderId, _requesterId);
-                    MessageBox.Show("Order cancelled successfully.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
-                    this.Close();
+                    UiMessages.Info("The order was cancelled.", "Order");
+                    Close();
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Failed to cancel order:\n\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    UiMessages.Error(ex,
+                      "We couldn't cancel the order. Please try again.",
+                      "Order");
                 }
             }
         }

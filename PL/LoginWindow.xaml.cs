@@ -46,6 +46,9 @@ namespace PL
 
         private bool _isPasswordVisible;
 
+        // Requirement: at most one manager window open at a time.
+        private MainWindow? _adminMainWindow;
+
         public LoginWindow()
         {
             InitializeComponent();
@@ -104,14 +107,14 @@ namespace PL
             // Validate inputs
             if (!int.TryParse(UserIdText?.Trim(), out int userId))
             {
-                MessageBox.Show("User ID must be a number.", "Login Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
+                UiMessages.Warning("Please enter a valid numeric User ID.", "Sign in");
                 return;
             }
 
             string password = _isPasswordVisible ? (txtPassword.Text ?? string.Empty) : (pwdBox.Password ?? string.Empty);
             if (string.IsNullOrWhiteSpace(password))
             {
-                MessageBox.Show("Password cannot be empty.", "Login Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
+                UiMessages.Warning("Please enter your password.", "Sign in");
                 return;
             }
 
@@ -122,28 +125,60 @@ namespace PL
 
                 if (string.Equals(userType, "Manager", StringComparison.OrdinalIgnoreCase))
                 {
-                    // Manager -> Main window with requesterId = manager id
-                    var main = new MainWindow(userId);
-                    main.Show();
-                    Close();
+                    // Requirement: only one manager can be connected
+                    if (_adminMainWindow is not null)
+                    {
+                        UiMessages.Info(
+                            "A manager session is already open.\n\nWe will bring it to the front.",
+                            "Manager already open");
+
+                        BringToFront(_adminMainWindow);
+                        Activate();
+                        return;
+                    }
+
+                    _adminMainWindow = new MainWindow(userId);
+                    _adminMainWindow.Closed += (_, _) => _adminMainWindow = null;
+                    _adminMainWindow.Show();
+
+                    // Requirement: login window must always stay open/accessible
+                    Activate();
                     return;
                 }
 
                 if (string.Equals(userType, "Courier", StringComparison.OrdinalIgnoreCase))
                 {
-                    // Courier -> courier manager window (your app already supports courier-mode via CourierWindow)
+                    // Requirement: unlimited couriers can be connected
                     var courierWindow = new CourierWindow(id: userId, requesterId: userId, isCourierMode: true);
                     courierWindow.Show();
-                    Close();
+
+                    // Requirement: login window must always stay open/accessible
+                    Activate();
                     return;
                 }
 
-                MessageBox.Show("Unknown user type returned from the system.", "Login Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+                UiMessages.Error(
+                    "We couldn't sign you in because your account type is not recognized.\n\nPlease try again or contact support.",
+                    "Sign in");
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Login failed:\n\n{ex.Message}", "Login Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+                // Typical cases: wrong password / user not found. Show a clear message.
+                UiMessages.Error(ex,
+                    "Sign in failed. Please check your User ID and password and try again.",
+                    "Sign in failed");
             }
+        }
+
+        private static void BringToFront(Window window)
+        {
+            if (window.WindowState == WindowState.Minimized)
+                window.WindowState = WindowState.Normal;
+
+            window.Activate();
+            window.Topmost = true;
+            window.Topmost = false;
+            window.Focus();
         }
 
         private void BtnExit_Click(object sender, RoutedEventArgs e)

@@ -115,11 +115,9 @@ namespace PL.Courier
         {
             try
             {
-                // Get selected filter values
                 BO.OrderType? filterByType = GetSelectedOrderType();
                 BO.ClosedDeliveryInListSortBy? sortBy = GetSelectedSortBy();
 
-                // Call BL to get closed deliveries
                 DeliveriesList = s_bl.Order.GetClosedDeliveriesList(
                     requesterId: _requesterId,
                     courierId: _courierId,
@@ -128,20 +126,16 @@ namespace PL.Courier
             }
             catch (BO.BlDoesNotExistException ex)
             {
-                MessageBox.Show(
-                    $"Courier not found:\n\n{ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-                this.Close();
+                UiMessages.Error(ex,
+                    "We couldn't find your courier profile. Please sign in again.",
+                    "Delivery history");
+                Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Error loading delivery history:\n\n{ex.Message}",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                UiMessages.Error(ex,
+                    "We couldn't load your delivery history. Please try again.",
+                    "Delivery history");
             }
         }
 

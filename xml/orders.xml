@@ -1,19 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ArrayOfOrder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Order>
-    <Id>110</Id>
-    <OrderTime>2005-04-29T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Erez Shalev</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
     <Id>112</Id>
     <OrderTime>2025-07-23T00:00:00</OrderTime>
     <Latitude>31.7761</Latitude>
@@ -25,58 +12,8 @@
     <CustomerName>Lior Amir</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>113</Id>
-    <OrderTime>1995-08-02T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Roni Katz</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>114</Id>
-    <OrderTime>1998-07-22T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Yaara Levi</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>115</Id>
-    <OrderTime>1996-11-16T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Alon Mizrahi</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>116</Id>
-    <OrderTime>2016-05-02T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Nava Regev</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>117</Id>
@@ -90,6 +27,8 @@
     <CustomerName>Shachar Baruch</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>118</Id>
@@ -103,6 +42,8 @@
     <CustomerName>Eitan Rahamim</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>119</Id>
@@ -116,6 +57,8 @@
     <CustomerName>Dafna Azulay</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>120</Id>
@@ -129,6 +72,8 @@
     <CustomerName>Yotam Harel</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>121</Id>
@@ -142,6 +87,8 @@
     <CustomerName>Michal Biton</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>122</Id>
@@ -155,6 +102,8 @@
     <CustomerName>Tal Sela</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>123</Id>
@@ -168,6 +117,8 @@
     <CustomerName>Yonatan Elkayam</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>124</Id>
@@ -181,6 +132,8 @@
     <CustomerName>Avigail Rosen</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>125</Id>
@@ -194,6 +147,8 @@
     <CustomerName>Oren Alon</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>126</Id>
@@ -207,6 +162,8 @@
     <CustomerName>Liat Shimon</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>127</Id>
@@ -220,6 +177,8 @@
     <CustomerName>Rami Avraham</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>128</Id>
@@ -233,6 +192,8 @@
     <CustomerName>Shira Benami</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>129</Id>
@@ -246,6 +207,8 @@
     <CustomerName>Ariel Peretz</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>130</Id>
@@ -259,6 +222,8 @@
     <CustomerName>Eden Regev</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>131</Id>
@@ -272,6 +237,8 @@
     <CustomerName>Amir Katz</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>132</Id>
@@ -285,6 +252,8 @@
     <CustomerName>Tali Harel</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>133</Id>
@@ -298,6 +267,8 @@
     <CustomerName>Yonatan Sela</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>134</Id>
@@ -311,6 +282,8 @@
     <CustomerName>Liat Rahamim</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>135</Id>
@@ -324,6 +297,8 @@
     <CustomerName>Rami Cohen</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>136</Id>
@@ -337,6 +312,8 @@
     <CustomerName>Yael Levi</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>137</Id>
@@ -350,6 +327,8 @@
     <CustomerName>Jonathan Mizrahi</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>138</Id>
@@ -363,6 +342,8 @@
     <CustomerName>Noa Biton</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>139</Id>
@@ -376,6 +357,8 @@
     <CustomerName>Eitan Peretz</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>140</Id>
@@ -389,6 +372,8 @@
     <CustomerName>Lior Azulay</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>141</Id>
@@ -402,6 +387,8 @@
     <CustomerName>Shira Barak</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>142</Id>
@@ -415,6 +402,8 @@
     <CustomerName>Ariel Tal</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>143</Id>
@@ -428,6 +417,8 @@
     <CustomerName>Omer Ben-David</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>144</Id>
@@ -441,6 +432,8 @@
     <CustomerName>Yaakov Malka</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>145</Id>
@@ -454,6 +447,8 @@
     <CustomerName>Eden Harel</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>146</Id>
@@ -467,6 +462,8 @@
     <CustomerName>Amir Shafir</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>147</Id>
@@ -480,6 +477,8 @@
     <CustomerName>Tali Dayan</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>148</Id>
@@ -493,6 +492,8 @@
     <CustomerName>Yonatan Cohen</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>149</Id>
@@ -506,6 +507,8 @@
     <CustomerName>Liat Levi</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>150</Id>
@@ -519,6 +522,8 @@
     <CustomerName>Rami Mizrahi</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>151</Id>
@@ -532,6 +537,8 @@
     <CustomerName>Yael Biton</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>152</Id>
@@ -545,6 +552,8 @@
     <CustomerName>Jonathan Peretz</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>153</Id>
@@ -558,6 +567,8 @@
     <CustomerName>Noa Azulay</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>154</Id>
@@ -571,6 +582,8 @@
     <CustomerName>Eitan Barak</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>155</Id>
@@ -584,6 +597,8 @@
     <CustomerName>Lior Tal</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>156</Id>
@@ -597,6 +612,8 @@
     <CustomerName>Shira Ben-David</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>157</Id>
@@ -610,6 +627,8 @@
     <CustomerName>Ariel Malka</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>158</Id>
@@ -623,6 +642,8 @@
     <CustomerName>Omer Harel</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>159</Id>
@@ -636,6 +657,8 @@
     <CustomerName>Yaakov Shafir</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>107</Id>
@@ -649,19 +672,8 @@
     <CustomerName>Shani Barak</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
-  </Order>
-  <Order>
-    <Id>111</Id>
-    <OrderTime>2024-05-29T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>Jaffa 22 , Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112888</CustomerPhone>
-    <CustomerName>Michael Mosko</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>44</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>106</Id>
@@ -675,6 +687,8 @@
     <CustomerName>Ori Tal</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>104</Id>
@@ -688,6 +702,8 @@
     <CustomerName>Yonah Dayan</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>101</Id>
@@ -701,6 +717,8 @@
     <CustomerName>Noam Shaked</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>102</Id>
@@ -714,6 +732,8 @@
     <CustomerName>Elior Shafir</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>109</Id>
@@ -727,6 +747,8 @@
     <CustomerName>Maya Cohen</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>22</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>160</Id>
@@ -740,6 +762,8 @@
     <CustomerName>michael mos</CustomerName>
     <IsBreakable>true</IsBreakable>
     <Weight>45</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>108</Id>
@@ -753,6 +777,8 @@
     <CustomerName>Gal Ben-David</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>103</Id>
@@ -766,6 +792,8 @@
     <CustomerName>Tamar Malka</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>105</Id>
@@ -779,5 +807,127 @@
     <CustomerName>Hila Peretz</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>110</Id>
+    <OrderTime>2005-04-29T00:00:00</OrderTime>
+    <Latitude>31.7761</Latitude>
+    <Longitude>35.211</Longitude>
+    <Address>King George Street 45, Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Erez Shalev</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+    <WalkDistanceKm>2.4559</WalkDistanceKm>
+    <DriveDistanceKm>2.4559</DriveDistanceKm>
+  </Order>
+  <Order>
+    <Id>113</Id>
+    <OrderTime>1995-08-02T00:00:00</OrderTime>
+    <Latitude>31.7761</Latitude>
+    <Longitude>35.211</Longitude>
+    <Address>King George Street 45, Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Roni Katz</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+    <WalkDistanceKm>2.4559</WalkDistanceKm>
+    <DriveDistanceKm>2.4559</DriveDistanceKm>
+  </Order>
+  <Order>
+    <Id>114</Id>
+    <OrderTime>1998-07-22T00:00:00</OrderTime>
+    <Latitude>31.7761</Latitude>
+    <Longitude>35.211</Longitude>
+    <Address>King George Street 45, Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Yaara Levi</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+    <WalkDistanceKm>2.4559</WalkDistanceKm>
+    <DriveDistanceKm>2.4559</DriveDistanceKm>
+  </Order>
+  <Order>
+    <Id>115</Id>
+    <OrderTime>1996-11-16T00:00:00</OrderTime>
+    <Latitude>31.7761</Latitude>
+    <Longitude>35.211</Longitude>
+    <Address>King George Street 45, Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Alon Mizrahi</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+    <WalkDistanceKm>2.4559</WalkDistanceKm>
+    <DriveDistanceKm>2.4559</DriveDistanceKm>
+  </Order>
+  <Order>
+    <Id>116</Id>
+    <OrderTime>2016-05-02T00:00:00</OrderTime>
+    <Latitude>31.7761</Latitude>
+    <Longitude>35.211</Longitude>
+    <Address>King George Street 45, Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Nava Regev</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+    <WalkDistanceKm>2.4559</WalkDistanceKm>
+    <DriveDistanceKm>2.4559</DriveDistanceKm>
+  </Order>
+  <Order>
+    <Id>161</Id>
+    <OrderTime>2027-12-13T18:06:17</OrderTime>
+    <Latitude>31.7838796</Latitude>
+    <Longitude>35.2230739</Longitude>
+    <Address>haneviim 6, jerusalem, israel</Address>
+    <Description>love potetoes</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>0545892004</CustomerPhone>
+    <CustomerName>moshlam moshlamovich</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>7</Weight>
+    <WalkDistanceKm>1.6814</WalkDistanceKm>
+    <DriveDistanceKm>1.6814</DriveDistanceKm>
+  </Order>
+  <Order>
+    <Id>111</Id>
+    <OrderTime>2024-05-29T00:00:00</OrderTime>
+    <Latitude>31.7846189</Latitude>
+    <Longitude>35.2151133</Longitude>
+    <Address>Jaffa 2772 , Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112888</CustomerPhone>
+    <CustomerName>Michael Mosko</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>44</Weight>
+    <WalkDistanceKm>1.7277</WalkDistanceKm>
+    <DriveDistanceKm>1.7277</DriveDistanceKm>
+  </Order>
+  <Order>
+    <Id>162</Id>
+    <OrderTime>2027-12-13T18:06:17</OrderTime>
+    <Latitude>31.7876717</Latitude>
+    <Longitude>35.2073029</Longitude>
+    <Address>jaffa 13, jerusalem, israel</Address>
+    <Description>123456</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>0534851695</CustomerPhone>
+    <CustomerName>mos mos</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>4</Weight>
+    <WalkDistanceKm>0.9747</WalkDistanceKm>
+    <DriveDistanceKm>0.9747</DriveDistanceKm>
   </Order>
 </ArrayOfOrder>
