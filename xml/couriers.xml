@@ -167,13 +167,13 @@
   </Courier>
   <Courier>
     <Id>222717944</Id>
-    <Password>GdFavzt5nPT98qThA35pOKyUBybrrvxT6TDDTWoY3ksZ7JFjOC0jQZlBJurdm1fNy4tXHrEyBMgtIDYUZtfTwc3KT0Lc8Kk4qYKjGtQ5GCMhm4ESS7C2gqTVHrkHpptq33ECPtDG0/sj06zCXRIkEiFkQzmn6pkpiJmiKd+z5dsxm8ULE11f9/CJQOZ42tR/mSWBYT2zkv81xwxgTAlgxaRBF1RLhLL9YF/nosBGxu6rUlr7IVp0E/2d1ZULOFS+pBT65ePmJKEQOhGNnR2t18rwtKhxdf+CiUeLpUkx9hGYCmR7g054JB2GbeW/XQTppLHEOssdJW6P4wVUcG9/HA==</Password>
+    <Password>Zpy51PYRiFugVdO5pERVFK+HuLQNcW+xDW4pMuSPafV5iMWs9nrxnvGrek9aTQ84kjwrmpCKtnkcm6Nx+b9xrisskmnzGkOLw4dri54j3nODD9jcIZgS+N6C7KhpLaYn1w0dnM9czcTKpuJT0hK6SpSJKLzNGLaZXG52OmnZbpwGvUwjNEW9cfEEcC3fo8N0kLR2umUH7ZPXE76kOHFvDXNdP550vwL1Ujxc/0cbMUM2hS5zU6TElyWBBOJcDmOOvuLG6+Cj/JgdR9UCf/kGGz5iNkGKRtTkofmvoLoETPRMSI5NuaeOSclU6sdo+CzqZgj752Wm1BdAXo3VAsWTsA==</Password>
     <FullName>m m</FullName>
     <PhoneNumber>0545892004</PhoneNumber>
     <Email>michaec@gmail.com</Email>
-    <CourierType>Truck</CourierType>
+    <CourierType>Car</CourierType>
     <StartWorkTime>2027-12-13T18:06:17</StartWorkTime>
-    <MaxDistance>20</MaxDistance>
+    <MaxDistance>75</MaxDistance>
     <IsActive>true</IsActive>
   </Courier>
 </ArrayOfCourier>

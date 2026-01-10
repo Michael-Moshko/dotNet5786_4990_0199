@@ -264,7 +264,9 @@ public static class Initialization
                 CustomerPhone: CustomerPhone,
                 CustomerName: CustomerName,
                 IsBreakable: isBreakable,
-                Weight: weight
+                Weight: weight,
+                WalkDistanceKm: null,
+                DriveDistanceKm: null
             );
             s_dal!.Order.Create(order);
         }

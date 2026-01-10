@@ -572,7 +572,7 @@ internal class Program
                              ?? s_dal!.Config.Clock;
         string? desc = ReadString("Description (optional): ", allowEmpty: true);
 
-        return new Order(id, orderTime, lat, lon, address, desc, type, custPhone, custName, isBreakable, weight);
+        return new Order(id, orderTime, lat, lon, address, desc, type, custPhone, custName, isBreakable, weight, null, null);
     }
 
     /// <summary>

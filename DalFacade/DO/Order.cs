@@ -14,6 +14,8 @@
     /// <param name="CustomerName">The name of the customer placing the order.</param>
     /// <param name="IsBreakable">Indicates whether the order contains breakable items.</param>
     /// <param name="Weight">The weight of the order.</param>
+    /// <param name="WalkDistanceKm">Cached walking route distance (km) from company to delivery address; nullable if not computed.</param>
+    /// <param name="DriveDistanceKm">Cached driving route distance (km) from company to delivery address; nullable if not computed.</param>
     public record Order
     (
         int Id,
@@ -26,10 +28,12 @@
         string CustomerPhone,
         string CustomerName,
         bool IsBreakable,
-        double Weight
+        double Weight,
+        double? WalkDistanceKm,
+        double? DriveDistanceKm
     )
     {
-        public Order() : this(0, DateTime.Now, 0.0, 0.0, "", null, OrderType.Pots, "", "", false, 0.0)
+        public Order() : this(0, DateTime.Now, 0.0, 0.0, "", null, OrderType.Pots, "", "", false, 0.0, null, null)
         {}
     }
 }

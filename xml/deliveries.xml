@@ -81,53 +81,23 @@
     <Status xsi:nil="true" />
   </Delivery>
   <Delivery>
-    <Id>104</Id>
-    <OrderId>121</OrderId>
-    <CourierId>233348190</CourierId>
-    <shippingType>Car</shippingType>
-    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
-    <EndDeliveryTime>2027-12-13T18:06:17</EndDeliveryTime>
-    <DelvieryDistance>30</DelvieryDistance>
-    <Status>Delivered</Status>
-  </Delivery>
-  <Delivery>
     <Id>112</Id>
-    <OrderId>103</OrderId>
-    <CourierId>233348190</CourierId>
-    <shippingType>Bike</shippingType>
-    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
-    <EndDeliveryTime>2027-12-13T18:06:17</EndDeliveryTime>
-    <DelvieryDistance>1.7277</DelvieryDistance>
-    <Status>CustomerUnfound</Status>
-  </Delivery>
-  <Delivery>
-    <Id>113</Id>
     <OrderId>160</OrderId>
-    <CourierId>233348190</CourierId>
+    <CourierId>222717944</CourierId>
     <shippingType>Bike</shippingType>
     <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
     <EndDeliveryTime>2027-12-13T18:06:17</EndDeliveryTime>
     <DelvieryDistance>2.8943000000000003</DelvieryDistance>
-    <Status>CustomerUnfound</Status>
-  </Delivery>
-  <Delivery>
-    <Id>114</Id>
-    <OrderId>108</OrderId>
-    <CourierId>233348190</CourierId>
-    <shippingType>Bike</shippingType>
-    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
-    <EndDeliveryTime>2027-12-13T18:06:17</EndDeliveryTime>
-    <DelvieryDistance>4.6316999999999995</DelvieryDistance>
     <Status>DeliveryFailed</Status>
   </Delivery>
   <Delivery>
-    <Id>115</Id>
-    <OrderId>114</OrderId>
+    <Id>113</Id>
+    <OrderId>161</OrderId>
     <CourierId>222717944</CourierId>
-    <shippingType>Truck</shippingType>
+    <shippingType>Car</shippingType>
     <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
     <EndDeliveryTime>2027-12-13T18:06:17</EndDeliveryTime>
-    <DelvieryDistance>2.4559</DelvieryDistance>
-    <Status>DeliveryFailed</Status>
+    <DelvieryDistance>1.6814</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
 </ArrayOfDelivery>

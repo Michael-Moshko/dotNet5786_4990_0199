@@ -99,6 +99,16 @@ internal static class OrderManager
             throw new BO.BlInvalidValueException($"Could not geocode address: {order.Address}. Please verify the address is valid.");
         }
 
+        // Pre-calc route distances once (nullable on failure)
+        double? walkKm = null;
+        double? driveKm = null;
+        if (s_dal.Config.Latitude is double companyLat && s_dal.Config.Longitude is double companyLon)
+        {
+            var route = Tools.GetRouteDistances(companyLat, companyLon, coordinates.Value.Latitude, coordinates.Value.Longitude);
+            walkKm = route?.WalkDistance;
+            driveKm = route?.DriveDistance;
+        }
+
         DO.Order doOrder = new()
         {
             Id = 0, // Changed from 8 to 0 for auto-generation
@@ -111,7 +121,9 @@ internal static class OrderManager
             CustomerPhone = order.CustomerPhone,
             CustomerName = order.CustomerName,
             IsBreakable = order.IsBreakable,
-            Weight = order.Weight
+            Weight = order.Weight,
+            WalkDistanceKm = walkKm,
+            DriveDistanceKm = driveKm
         };
 
         try
@@ -407,7 +419,9 @@ internal static class OrderManager
         
         double latitude;
         double longitude;
-        
+        double? walkKm = existingOrder.WalkDistanceKm;
+        double? driveKm = existingOrder.DriveDistanceKm;
+
         if (addressChanged)
         {
             // Address changed - get NEW coordinates from API
@@ -420,6 +434,16 @@ internal static class OrderManager
             
             latitude = coordinates.Value.Latitude;
             longitude = coordinates.Value.Longitude;
+
+            // Re-calc route distances (nullable on failure)
+            walkKm = null;
+            driveKm = null;
+            if (s_dal.Config.Latitude is double companyLat && s_dal.Config.Longitude is double companyLon)
+            {
+                var route = Tools.GetRouteDistances(companyLat, companyLon, latitude, longitude);
+                walkKm = route?.WalkDistance;
+                driveKm = route?.DriveDistance;
+            }
         }
         else
         {
@@ -440,7 +464,9 @@ internal static class OrderManager
             CustomerPhone: order.CustomerPhone,             // Allowed to change
             CustomerName: order.CustomerName,               // Allowed to change
             IsBreakable: order.IsBreakable,                 // Allowed to change
-            Weight: order.Weight                            // Allowed to change
+            Weight: order.Weight,                            // Allowed to change
+            WalkDistanceKm: walkKm,
+            DriveDistanceKm: driveKm
         );
 
         // Step 7: Update the order in the DAL
@@ -615,11 +641,37 @@ internal static class OrderManager
             };
         });
     }
+    private static TimeSpan? EstimateDurationForCourier(DO.VehicleType courierType, DO.Order order)
+    {
+        // Pick cached distance by courier type
+        double? distanceKm = courierType == DO.VehicleType.Bike
+            ? order.WalkDistanceKm
+            : order.DriveDistanceKm;
+
+        // Per requirement: do not call OSRM on list/pick window.
+        if (!distanceKm.HasValue || distanceKm.Value <=0)
+            return null;
+
+        double speedKmh = courierType switch
+        {
+            DO.VehicleType.Car => s_dal.Config.CarAverageSpeedKmh,
+            DO.VehicleType.Motorcycle => s_dal.Config.MotorcycleAverageSpeedKmh,
+            DO.VehicleType.Bike => s_dal.Config.BicycleAverageSpeedKmh,
+            DO.VehicleType.Truck => s_dal.Config.TruckAverageSpeedKmh,
+            _ => s_dal.Config.BicycleAverageSpeedKmh
+        };
+
+        if (speedKmh <=0)
+            return null;
+
+        return TimeSpan.FromHours(distanceKm.Value / speedKmh);
+    }
+
     internal static IEnumerable<BO.OpenOrderInList> GetOpenOrdersForCourierSelection(
         int courierId,
         bool onlyWithinPersonalMaxDistance)
     {
-        // Step 1: Get courier details
+        // Step1: Get courier details
         var courier = s_dal.Courier.ReadAll()
             .FirstOrDefault(c => c.Id == courierId)
             ?? throw new BO.BlDoesNotExistException($"Courier with id={courierId} does not exist");
@@ -659,23 +711,25 @@ internal static class OrderManager
         // Step 5: materialize once
         var openOrdersList = openOrders.ToList();
 
-        // Step 6: Convert to OpenOrderInList objects
-        // IMPORTANT: Do NOT call external routing APIs (OSRM) here.
-        // Doing so N times blocks the UI and causes long load times.
-        // Route distance/time will be calculated only when the courier actually chooses an order
-        // (see ChooseOrderForTreatment -> CalculateActualRouteDistance).
         return openOrdersList.Select(order =>
         {
             double airDistance = Tools.CalculateAirDistance(
                 order.Latitude,
                 order.Longitude,
-                s_dal.Config.Latitude ?? 0,
-                s_dal.Config.Longitude ?? 0);
+                s_dal.Config.Latitude ??0,
+                s_dal.Config.Longitude ??0);
 
             DateTime maxDeliveryTime = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
             DateTime now = AdminManager.Now;
             TimeSpan timeLeft = maxDeliveryTime - now;
             timeLeft = timeLeft > TimeSpan.Zero ? timeLeft : TimeSpan.Zero;
+
+            double? cachedByCourier = courier.CourierType == DO.VehicleType.Bike
+                ? order.WalkDistanceKm
+                : order.DriveDistanceKm;
+
+            // Estimate travel time based on cached route distance + average speed
+            TimeSpan? estimate = EstimateDurationForCourier(courier.CourierType, order);
 
             return new BO.OpenOrderInList
             {
@@ -684,8 +738,8 @@ internal static class OrderManager
                 OrderType = (BO.OrderType)order.OrderType,
                 DeliveryAddress = order.Address,
                 DeliveryAirDistance = airDistance,
-                DeliveryDistanceByCourier = null,
-                ActualTimeEstimate = null,
+                DeliveryDistanceByCourier = cachedByCourier,
+                ActualTimeEstimate = estimate,
                 ScheduleStatusNow = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatus(order.OrderTime),
                 HowManyTimeLeft = timeLeft,
                 LongestDeliveryTime = maxDeliveryTime,
@@ -693,7 +747,7 @@ internal static class OrderManager
                 IsBreakable = order.IsBreakable
             };
     }).ToList();
-}
+ }
     private static double? CalculateActualRouteDistance(int courierId, int orderId)
     {
         // Step 1: Get courier details to determine vehicle type
@@ -709,14 +763,19 @@ internal static class OrderManager
         if (order is null)
             return null;
 
-        // Step 3: Get company coordinates from config
+        // Prefer cached distances if available (avoid API call)
+        if (courier.CourierType == DO.VehicleType.Bike && order.WalkDistanceKm.HasValue)
+            return order.WalkDistanceKm.Value;
+        if (courier.CourierType != DO.VehicleType.Bike && order.DriveDistanceKm.HasValue)
+            return order.DriveDistanceKm.Value;
+
+        // Fallback: Calculate route distance using Tools method
         double? companyLat = s_dal.Config.Latitude;
         double? companyLon = s_dal.Config.Longitude;
 
         if (companyLat is null || companyLon is null)
             return null;
 
-        // Step 4: Calculate route distance using Tools method
         var routeDistance = Tools.GetRouteDistances(
             companyLat.Value,
             companyLon.Value,
