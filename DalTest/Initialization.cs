@@ -1,69 +1,37 @@
 ﻿namespace DalTest;
 using DalApi;
 using DO;
-using System.Runtime.InteropServices;
-using System.Xml.Linq;
 using Dal;
-
-/// <summary>
-/// Static class responsible for initializing test data in the DAL layer.
-/// Provides functionality to create sample data for couriers, orders, deliveries, and system configuration.
-/// </summary>
-
-/// === Regarding the distances between the places, it was not so clear what to do, so I did as I understood ===
-/// === I used chat-GPT in this cs file to help me with some calc fanctions (written down), 
-/// and to create the big arrays of data. ===
 
 public static class Initialization
 {
-    //private static IConfig? s_dalConfig;//stage1
-    //private static ICourier? s_dalCourier;//stage1
-    //private static IOrder? s_dalOrder;//stage1
-    //private static IDelivery? s_dalDelivery;//stage1
-    private static IDal? s_dal;//stage2
-
+    private static IDal? s_dal;
     private static readonly Random s_rand = new();
 
-    // === Constants for random IDs & phones (tweak if needed) ===
-    private const int MIN_ID = 200_000_000; // example range for personal-like IDs
+    private const int MIN_ID = 200_000_000;
     private const int MAX_ID = 400_000_000;
 
-    // ===== Latitude and Longitude of Jaffa Street 100, Jerusalem, Israel - approximate shop location =====
-    private static double ShopLatitude = 31.7761;   // Approximate latitude
-    private static double ShopLongitude = 35.2110;  // Approximate longitude
+    private static double ShopLatitude = 31.7761;
+    private static double ShopLongitude = 35.2110;
 
-    //public static void Do(IDal dal) //stage2
-    public static void Do() //stage4
+    // How many entities to generate (tweak as needed)
+    private const int OrdersToGenerate = 60;
+
+    public static void Do()
     {
-        //s_dalCourier = dalCourier ?? throw new NullReferenceException("DAL can not be null!");//stage1
-        //s_dalOrder = dalOrder ?? throw new NullReferenceException("DAL can not be null!");//stage1
-        //s_dalDelivery = dalDelivery ?? throw new NullReferenceException("DAL can not be null!");//stage1
-        //s_dalConfig = dalConfig ?? throw new NullReferenceException("DAL can not be null!");//stage1
-        //s_dal = dal ?? throw new DalInvalidDataOperationException("DAL object can not be null!"); // stage 2
-        
-        s_dal = DalApi.Factory.Get; //stage 4
-        Console.WriteLine("Reset Configuration values and List values...");
-        
-        //s_dalCourier.DeleteAll();//stage1
-        //s_dalOrder.DeleteAll();//stage1
-        //s_dalDelivery.DeleteAll();//stage1
-        //s_dalConfig.Reset();//stage1
-        s_dal.ResetDB();//stage 2
+        s_dal = DalApi.Factory.Get;
+        s_dal.ResetDB();
 
-
-        Console.WriteLine("Initializing Couriers list ...");
         createCouriers();
-        Console.WriteLine("Initializing Orders list ...");
         createOrders();
-        Console.WriteLine("Initializing Config values ...");
         createDeliveries();
     }
 
     private static void createOrders()
     {
-        int Id = 0;
+        int id = 0; //0 => auto-id in DAL
 
-        string[] Description = new[]
+        string[] descriptions = new[]
         {
             "Pots:5",          // Delivery: Car
             "Cutlery:3",       // Delivery: Bike
@@ -117,7 +85,7 @@ public static class Initialization
             "Textiles:4",      // Delivery: Bike           
         };
 
-        string[] FullNames = new[]
+        string[] fullNames = new[]
         {
             "Itay Azul","Noam Shaked","Elior Shafir","Tamar Malka","Yonah Dayan",
             "Hila Peretz","Ori Tal","Shani Barak","Gal Ben-David","Maya Cohen",
@@ -133,7 +101,7 @@ public static class Initialization
             "Lior Tal","Shira Ben-David","Ariel Malka","Omer Harel","Yaakov Shafir"
         };
 
-        string[] PhoneNumbers = new[]
+        string[] phoneNumbers = new[]
         {
             "051-1112233","051-2223344","051-3334455","051-4445566","051-5556677",
             "051-6667788","051-7778899","051-8889900","051-9990011","051-1011122",
@@ -213,7 +181,7 @@ public static class Initialization
             "Shenkar Street 9, Kiryat Ono, Israel"
         };
 
-        double[] Latitudes = new[]
+        double[] latitudes = new[]
        {
             31.7761, 31.7780, 31.7815, 31.7840, 31.7872, 31.7885, 31.7890, 31.7901, 31.7915, 31.7930,
             31.7945, 31.7960, 31.7975, 31.7980, 31.7995, 31.8000, 31.8010, 31.8025, 31.8030, 31.8040,
@@ -223,7 +191,7 @@ public static class Initialization
             32.0950, 32.0965, 32.0980, 32.0995, 32.1010, 32.1025, 32.1040, 32.1055, 32.1070, 32.1085
         };
 
-        double[] Longitudes = new[]
+        double[] longitudes = new[]
         {
             35.2110, 35.2120, 35.2135, 35.2140, 35.2155, 35.2160, 35.2175, 35.2180, 35.2195, 35.2200,
             35.2215, 35.2220, 35.2235, 35.2240, 35.2255, 35.2260, 35.2275, 35.2280, 35.2295, 35.2300,
@@ -233,48 +201,50 @@ public static class Initialization
             34.8150, 34.8165, 34.8180, 34.8195, 34.8210, 34.8225, 34.8240, 34.8255, 34.8270, 34.8285
         };
 
-        //create orders by those data arrays
-        foreach (var name in FullNames)
+        // Generate a fixed amount of orders with randomized fields.
+        // OrderTime is randomized around the current DAL clock to create diverse scheduling states.
+        DateTime now = s_dal!.Config.Clock;
+        DateTime windowStart = now.AddDays(-10);
+        DateTime windowEnd = now.AddDays(2);
+
+        for (int i = 0; i < OrdersToGenerate; i++)
         {
-            int index = 0;
+            int dIdx = s_rand.Next(descriptions.Length);
+            int pIdx = s_rand.Next(phoneNumbers.Length);
+            int nIdx = s_rand.Next(fullNames.Length);
+            int aIdx = s_rand.Next(addresses.Length);
 
-            //calc weight and isBreakable and check orderType from methods below, using the data arrrays
-            double weight = CalculateWeight(Description[index]);
-            bool isBreakable = IsFragile(Description[index]);
-            OrderType orderType = GetOrderType(Description[index]);
+            // Calculate derived order fields from our description encoding
+            double weight = CalculateWeight(descriptions[dIdx]);
+            bool isBreakable = IsFragile(descriptions[dIdx]);
+            OrderType orderType = GetOrderType(descriptions[dIdx]);
 
-            DateTime Start = new DateTime(1995, 1, 1);
-            DateTime Bdt = Start.AddDays(s_rand.Next((s_dal!.Config.Clock - Start).Days));
-
-            string CustomerName = name;
-            string CustomerPhone = PhoneNumbers[index];
-
-            string Address = addresses[index];
-            double Latitude = Latitudes[index];
-            double Longitude = Longitudes[index++];
+            // Randomize order time within a window near "now"
+            DateTime orderTime = RandomDateTime(windowStart, windowEnd);
 
             var order = new Order(
-                Id: Id,
-                OrderTime: Bdt,
-                Latitude: Latitude,
-                Longitude: Longitude,
-                Address: Address,
-                Description: Description[index],
+                Id: id,
+                OrderTime: orderTime,
+                Latitude: latitudes[aIdx % latitudes.Length],
+                Longitude: longitudes[aIdx % longitudes.Length],
+                Address: addresses[aIdx],
+                Description: descriptions[dIdx],
                 OrderType: orderType,
-                CustomerPhone: CustomerPhone,
-                CustomerName: CustomerName,
+                CustomerPhone: phoneNumbers[pIdx],
+                CustomerName: fullNames[nIdx],
                 IsBreakable: isBreakable,
                 Weight: weight,
                 WalkDistanceKm: null,
                 DriveDistanceKm: null
             );
+
             s_dal!.Order.Create(order);
         }
     }
 
     private static void createCouriers()
     {
-        string[] FullNames = new[]
+        string[] fullNames = new[]
         {
             "David Cohen","Sarah Levi","Michael Mizrahi","Rachel Biton","Daniel Peretz",
             "Yael Azulay","Jonathan Benami","Noa Shimon","Eitan Regev","Lior Katz",
@@ -282,7 +252,7 @@ public static class Initialization
             "Amir Elkayam","Tali Rosen","Yonatan Alon","Liat Shalev","Rami Baruch"
         };
 
-        string[] Emails = new[]
+        string[] emails = new[]
         {
             "david.cohen@gmail.com",
             "sarah.levi@outlook.com",
@@ -307,7 +277,7 @@ public static class Initialization
 
         };
 
-        string[] PhoneNumbers = new[]
+        string[] phoneNumbers = new[]
         {
             "050-1234567",
             "052-2345678",
@@ -331,8 +301,8 @@ public static class Initialization
             "052-2020202"
         };
 
-        string[] passwords = new[] //Encrypted passwords by Google standard
-{
+        string[] passwords = new[]
+        {
             "V7r!p9Kz2LmQ",
             "mT4#xP8qR1sZ",
             "G9w@b2Nf6YuH",
@@ -355,162 +325,130 @@ public static class Initialization
             "D4s#m6Bz9QrT"
         };
 
-        //create couriers by those data arrays
-        foreach (var courierName in FullNames)
+        // Create a small fixed set of couriers (IDs are randomized but unique)
+        for (int i = 0; i < fullNames.Length; i++)
         {
-            int Index = 0;
-            int Id;
+            int id;
             do
-                Id = s_rand.Next(MIN_ID, MAX_ID);
-            while (s_dal!.Courier!.Read(Id) != null);
+                id = s_rand.Next(MIN_ID, MAX_ID);
+            while (s_dal!.Courier!.Read(id) != null);
 
-            //most of the couriers are active, few are not
-            bool IsActive = (Index < 14) ? true : false;
+            bool isActive = s_rand.NextDouble() < 0.75; // mostly active
 
-            string Email = Emails[Index];
-            string Password = passwords[Index];
-            string PhoneNumber = PhoneNumbers[Index++];
-
-            VehicleType VehicleType = (VehicleType)s_rand.Next(0, 4); // Assuming 4 vehicle types
-            double? MaxDistance = null;
-
-            //determine max distance by vehicle type
-            switch (VehicleType)
+            VehicleType vehicleType = (VehicleType)s_rand.Next(0, 4);
+            double? maxDistance = vehicleType switch
             {
-                case VehicleType.Bike:
-                    MaxDistance = 10.0;
-                    break;
+                VehicleType.Bike => 10.0,
+                VehicleType.Motorcycle => 40.0,
+                VehicleType.Car => 70.0,
+                VehicleType.Truck => 70.0,
+                _ => 40.0
+            };
 
-                case VehicleType.Motorcycle:
-                    MaxDistance = 40.0;
-                    break;
+            DateTime startWork = RandomDateTime(s_dal!.Config.Clock.AddYears(-5), s_dal.Config.Clock.AddDays(-3));
 
-                case VehicleType.Car:
-                case VehicleType.Truck:
-                    MaxDistance = 70.0;
-                    break;
-            }
+            var courier = new Courier(
+                id,
+                passwords[i % passwords.Length],
+                fullNames[i],
+                phoneNumbers[i % phoneNumbers.Length],
+                emails[i % emails.Length],
+                vehicleType,
+                startWork,
+                maxDistance,
+                isActive);
 
-            DateTime Start = new DateTime(1995, 1, 1);
-            DateTime Bdt = Start.AddDays(s_rand.Next((s_dal!.Config.Clock - Start).Days));
-
-            var courier = new Courier
-                (
-                  Id, 
-                  Password, 
-                  courierName, 
-                  PhoneNumber, 
-                  Email, 
-                  VehicleType, 
-                  Bdt, 
-                  MaxDistance, 
-                  IsActive
-                );
             s_dal!.Courier.Create(courier);
         }
     }
 
     private static void createDeliveries()
     {
-        //create deliveries for all orders in the system and use all couriers in the system
-        var allOrders = s_dal!.Order.ReadAll();
-        var allCouriers = s_dal!.Courier.ReadAll();
+        var allOrders = s_dal!.Order.ReadAll().ToList();
+        var allCouriers = s_dal!.Courier.ReadAll().ToList();
 
-        //create deliveries by this data
+        DateTime now = s_dal!.Config.Clock;
+
         foreach (var order in allOrders)
         {
-            int OrderId = order.Id;
+            // pick a courier that can reach (fallback to any)
+            double distanceToShopKm = HaversineDistance(ShopLatitude, ShopLongitude, order.Latitude, order.Longitude) / 1000.0;
+            var possible = allCouriers.Where(c => c.IsActive && (c.MaxDistance ?? 0) >= distanceToShopKm).ToList();
+            var assigned = possible.Count > 0 ? possible[s_rand.Next(possible.Count)] : allCouriers[s_rand.Next(allCouriers.Count)];
 
-            //use bleow method to calculate distance between shop and order destination
-            double distanceToShop = HaversineDistance(ShopLatitude, ShopLongitude, order.Latitude, order.Longitude)
-                                    / 1000.0; // in km
-            var RandCurrier = allCouriers.Where(c => c.IsActive && c.MaxDistance >= distanceToShop)
-                .OrderBy(c => s_rand.Next()).FirstOrDefault()!;
+            // Delivery starts at some point after order time, but within a reasonable range.
+            DateTime startDeliveryTime = RandomDateTime(order.OrderTime, Max(order.OrderTime, now));
 
-            VehicleType vehicleType;
+            // Randomize end status with sensible distribution.
+            var status = RandomDeliveryStatus();
 
-            //determine vehicle type by order weight
-            if (order.Weight > 8.0)
+            DateTime? endDeliveryTime = status switch
             {
-                vehicleType = VehicleType.Truck;
-            }
-            else if (order.Weight > 6.0)
-            {
-                vehicleType = VehicleType.Car;
-            }
-            else if (order.Weight > 3.0)
-            {
-                vehicleType = VehicleType.Motorcycle;
-            }
-            else
-            {
-                vehicleType = VehicleType.Bike;
-            }
+                OrderStatus.Delivered => startDeliveryTime.AddMinutes(s_rand.Next(10, 240)),
+                OrderStatus.Cancelled => startDeliveryTime, // immediate cancel
+                OrderStatus.CustomerUnfound => startDeliveryTime.AddMinutes(s_rand.Next(10, 120)),
+                OrderStatus.RefusedByCustomer => startDeliveryTime.AddMinutes(s_rand.Next(10, 120)),
+                OrderStatus.DeliveryFailed => startDeliveryTime.AddMinutes(s_rand.Next(10, 120)),
+                _ => startDeliveryTime.AddMinutes(30)
+            };
 
-            DateTime start = order.OrderTime;
-            DateTime StartDeliveryTime = start.AddMinutes(s_rand.Next((s_dal!.Config.Clock - start).Minutes));
-            DateTime EndDeliveryTime = StartDeliveryTime;
+            // Sometimes keep delivery open (EndDeliveryTime = null) so BL can compute InProgress.
+            bool keepOpen = s_rand.NextDouble() < 0.20;
+            if (keepOpen)
+                endDeliveryTime = null;
 
-            //calc normal precentages for each status 
-            int statusValue = s_rand.Next(0, 100);
-            OrderStatus orderStatus;
-            if (statusValue < 50)
-            {
-                orderStatus = OrderStatus.Delivered;
-            }
-            else if (statusValue < 70)
-            {
-                orderStatus = OrderStatus.Cancelled;
-            }
-            else if (statusValue < 90)
-            {
-                orderStatus = OrderStatus.CustomerUnfound;
-            }
-            else
-            {
-                orderStatus = OrderStatus.RefusedByCustomer;
-            }
+            // Approx distance stored on delivery
+            double? actualDistance = distanceToShopKm;
 
-            //determine end delivery time and delete order from system if needed
-            switch (orderStatus)
-            {
-                case OrderStatus.Delivered:
-                case OrderStatus.RefusedByCustomer:
-                    {
-                        EndDeliveryTime = StartDeliveryTime.AddMinutes(s_rand.Next((s_dal!.Config.Clock - StartDeliveryTime)
-                            .Minutes));
-                        s_dal!.Order.Delete(OrderId);
-                        break;
-                    }
-                case OrderStatus.Cancelled:
-                    {
-                        // Assuming cancellation happens before delivery starts
-                        EndDeliveryTime = StartDeliveryTime;
-                        s_dal!.Order.Delete(OrderId);
-                        break;
-                    }
-                case OrderStatus.CustomerUnfound:
-                case OrderStatus.DeliveryFailed:
-                    {
-                        EndDeliveryTime = StartDeliveryTime.AddMinutes(s_rand.Next((s_dal!.Config.Clock - StartDeliveryTime)
-                            .Minutes));
-                        break;
-                    }
-            }
+            var delivery = new Delivery(
+                Id: 0,
+                OrderId: order.Id,
+                CourierId: assigned.Id,
+                shippingType: assigned.CourierType,
+                StartDeliveryTime: startDeliveryTime,
+                EndDeliveryTime: endDeliveryTime,
+                DelvieryDistance: actualDistance,
+                Status: keepOpen ? null : status);
 
-
-            var delivery = new Delivery(0, OrderId, RandCurrier.Id, vehicleType,
-                                        StartDeliveryTime, EndDeliveryTime,
-                                        distanceToShop, orderStatus);
             s_dal!.Delivery!.Create(delivery);
+
+            // If order was completed/cancelled successfully, optionally remove from open orders list
+            // (keeps variability; do NOT delete orders always)
+            if (!keepOpen && (status == OrderStatus.Delivered || status == OrderStatus.Cancelled || status == OrderStatus.RefusedByCustomer))
+            {
+                if (s_rand.NextDouble() < 0.30)
+                {
+                    try { s_dal!.Order.Delete(order.Id); }
+                    catch { /* ignore */ }
+                }
+            }
         }
     }
+
+    private static OrderStatus RandomDeliveryStatus()
+    {
+        int v = s_rand.Next(0, 100);
+        if (v < 55) return OrderStatus.Delivered;
+        if (v < 70) return OrderStatus.Cancelled;
+        if (v < 85) return OrderStatus.CustomerUnfound;
+        if (v < 95) return OrderStatus.RefusedByCustomer;
+        return OrderStatus.DeliveryFailed;
+    }
+
+    private static DateTime RandomDateTime(DateTime min, DateTime max)
+    {
+        if (max <= min) return min;
+        var range = max - min;
+        var ticks = (long)(s_rand.NextDouble() * range.Ticks);
+        return min.AddTicks(ticks);
+    }
+
+    private static DateTime Max(DateTime a, DateTime b) => a >= b ? a : b;
 
     // Function that calculates the total weight of a single-item order
     static double CalculateWeight(string order)
     {
-        // Define weight per product (in kilograms)
-        Dictionary<string, double> productWeights = new Dictionary<string, double>
+        Dictionary<string, double> productWeights = new()
         {
             { "Pots", 2.0 },
             { "Pans", 1.5 },
@@ -520,59 +458,37 @@ public static class Initialization
             { "Electronics", 3.0 }
         };
 
-        // Split the order into product and quantity
         string[] parts = order.Split(':');
         if (parts.Length != 2)
-        {
             throw new DalInvalidDataOperationException("Invalid order format");
-        }
 
         string product = parts[0].Trim();
         if (!int.TryParse(parts[1].Trim(), out int quantity))
-        {
             throw new DalInvalidDataOperationException("Invalid quantity");
-        }
 
         if (!productWeights.ContainsKey(product))
-        {
             throw new DalInvalidDataOperationException("Unknown product");
-        }
 
-        // Calculate total weight
         return productWeights[product] * quantity;
     }
 
-    // Function that checks if the order is fragile
     static bool IsFragile(string order)
     {
-        // Get the product name
         string product = order.Split(':')[0].Trim();
-
-        // Return true if the product is Glassware or Electronics
         return product == "Glassware" || product == "Electronics";
     }
 
-    // Function that returns the OrderType enum based on a single-item order string
     static OrderType GetOrderType(string order)
     {
-        // Split the order string by ':' to get the product name
         string product = order.Split(':')[0].Trim();
-
-        // Try to parse the product name to the OrderType enum
-        if (Enum.TryParse<OrderType>(product, out OrderType type))
-        {
+        if (Enum.TryParse<OrderType>(product, out var type))
             return type;
-        }
-        else
-        {
-            throw new DalInvalidDataOperationException($"Unknown product: {product}");
-        }
+        throw new DalInvalidDataOperationException($"Unknown product: {product}");
     }
 
-    // Function that calculates the Haversine distance between two geographical points by formula
     public static double HaversineDistance(double lat1, double lon1, double lat2, double lon2)
     {
-        double R = 6371e3; // Radius of Earth in meters
+        double R = 6371e3;
         double phi1 = lat1 * Math.PI / 180;
         double phi2 = lat2 * Math.PI / 180;
         double deltaPhi = (lat2 - lat1) * Math.PI / 180;
@@ -583,8 +499,7 @@ public static class Initialization
                    Math.Sin(deltaLambda / 2) * Math.Sin(deltaLambda / 2);
         double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
 
-        double distance = R * c; // in meters
-        return distance;
+        return R * c;
     }
 }
 
