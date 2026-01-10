@@ -90,11 +90,6 @@ namespace PL.Order
                     sortBy: OrderSortBy);
 
                 OrderList = orders;
-
-                if (dgOrders != null)
-                {
-                    dgOrders.ItemsSource = OrderList;
-                }
             }
             catch (BO.BlInvalidActionException ex)
             {

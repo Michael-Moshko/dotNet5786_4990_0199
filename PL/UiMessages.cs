@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using System.Windows;
 
 namespace PL;
@@ -37,34 +38,94 @@ internal static class UiMessages
  /// </summary>
  internal static string ToUserMessage(Exception ex)
  {
+ // Prefer mapping by exception type (strongest signal)
+ if (ex is BO.BlBadAddress)
+ return "We couldn't recognize the address. Please check the address (street, number, city) and try again.";
+
+ if (ex is BO.BlNullPropertyException)
+ return "Some required information is missing. Please fill in all required fields and try again.";
+
  var msg = ex.Message?.Trim() ?? string.Empty;
 
- // Address / map / geocoding type errors
- if (msg.Contains("address", StringComparison.OrdinalIgnoreCase) ||
- msg.Contains("coordinates", StringComparison.OrdinalIgnoreCase) ||
- msg.Contains("geocode", StringComparison.OrdinalIgnoreCase))
+ // Login / credentials
+ if (msg.Contains("Invalid credentials", StringComparison.OrdinalIgnoreCase) ||
+ msg.Contains("User not found", StringComparison.OrdinalIgnoreCase))
+ {
+ return "Sign in failed. Please check your User ID and password and try again.";
+ }
+
+ // Address / map / geocoding type errors (message-based)
+ if (msg.Contains("geocode", StringComparison.OrdinalIgnoreCase) ||
+ msg.Contains("geocod", StringComparison.OrdinalIgnoreCase) ||
+ msg.Contains("Could not geocode", StringComparison.OrdinalIgnoreCase) ||
+ msg.Contains("address", StringComparison.OrdinalIgnoreCase) ||
+ msg.Contains("coordinates", StringComparison.OrdinalIgnoreCase))
  {
  return "We couldn't recognize the address. Please check the address (street, number, city) and try again.";
  }
 
- // Common ID / phone / email validations (coming from BL)
+ // Extract values from common BL messages to help the user understand what was wrong
+ // Examples:
+ // - "Invalid Israeli ID:123"
+ // - "Invalid Israeli phone number format:050..."
+ // - "Invalid email format: a@b"
+ var extracted = TryExtractAfterColon(msg);
+
  if (msg.Contains("Israeli ID", StringComparison.OrdinalIgnoreCase) ||
  msg.Contains("Invalid ID", StringComparison.OrdinalIgnoreCase))
- return "The ID number is not valid. Please check it and try again.";
+ {
+ return extracted is null
+ ? "The ID number is not valid. Please check it and try again."
+ : $"The ID number '{extracted}' is not valid. Please check it and try again.";
+ }
 
  if (msg.Contains("phone", StringComparison.OrdinalIgnoreCase))
- return "The phone number is not valid. Please enter a valid phone number and try again.";
+ {
+ return extracted is null
+ ? "The phone number is not valid. Please enter a valid phone number and try again."
+ : $"The phone number '{extracted}' is not valid. Please enter a valid phone number and try again.";
+ }
 
  if (msg.Contains("email", StringComparison.OrdinalIgnoreCase))
- return "The email address is not valid. Please check it and try again.";
+ {
+ return extracted is null
+ ? "The email address is not valid. Please check it and try again."
+ : $"The email address '{extracted}' is not valid. Please check it and try again.";
+ }
 
- if (msg.Contains("password", StringComparison.OrdinalIgnoreCase) && msg.Contains("must be", StringComparison.OrdinalIgnoreCase))
+ if (msg.Contains("password", StringComparison.OrdinalIgnoreCase) &&
+ (msg.Contains("must be", StringComparison.OrdinalIgnoreCase) || msg.Contains("at least", StringComparison.OrdinalIgnoreCase)))
+ {
  return "The password does not meet the requirements. Please choose a stronger password and try again.";
+ }
+
+ if (msg.Contains("cannot be negative", StringComparison.OrdinalIgnoreCase))
+ return "This value cannot be negative. Please enter a positive number and try again.";
+
+ if (msg.Contains("exceeds system limit", StringComparison.OrdinalIgnoreCase))
+ return "The value you entered is above the allowed limit. Please lower it and try again.";
 
  // Fallback: show original message if it looks user-facing, otherwise generic.
- if (!string.IsNullOrWhiteSpace(msg) && msg.Length <=160)
+ if (!string.IsNullOrWhiteSpace(msg) && msg.Length <=160 && !LooksTechnical(msg))
  return msg;
 
  return "Something went wrong. Please check the details and try again.";
+ }
+
+ private static string? TryExtractAfterColon(string msg)
+ {
+ var m = Regex.Match(msg, @":\s*(.+)$");
+ if (!m.Success) return null;
+ var value = m.Groups[1].Value.Trim();
+ return string.IsNullOrWhiteSpace(value) ? null : value;
+ }
+
+ private static bool LooksTechnical(string msg)
+ {
+ // Avoid showing messages that look like developer/debug output.
+ return msg.Contains("Exception", StringComparison.OrdinalIgnoreCase) ||
+ msg.Contains("Stack", StringComparison.OrdinalIgnoreCase) ||
+ msg.Contains("System.", StringComparison.OrdinalIgnoreCase) ||
+ msg.Contains("at ", StringComparison.OrdinalIgnoreCase);
  }
 }
