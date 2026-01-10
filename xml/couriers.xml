@@ -144,17 +144,6 @@
     <IsActive>true</IsActive>
   </Courier>
   <Courier>
-    <Id>233348190</Id>
-    <Password>V7r!p9Kz2LmQ</Password>
-    <FullName>Eitan Regev</FullName>
-    <PhoneNumber>050-1234567</PhoneNumber>
-    <Email>david.cohen@gmail.com</Email>
-    <CourierType>Bike</CourierType>
-    <StartWorkTime>2020-08-10T00:00:00</StartWorkTime>
-    <MaxDistance>70</MaxDistance>
-    <IsActive>false</IsActive>
-  </Courier>
-  <Courier>
     <Id>383137867</Id>
     <Password>V7r!p9Kz2LmQ</Password>
     <FullName>Tali Rosen</FullName>
@@ -166,14 +155,25 @@
     <IsActive>true</IsActive>
   </Courier>
   <Courier>
+    <Id>233348190</Id>
+    <Password>X1M46x31YBX5VWIVAyEs9oNSyrP146kT/IK6g+NaE27k5s2gOQ8cQ2mGgh+4H4dbMqkxufCAILBZ3nTdD3S62ASvS4ak1KApwUUVUJVcPZkKf/zVLuDJHaxT6qcHS782wJFIYCkvzPdH6ckONSvW6B5bDv2++6GxAcEvDG/RL3CMx1778BKhWayNApQpyzw25rsuN9s7lmiPg7x72AFUMRBdA8KkwGX1Ido5mq2E4hAXth7pYp5Og2q2tpshm/XQ1TxZf9GHf6f0+XP6QM9vBO0uqDmTbQMcMeu/7seqKp/H//nAAsg1MWIVlzJisa72/56opyJAcSvhREfCoZ2uDQ==</Password>
+    <FullName>Eitan Regev</FullName>
+    <PhoneNumber>050-1234567</PhoneNumber>
+    <Email>david.cohen@gmail.com</Email>
+    <CourierType>Truck</CourierType>
+    <StartWorkTime>2020-08-10T00:00:00</StartWorkTime>
+    <MaxDistance>1</MaxDistance>
+    <IsActive>false</IsActive>
+  </Courier>
+  <Courier>
     <Id>222717944</Id>
-    <Password>O5R2BkBVjbiYU5uCotuI6h3iyI0HRLl4qS/6aA8s3Ej3BnRS7kqCC9EFQWrzT6U1/mZF+R+FWcTB0lefzX6FhMOfLsO0ExZvVGb1nz74EXAJ/60fqFjOJHgZg5S9b54pEmobz0GZXEQbhrhVxvEQw814+42OBwz2IXmx2fEg2ilCXcY8wMJy3tia7l6ILHdrpHHqhZRRkx1DrV/7i957cF7+7YBXiGZTCPDfWh01zBF6gieoiIi+3P1haYjxZbwhHPalOR+PwtWHtxIwU5CLC1J3iE0s7X/44VrKyOez4Efl2DZIoSLGAqDi77+rEelN2lZ6LUimc9UnszzD49zu8A==</Password>
+    <Password>GdFavzt5nPT98qThA35pOKyUBybrrvxT6TDDTWoY3ksZ7JFjOC0jQZlBJurdm1fNy4tXHrEyBMgtIDYUZtfTwc3KT0Lc8Kk4qYKjGtQ5GCMhm4ESS7C2gqTVHrkHpptq33ECPtDG0/sj06zCXRIkEiFkQzmn6pkpiJmiKd+z5dsxm8ULE11f9/CJQOZ42tR/mSWBYT2zkv81xwxgTAlgxaRBF1RLhLL9YF/nosBGxu6rUlr7IVp0E/2d1ZULOFS+pBT65ePmJKEQOhGNnR2t18rwtKhxdf+CiUeLpUkx9hGYCmR7g054JB2GbeW/XQTppLHEOssdJW6P4wVUcG9/HA==</Password>
     <FullName>m m</FullName>
     <PhoneNumber>0545892004</PhoneNumber>
     <Email>michaec@gmail.com</Email>
-    <CourierType>Bike</CourierType>
+    <CourierType>Truck</CourierType>
     <StartWorkTime>2027-12-13T18:06:17</StartWorkTime>
-    <MaxDistance>72</MaxDistance>
+    <MaxDistance>20</MaxDistance>
     <IsActive>true</IsActive>
   </Courier>
 </ArrayOfCourier>
