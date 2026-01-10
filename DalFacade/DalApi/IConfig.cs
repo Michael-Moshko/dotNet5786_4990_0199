@@ -77,6 +77,16 @@ public interface IConfig
     TimeSpan InactivityRange { get; set; }
 
     /// <summary>
+    /// RSA private key in PEM format (used by BL reversible encryption).
+    /// </summary>
+    string? RsaPrivateKeyPem { get; set; }
+
+    /// <summary>
+    /// RSA public key in PEM format (used by BL reversible encryption).
+    /// </summary>
+    string? RsaPublicKeyPem { get; set; }
+
+    /// <summary>
     /// Resets all configuration settings to their default values
     /// </summary>
     void Reset();

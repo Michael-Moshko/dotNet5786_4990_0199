@@ -52,6 +52,12 @@
     /// <summary>Time range threshold for inactivity detection.</summary>
     internal static TimeSpan InactivityRange;
 
+    /// <summary>RSA private key in PEM format.</summary>
+    internal static string? RsaPrivateKeyPem;
+
+    /// <summary>RSA public key in PEM format.</summary>
+    internal static string? RsaPublicKeyPem;
+
     /// <summary>
     /// Resets configuration to initial values, clearing location data and resetting IDs.
     /// </summary>
@@ -79,6 +85,10 @@
         MaxSupplyRange = TimeSpan.FromDays(1);
         RiskRange = TimeSpan.FromHours(6);
         InactivityRange = TimeSpan.FromDays(4);
+
+        // RSA keys are generated lazily by BL when first needed.
+        RsaPrivateKeyPem = string.Empty;
+        RsaPublicKeyPem = string.Empty;
         }
     }
 

@@ -9,8 +9,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 	ProjectSection(SolutionItems) = preProject
 		AIRules.txt = AIRules.txt
 		README.md = README.md
-		RULES HILLEL 1.txt = RULES HILLEL 1.txt
-		RULES HILLEL 2.txt = RULES HILLEL 2.txt
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DalFacade", "DalFacade\DalFacade.csproj", "{30955E2F-C529-4184-A023-1FD9AB0363FD}"
@@ -26,8 +24,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "xml", "xml", "{02EA681E-C7D
 		xml\couriers.xml = xml\couriers.xml
 		dal-config.xml = dal-config.xml
 		xml\data-config.xml = xml\data-config.xml
+		xml\deliverys.xml = xml\deliverys.xml
 		xml\orders.xml = xml\orders.xml
-		xml\deliveries.xml = xml\deliveries.xml
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BL", "BL\BL.csproj", "{D2719596-014E-4D34-AC1D-98EB2104DBCB}"

@@ -7,8 +7,8 @@ namespace Helpers;
 
 internal static class OrderManager
 {
-    internal static ObserverManager Observers = new(); //stage 5 
-    private static IDal s_dal = DalApi.Factory.Get; //stage 4
+    internal static ObserverManager Observers = new(); //stage5 
+    private static IDal s_dal = DalApi.Factory.Get; //stage4
 
     private static TimeSpan CalculateTimeRemaining(int orderId)
     {
@@ -45,10 +45,10 @@ internal static class OrderManager
         DO.Order doOrder;
         doOrder = s_dal.Order.Read(orderId) ?? throw new BO.BlDoesNotExistException($"Order with id={orderId} does not exist");
 
-        // Get coordinates from address if not already set
-        var coordinates = Tools.GetCoordinatesFromAddress(doOrder.Address);
-        double latitude = doOrder.Latitude != 0 ? doOrder.Latitude : (coordinates?.Latitude ?? 0);
-        double longitude = doOrder.Longitude != 0 ? doOrder.Longitude : (coordinates?.Longitude ?? 0);
+        // IMPORTANT: Do NOT call external geocoding APIs on read/list operations.
+        // Coordinates are calculated only on AddOrder or when the order address changes in UpdateOrderDetails.
+        double latitude = doOrder.Latitude;
+        double longitude = doOrder.Longitude;
 
         var lastDelivery = s_dal.Delivery.ReadAll(d => d.OrderId == orderId)
             .OrderBy(d => d.StartDeliveryTime)
@@ -656,10 +656,14 @@ internal static class OrderManager
             });
         }
 
-        // Step 5: ✅ MATERIALIZE THE LIST FIRST before making API calls
+        // Step 5: materialize once
         var openOrdersList = openOrders.ToList();
 
         // Step 6: Convert to OpenOrderInList objects
+        // IMPORTANT: Do NOT call external routing APIs (OSRM) here.
+        // Doing so N times blocks the UI and causes long load times.
+        // Route distance/time will be calculated only when the courier actually chooses an order
+        // (see ChooseOrderForTreatment -> CalculateActualRouteDistance).
         return openOrdersList.Select(order =>
         {
             double airDistance = Tools.CalculateAirDistance(
@@ -668,28 +672,10 @@ internal static class OrderManager
                 s_dal.Config.Latitude ?? 0,
                 s_dal.Config.Longitude ?? 0);
 
-            // Calculate max delivery time
             DateTime maxDeliveryTime = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
             DateTime now = AdminManager.Now;
             TimeSpan timeLeft = maxDeliveryTime - now;
-            
-            // Ensure non-negative
             timeLeft = timeLeft > TimeSpan.Zero ? timeLeft : TimeSpan.Zero;
-
-            // ✅ WRAP API CALLS IN TRY-CATCH to prevent freezing on failure
-            double? actualDistance = null;
-            TimeSpan? actualTime = null;
-
-            try
-            {
-                actualDistance = CalculateActualRouteDistance(courierId, order.Id);
-                actualTime = CalculateActualDeliveryTime(courierId, order.Id);
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[WARNING] Failed to calculate route for order {order.Id}: {ex.Message}");
-                // Leave as null - will display as "N/A" in UI
-            }
 
             return new BO.OpenOrderInList
             {
@@ -698,8 +684,8 @@ internal static class OrderManager
                 OrderType = (BO.OrderType)order.OrderType,
                 DeliveryAddress = order.Address,
                 DeliveryAirDistance = airDistance,
-                DeliveryDistanceByCourier = actualDistance,  // May be null if API failed
-                ActualTimeEstimate = actualTime,  // May be null if API failed
+                DeliveryDistanceByCourier = null,
+                ActualTimeEstimate = null,
                 ScheduleStatusNow = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatus(order.OrderTime),
                 HowManyTimeLeft = timeLeft,
                 LongestDeliveryTime = maxDeliveryTime,

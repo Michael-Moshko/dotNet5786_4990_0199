@@ -42,8 +42,17 @@ namespace PL
         public static readonly DependencyProperty ConfigurationProperty =
             DependencyProperty.Register("Configuration", typeof(BO.Config), typeof(MainWindow));
 
+        // Default parameterless constructor (existing behavior)
         public MainWindow()
         {
+            InitializeComponent();
+        }
+
+        // NEW: constructor overload that accepts a requester/manager id.
+        // If an id is provided it will be kept; Window_Loaded only falls back to config when _managerId == 0.
+        public MainWindow(int requesterId)
+        {
+            _managerId = requesterId;
             InitializeComponent();
         }
 
@@ -56,9 +65,14 @@ namespace PL
             // Initialize Clock
             CurrentSystemTime = s_bl.Admin.GetClock();
             
-            // Initialize Configuration and store manager ID
+            // Initialize Configuration
             Configuration = s_bl.Admin.GetConfig();
-            _managerId = Configuration.ManagerId;
+
+            // Only override _managerId from configuration when no id was supplied to the constructor.
+            if (_managerId == 0)
+            {
+                _managerId = Configuration.ManagerId;
+            }
             
             // Register Clock Observer
             s_bl.Admin.AddClockObserver(ClockObserver);
@@ -98,7 +112,12 @@ namespace PL
             Dispatcher.Invoke(() => 
             {
                 Configuration = s_bl.Admin.GetConfig();
-                _managerId = Configuration.ManagerId;
+
+                // Only update _managerId from configuration if no explicit requester id was provided
+                if (_managerId == 0)
+                {
+                    _managerId = Configuration.ManagerId;
+                }
             });
         }
 

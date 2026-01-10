@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Linq;
 using System.Text;
+using System.Security.Cryptography;
 
 namespace Helpers;
 public static class Tools
@@ -41,7 +42,7 @@ public static class Tools
         }
 
         // Haversine formula for calculating distance between two coordinates
-        const double earthRadiusKm = 6371.0;
+        const double earthRadiusKm =6371.0;
 
         var dLat = DegreesToRadians(targetLatitude - companyLatitude.Value);
         var dLon = DegreesToRadians(targetLongitude - companyLongitude.Value);
@@ -49,39 +50,39 @@ public static class Tools
         var lat1Rad = DegreesToRadians(companyLatitude.Value);
         var lat2Rad = DegreesToRadians(targetLatitude);
 
-        var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
-            Math.Sin(dLon / 2) * Math.Sin(dLon / 2) *
-            Math.Cos(lat1Rad) * Math.Cos(lat2Rad);
+        var a = Math.Sin(dLat /2) * Math.Sin(dLat /2) +
+ Math.Sin(dLon /2) * Math.Sin(dLon /2) *
+ Math.Cos(lat1Rad) * Math.Cos(lat2Rad);
 
-        var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+        var c =2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
 
         return earthRadiusKm * c;
     }
     private static double DegreesToRadians(double degrees)
     {
-        return degrees * Math.PI / 180.0;
+        return degrees * Math.PI /180.0;
     }
 
     internal static bool IsValidIsraeliId(int id)
     {
         string idStr = id.ToString();
 
-        // Must be exactly 9 digits
-        if (idStr.Length != 9 || !idStr.All(char.IsDigit))
+        // Must be exactly9 digits
+        if (idStr.Length !=9 || !idStr.All(char.IsDigit))
         {
             return false;
         }
 
         // Israeli ID checksum algorithm
-        int sum = 0;
-        for (int i = 0; i < 9; i++)
+        int sum =0;
+        for (int i =0; i <9; i++)
         {
             int digit = int.Parse(idStr[i].ToString());
-            int step = ((i % 2) + 1) * digit;
-            sum += step > 9 ? step - 9 : step;
+            int step = ((i %2) +1) * digit;
+            sum += step >9 ? step -9 : step;
         }
 
-        return sum % 10 == 0;
+        return sum %10 ==0;
     }
 
     internal static bool IsValidIsraeliPhone(string phone)
@@ -89,8 +90,8 @@ public static class Tools
         // Remove any whitespace or dashes
         string cleanPhone = new string(phone.Where(char.IsDigit).ToArray());
 
-        // Must start with 0 and have exactly 10 digits
-        return cleanPhone.Length == 10 && cleanPhone.StartsWith("0");
+        // Must start with0 and have exactly10 digits
+        return cleanPhone.Length ==10 && cleanPhone.StartsWith("0");
     }
 
     internal static bool IsValidEmail(string email)
@@ -137,7 +138,7 @@ public static class Tools
             using var document = System.Text.Json.JsonDocument.Parse(jsonResponse);
             var root = document.RootElement;
 
-            if (root.GetArrayLength() == 0)
+            if (root.GetArrayLength() ==0)
             {
                 return null; // Address not found
             }
@@ -181,12 +182,12 @@ public static class Tools
             using var driveDocument = System.Text.Json.JsonDocument.Parse(driveJsonResponse);
 
             if (!driveDocument.RootElement.TryGetProperty("routes", out var driveRoutes) ||
-              driveRoutes.GetArrayLength() == 0)
+              driveRoutes.GetArrayLength() ==0)
             {
                 return null;
             }
 
-            double driveDistance = driveRoutes[0].GetProperty("distance").GetDouble() / 1000.0; // Convert meters to km
+            double driveDistance = driveRoutes[0].GetProperty("distance").GetDouble() /1000.0; // Convert meters to km
 
             // Get walking distance
             string walkUrl = $"https://router.project-osrm.org/route/v1/foot/{lon1},{lat1};{lon2},{lat2}?overview=false";
@@ -201,12 +202,12 @@ public static class Tools
             using var walkDocument = System.Text.Json.JsonDocument.Parse(walkJsonResponse);
 
             if (!walkDocument.RootElement.TryGetProperty("routes", out var walkRoutes) ||
-              walkRoutes.GetArrayLength() == 0)
+              walkRoutes.GetArrayLength() ==0)
             {
                 return null;
             }
 
-            double walkDistance = walkRoutes[0].GetProperty("distance").GetDouble() / 1000.0; // Convert meters to km
+            double walkDistance = walkRoutes[0].GetProperty("distance").GetDouble() /1000.0; // Convert meters to km
 
             return (walkDistance, driveDistance);
         }
@@ -236,7 +237,7 @@ public static class Tools
             using var document = System.Text.Json.JsonDocument.Parse(jsonResponse);
 
             if (!document.RootElement.TryGetProperty("routes", out var routes) ||
-              routes.GetArrayLength() == 0)
+              routes.GetArrayLength() ==0)
             {
                 return null;
             }
@@ -275,7 +276,7 @@ public static class Tools
             using var document = System.Text.Json.JsonDocument.Parse(jsonResponse);
 
             if (!document.RootElement.TryGetProperty("routes", out var routes) ||
-              routes.GetArrayLength() == 0)
+              routes.GetArrayLength() ==0)
             {
                 return null;
             }
@@ -298,86 +299,254 @@ public static class Tools
     /// Generates HTML for an interactive map showing two locations and optionally a route
     /// </summary>
     public static string GenerateMapHtml(
-    double companyLat, double companyLon, string companyAddress,
-    double orderLat, double orderLon, string orderAddress,
-    string? routeGeometry = null, string routeType = "")
-    {
-        var html = new StringBuilder();
-        html.AppendLine("<!DOCTYPE html>");
-        html.AppendLine("<html>");
-        html.AppendLine("<head>");
-        html.AppendLine("<meta charset='utf-8' />");
-        html.AppendLine("<meta name='viewport' content='width=device-width, initial-scale=1.0'>");
-        html.AppendLine("<title>Order Delivery Map</title>");
-        html.AppendLine("<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css' />");
-        html.AppendLine("<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>");
-        html.AppendLine("<style>");
-        html.AppendLine("body { margin:0; padding:0; }");
-        html.AppendLine("#map { height:100vh; width:100%; }");
-        html.AppendLine(".custom-popup { font-family: 'Segoe UI', Tahoma, sans-serif; }");
-        html.AppendLine(".custom-popup h3 { margin:0010px0; color: #00809D; }");
-        html.AppendLine(".custom-popup p { margin:5px0; }");
-        html.AppendLine("</style>");
-        html.AppendLine("</head>");
-        html.AppendLine("<body>");
-        html.AppendLine("<div id='map'></div>");
-        html.AppendLine("<script>");
-        html.AppendLine($"var companyLat = {companyLat.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
-        html.AppendLine($"var companyLon = {companyLon.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
-        html.AppendLine($"var orderLat = {orderLat.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
-        html.AppendLine($"var orderLon = {orderLon.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
+    double companyLat, double companyLon, string companyAddress,
+    double orderLat, double orderLon, string orderAddress,
+    string? routeGeometry = null, string routeType = "")
+    {
+        var html = new StringBuilder();
+        html.AppendLine("<!DOCTYPE html>");
+        html.AppendLine("<html>");
+        html.AppendLine("<head>");
+        html.AppendLine("<meta charset='utf-8' />");
+        html.AppendLine("<meta name='viewport' content='width=device-width, initial-scale=1.0'>");
+        html.AppendLine("<title>Order Delivery Map</title>");
+        html.AppendLine("<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css' />");
+        html.AppendLine("<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>");
+        html.AppendLine("<style>");
+        html.AppendLine("body { margin:0; padding:0; }");
+        html.AppendLine("#map { height:100vh; width:100%; }");
+        html.AppendLine(".custom-popup { font-family: 'Segoe UI', Tahoma, sans-serif; }");
+        html.AppendLine(".custom-popup h3 { margin:0010px0; color: #00809D; }");
+        html.AppendLine(".custom-popup p { margin:5px0; }");
+        html.AppendLine("</style>");
+        html.AppendLine("</head>");
+        html.AppendLine("<body>");
+        html.AppendLine("<div id='map'></div>");
+        html.AppendLine("<script>");
+        html.AppendLine($"var companyLat = {companyLat.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
+        html.AppendLine($"var companyLon = {companyLon.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
+        html.AppendLine($"var orderLat = {orderLat.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
+        html.AppendLine($"var orderLon = {orderLon.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
 
-        html.AppendLine("var map = L.map('map').setView([companyLat, companyLon],13);");
-        html.AppendLine("L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {");
-        html.AppendLine(" attribution: '© OpenStreetMap contributors'");
-        html.AppendLine("}).addTo(map);");
+        html.AppendLine("var map = L.map('map').setView([companyLat, companyLon],13);");
+        html.AppendLine("L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {");
+        html.AppendLine(" attribution: '© OpenStreetMap contributors'");
+        html.AppendLine("}).addTo(map);");
 
         // Company marker
         html.AppendLine("var companyIcon = L.icon({");
-        html.AppendLine(" iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',");
-        html.AppendLine(" shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',");
-        html.AppendLine(" iconSize: [25,41], iconAnchor: [12,41], popupAnchor: [1, -34], shadowSize: [41,41]");
-        html.AppendLine("});");
-        html.AppendLine($"var companyMarker = L.marker([companyLat, companyLon], {{icon: companyIcon}}).addTo(map);");
-        html.AppendLine($"companyMarker.bindPopup(\"<div class='custom-popup'><h3>🏢 Company Location</h3><p>{EscapeHtml(companyAddress)}</p></div>\");");
+        html.AppendLine(" iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',");
+        html.AppendLine(" shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',");
+        html.AppendLine(" iconSize: [25,41], iconAnchor: [12,41], popupAnchor: [1, -34], shadowSize: [41,41]");
+        html.AppendLine("});");
+        html.AppendLine($"var companyMarker = L.marker([companyLat, companyLon], {{icon: companyIcon}}).addTo(map);");
+        html.AppendLine($"companyMarker.bindPopup(\"<div class='custom-popup'><h3>🏢 Company Location</h3><p>{EscapeHtml(companyAddress)}</p></div>\");");
 
         // Order marker
         html.AppendLine("var orderIcon = L.icon({");
-        html.AppendLine(" iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',");
-        html.AppendLine(" shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',");
-        html.AppendLine(" iconSize: [25,41], iconAnchor: [12,41], popupAnchor: [1, -34], shadowSize: [41,41]");
-        html.AppendLine("});");
-        html.AppendLine($"var orderMarker = L.marker([orderLat, orderLon], {{icon: orderIcon}}).addTo(map);");
-        html.AppendLine($"orderMarker.bindPopup(\"<div class='custom-popup'><h3>📦 Delivery Address</h3><p>{EscapeHtml(orderAddress)}</p></div>\");");
+        html.AppendLine(" iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',");
+        html.AppendLine(" shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',");
+        html.AppendLine(" iconSize: [25,41], iconAnchor: [12,41], popupAnchor: [1, -34], shadowSize: [41,41]");
+        html.AppendLine("});");
+        html.AppendLine($"var orderMarker = L.marker([orderLat, orderLon], {{icon: orderIcon}}).addTo(map);");
+        html.AppendLine($"orderMarker.bindPopup(\"<div class='custom-popup'><h3>📦 Delivery Address</h3><p>{EscapeHtml(orderAddress)}</p></div>\");");
 
         // Route if provided
         if (!string.IsNullOrEmpty(routeGeometry))
-        {
-            string color = routeType.ToLower() == "walking" ? "#FF7601" : "#00809D";
-            html.AppendLine($"var routeGeoJSON = {routeGeometry};");
-            html.AppendLine("L.geoJSON(routeGeoJSON, {");
-            html.AppendLine($" style: {{ color: '{color}', weight:5, opacity:0.7 }}");
-            html.AppendLine("}).addTo(map);");
-        }
+        {
+            string color = routeType.ToLower() == "walking" ? "#FF7601" : "#00809D";
+            html.AppendLine($"var routeGeoJSON = {routeGeometry};");
+            html.AppendLine("L.geoJSON(routeGeoJSON, {");
+            html.AppendLine($" style: {{ color: '{color}', weight:5, opacity:0.7 }}");
+            html.AppendLine("}).addTo(map);");
+        }
 
         // Fit bounds
         html.AppendLine("var bounds = L.latLngBounds([companyLat, companyLon], [orderLat, orderLon]);");
-        html.AppendLine("map.fitBounds(bounds, { padding: [50,50] });");
+        html.AppendLine("map.fitBounds(bounds, { padding: [50,50] });");
 
-        html.AppendLine("</script>");
-        html.AppendLine("</body>");
-        html.AppendLine("</html>");
+        html.AppendLine("</script>");
+        html.AppendLine("</body>");
+        html.AppendLine("</html>");
 
-        return html.ToString();
-    }
+        return html.ToString();
+    }
 
-    private static string EscapeHtml(string text)
-    {
-        if (string.IsNullOrEmpty(text)) return string.Empty;
-        return text.Replace("&", "&amp;")
-             .Replace("<", "&lt;")
-             .Replace(">", "&gt;")
-             .Replace("\"", "&quot;")
-             .Replace("'", "&#39;");
-    }
+    private static string EscapeHtml(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return string.Empty;
+        return text.Replace("&", "&amp;")
+             .Replace("<", "&lt;")
+             .Replace(">", "&gt;")
+             .Replace("\"", "&quot;")
+             .Replace("'", "&#39;");
+    }
+
+    // ----------------- RSA Crypto helpers -----------------
+    internal static void EnsureRsaKeysExist()
+    {
+        var dal = DalApi.Factory.Get;
+        var priv = dal.Config.RsaPrivateKeyPem;
+        var pub = dal.Config.RsaPublicKeyPem;
+
+        // If both keys are present, validate they are usable PEM values
+        if (!string.IsNullOrWhiteSpace(priv) && !string.IsNullOrWhiteSpace(pub))
+        {
+        // Basic format check first
+        if (!LooksLikePem(pub) || !LooksLikePem(priv))
+        {
+        RegenerateRsaKeys();
+        return;
+        }
+
+        // Try importing separately to validate without risking mixed imports
+        try
+        {
+        using var rsaPub = RSA.Create();
+        rsaPub.ImportFromPem(pub);
+        }
+        catch
+        {
+        RegenerateRsaKeys();
+        return;
+        }
+
+        try
+        {
+        using var rsaPriv = RSA.Create();
+        rsaPriv.ImportFromPem(priv);
+        }
+        catch
+        {
+        RegenerateRsaKeys();
+        return;
+        }
+
+        // both valid
+        return;
+        }
+
+        // Generate new keypair and persist
+        RegenerateRsaKeys();
+    }
+
+ // simple PEM heuristic
+ private static bool LooksLikePem(string? s) => !string.IsNullOrWhiteSpace(s) && s.Contains("-----BEGIN");
+
+ private static (string privatePem, string publicPem) RegenerateRsaKeys()
+ {
+ var dal = DalApi.Factory.Get;
+ using var rsa = RSA.Create(2048);
+ var privatePem = rsa.ExportRSAPrivateKeyPem();
+ var publicPem = rsa.ExportRSAPublicKeyPem();
+
+ // Persist keys
+ dal.Config.RsaPrivateKeyPem = privatePem;
+ dal.Config.RsaPublicKeyPem = publicPem;
+
+ return (privatePem, publicPem);
+ }
+
+ internal static string EncryptToBase64(string plaintext)
+ {
+ if (string.IsNullOrEmpty(plaintext))
+ throw new BO.BlInvalidValueException("Value cannot be null or empty");
+
+ EnsureRsaKeysExist();
+ var dal = DalApi.Factory.Get;
+
+ // Use stored public PEM if it looks valid; otherwise regenerate and use returned value
+ var pubPem = dal.Config.RsaPublicKeyPem;
+ if (!LooksLikePem(pubPem))
+ {
+ var keys = RegenerateRsaKeys();
+ pubPem = keys.publicPem;
+ }
+
+ try
+ {
+ using var rsa = RSA.Create();
+ rsa.ImportFromPem(pubPem ?? string.Empty);
+ var bytes = Encoding.UTF8.GetBytes(plaintext);
+ var cipher = rsa.Encrypt(bytes, RSAEncryptionPadding.OaepSHA256);
+ return Convert.ToBase64String(cipher);
+ }
+ catch
+ {
+ // Try regenerating keys once and retry
+ var keys = RegenerateRsaKeys();
+ try
+ {
+ using var rsa = RSA.Create();
+ rsa.ImportFromPem(keys.publicPem);
+ var bytes = Encoding.UTF8.GetBytes(plaintext);
+ var cipher = rsa.Encrypt(bytes, RSAEncryptionPadding.OaepSHA256);
+ return Convert.ToBase64String(cipher);
+ }
+ catch (Exception ex)
+ {
+ throw new BO.BlInvalidActionException($"RSA encryption failed: {ex.Message}", ex);
+ }
+ }
+ }
+
+ internal static string DecryptFromBase64(string encryptedBase64)
+ {
+ // If value is null or empty, return empty string (don't throw) to allow DAL entries without passwords
+ if (string.IsNullOrEmpty(encryptedBase64))
+ return string.Empty;
+
+ EnsureRsaKeysExist();
+ if (!IsBase64(encryptedBase64))
+ return encryptedBase64;
+
+ var dal = DalApi.Factory.Get;
+ var privPem = dal.Config.RsaPrivateKeyPem;
+ if (!LooksLikePem(privPem))
+ {
+ try
+ {
+ // regenerate keys and get private
+ var keys = RegenerateRsaKeys();
+ privPem = keys.privatePem;
+ }
+ catch
+ {
+ return encryptedBase64;
+ }
+ }
+
+ try
+ {
+ using var rsa = RSA.Create();
+ rsa.ImportFromPem(privPem ?? string.Empty);
+ var cipher = Convert.FromBase64String(encryptedBase64);
+ var plain = rsa.Decrypt(cipher, RSAEncryptionPadding.OaepSHA256);
+ return Encoding.UTF8.GetString(plain);
+ }
+ catch
+ {
+ // If decryption fails, return the original stored value for backward compatibility
+ return encryptedBase64;
+ }
+ }
+
+ private static bool IsBase64(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Length %4 !=0)
+            return false;
+
+        foreach (char c in value)
+        {
+            bool ok =
+ (c >= 'A' && c <= 'Z') ||
+ (c >= 'a' && c <= 'z') ||
+ (c >= '0' && c <= '9') ||
+ c == '+' || c == '/' || c == '=';
+            if (!ok) return false;
+        }
+
+        return true;
+    }
+
 }
