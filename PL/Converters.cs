@@ -166,3 +166,27 @@ public class NullToVisibilityConverter : IValueConverter
         throw new NotImplementedException("ConvertBack is not supported for NullToVisibilityConverter");
     }
 }
+
+/// <summary>
+/// Converts OrderStatus to boolean for Cancel button enablement.
+/// Returns true if order can be cancelled (Open or InTreatment), false otherwise.
+/// Prevents cancelling already closed orders (Delivered, Cancelled, etc.).
+/// </summary>
+public class OrderStatusToCancelButtonConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is BO.OrderStatus status)
+        {
+            // Enable only for Open and InTreatment statuses
+            return status == BO.OrderStatus.Open || status == BO.OrderStatus.InTreatment;
+        }
+        
+        return false;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException("ConvertBack is not supported for OrderStatusToCancelButtonConverter");
+    }
+}

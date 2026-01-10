@@ -100,4 +100,84 @@
     <DelvieryDistance>1.6814</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
+  <Delivery>
+    <Id>114</Id>
+    <OrderId>111</OrderId>
+    <CourierId>248122264</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
+    <EndDeliveryTime>2027-12-13T18:06:17</EndDeliveryTime>
+    <DelvieryDistance>1.7277</DelvieryDistance>
+    <Status>RefusedByCustomer</Status>
+  </Delivery>
+  <Delivery>
+    <Id>115</Id>
+    <OrderId>110</OrderId>
+    <CourierId>248122264</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
+    <EndDeliveryTime>2027-12-13T18:06:17</EndDeliveryTime>
+    <DelvieryDistance>2.4559</DelvieryDistance>
+    <Status>Cancelled</Status>
+  </Delivery>
+  <Delivery>
+    <Id>116</Id>
+    <OrderId>103</OrderId>
+    <CourierId>248122264</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
+    <EndDeliveryTime>2027-12-13T18:06:17</EndDeliveryTime>
+    <DelvieryDistance>1.7277</DelvieryDistance>
+    <Status>Delivered</Status>
+  </Delivery>
+  <Delivery>
+    <Id>117</Id>
+    <OrderId>104</OrderId>
+    <CourierId>248122264</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
+    <EndDeliveryTime>2027-12-13T18:06:17</EndDeliveryTime>
+    <DelvieryDistance>2.4559</DelvieryDistance>
+    <Status>RefusedByCustomer</Status>
+  </Delivery>
+  <Delivery>
+    <Id>118</Id>
+    <OrderId>107</OrderId>
+    <CourierId>248122264</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2027-12-13T18:06:17</StartDeliveryTime>
+    <EndDeliveryTime>2027-12-13T18:06:17</EndDeliveryTime>
+    <DelvieryDistance>2.4559</DelvieryDistance>
+    <Status>Cancelled</Status>
+  </Delivery>
+  <Delivery>
+    <Id>119</Id>
+    <OrderId>113</OrderId>
+    <CourierId>0</CourierId>
+    <shippingType>Bike</shippingType>
+    <StartDeliveryTime>2027-12-13T18:08:17</StartDeliveryTime>
+    <EndDeliveryTime>2027-12-13T18:08:17</EndDeliveryTime>
+    <DelvieryDistance xsi:nil="true" />
+    <Status>Cancelled</Status>
+  </Delivery>
+  <Delivery>
+    <Id>120</Id>
+    <OrderId>119</OrderId>
+    <CourierId>248122264</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2027-12-13T18:08:17</StartDeliveryTime>
+    <EndDeliveryTime xsi:nil="true" />
+    <DelvieryDistance>2.4559</DelvieryDistance>
+    <Status xsi:nil="true" />
+  </Delivery>
+  <Delivery>
+    <Id>121</Id>
+    <OrderId>106</OrderId>
+    <CourierId>0</CourierId>
+    <shippingType>Bike</shippingType>
+    <StartDeliveryTime>2027-12-13T18:08:17</StartDeliveryTime>
+    <EndDeliveryTime>2027-12-13T18:08:17</EndDeliveryTime>
+    <DelvieryDistance xsi:nil="true" />
+    <Status>Cancelled</Status>
+  </Delivery>
 </ArrayOfDelivery>

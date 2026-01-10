@@ -119,9 +119,10 @@ namespace PL.Order
 
                 OrderStatusFilter = content switch
                 {
+                    "Open" => BO.OrderStatus.Open,
+                    "In Treatment" => BO.OrderStatus.InTreatment,
                     "Delivered" => BO.OrderStatus.Delivered,
                     "Cancelled" => BO.OrderStatus.Cancelled,
-                    "Customer Unfound" => BO.OrderStatus.CustomerUnfound,
                     "Refused By Customer" => BO.OrderStatus.RefusedByCustomer,
                     "Delivery Failed" => BO.OrderStatus.DeliveryFailed,
                     _ => null

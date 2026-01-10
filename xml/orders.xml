@@ -811,21 +811,6 @@
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>110</Id>
-    <OrderTime>2005-04-29T00:00:00</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Erez Shalev</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>10</Weight>
-    <WalkDistanceKm>2.4559</WalkDistanceKm>
-    <DriveDistanceKm>2.4559</DriveDistanceKm>
-  </Order>
-  <Order>
     <Id>113</Id>
     <OrderTime>1995-08-02T00:00:00</OrderTime>
     <Latitude>31.7761</Latitude>
@@ -929,5 +914,20 @@
     <Weight>4</Weight>
     <WalkDistanceKm>0.9747</WalkDistanceKm>
     <DriveDistanceKm>0.9747</DriveDistanceKm>
+  </Order>
+  <Order>
+    <Id>110</Id>
+    <OrderTime>2005-04-29T00:00:00</OrderTime>
+    <Latitude>31.7761</Latitude>
+    <Longitude>35.211</Longitude>
+    <Address>King George Street 45, Jerusalem, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Erez Shalev</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+    <WalkDistanceKm>2.4559</WalkDistanceKm>
+    <DriveDistanceKm>2.4559</DriveDistanceKm>
   </Order>
 </ArrayOfOrder>

@@ -32,14 +32,19 @@ public enum VehicleType
 public enum OrderStatus
 {
     /// <summary>
+    /// Order has been placed but not yet assigned to a courier.
+    /// </summary>
+    Open,  // ✅ Changed from "Ordered"
+    
+    /// <summary>
+    /// Order is currently being delivered by a courier.
+    /// </summary>
+    InTreatment,
+    
+    /// <summary>
     /// Order was successfully delivered.
     /// </summary>
     Delivered,
-    
-    /// <summary>
-    /// Order was cancelled.
-    /// </summary>
-    Cancelled,
     
     /// <summary>
     /// Customer could not be located at the delivery address.
@@ -54,7 +59,12 @@ public enum OrderStatus
     /// <summary>
     /// Delivery attempt failed for other reasons.
     /// </summary>
-    DeliveryFailed
+    DeliveryFailed,
+    
+    /// <summary>
+    /// Order was cancelled.
+    /// </summary>
+    Cancelled
 }
 
 /// <summary>

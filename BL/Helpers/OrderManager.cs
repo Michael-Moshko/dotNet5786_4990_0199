@@ -10,6 +10,43 @@ internal static class OrderManager
     internal static ObserverManager Observers = new(); //stage5 
     private static IDal s_dal = DalApi.Factory.Get; //stage4
 
+    /// <summary>
+    /// Calculates the current BO.OrderStatus for an order based on its latest delivery record.
+    /// </summary>
+    /// <param name="orderId">The ID of the order to check</param>
+    /// <returns>The current BO.OrderStatus</returns>
+    internal static BO.OrderStatus CalculateOrderStatus(int orderId)
+    {
+        // 1. Get all deliveries for this order
+        var deliveries = s_dal.Delivery
+            .ReadAll(d => d.OrderId == orderId)
+            .OrderBy(d => d.StartDeliveryTime)
+            .ToList();
+
+        // 2. If no deliveries exist at all
+        if (!deliveries.Any())
+            return BO.OrderStatus.Open;
+
+        // 3. Get the latest delivery
+        var lastDelivery = deliveries.Last();
+
+        // 4. Check if currently in progress (Time started but not ended)
+        if (lastDelivery.EndDeliveryTime == null)
+            return BO.OrderStatus.InTreatment;
+
+        // 5. Map finished statuses
+        return lastDelivery.Status switch
+        {
+            DO.OrderStatus.Delivered => BO.OrderStatus.Delivered,
+            DO.OrderStatus.RefusedByCustomer => BO.OrderStatus.RefusedByCustomer,
+            DO.OrderStatus.Cancelled => BO.OrderStatus.Cancelled,
+            // If failed or customer unfound, it goes back to pool (open)
+            DO.OrderStatus.CustomerUnfound => BO.OrderStatus.Open,
+            DO.OrderStatus.DeliveryFailed => BO.OrderStatus.Open,
+            _ => BO.OrderStatus.Open
+        };
+    }
+
     private static TimeSpan CalculateTimeRemaining(int orderId)
     {
         // Get the order
@@ -74,8 +111,8 @@ internal static class OrderManager
                 s_dal.Config.Longitude ?? 0),
             EstimateDeliveryTime = CalculateEstimatedDeliveryTime(orderId),
             MaxDeliveryTime = CalculateMaxDeliveryTime(orderId),
-            OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(orderId),
-            ScheduleStatus = lastDelivery != null 
+            OrderStatus = CalculateOrderStatus(orderId), // ✅ Use the new method
+            ScheduleStatus = lastDelivery != null
                 ? (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(lastDelivery)
                 : BO.ScheduleStatus.OnTime, // Default for orders without deliveries
             TimeLeft = CalculateTimeRemaining(orderId),
@@ -93,7 +130,7 @@ internal static class OrderManager
     {
         // ALWAYS get fresh coordinates from address - don't trust incoming coordinates
         var coordinates = Tools.GetCoordinatesFromAddress(order.Address);
-        
+
         if (coordinates == null)
         {
             throw new BO.BlInvalidValueException($"Could not geocode address: {order.Address}. Please verify the address is valid.");
@@ -140,7 +177,7 @@ internal static class OrderManager
         }
         Observers.NotifyListUpdated(); //stage 5
     }
-    
+
     internal static void ChooseOrderForTreatment(int requesterId, int courierId, int orderId)
     {
         // Step 1: Validate that the order exists
@@ -311,7 +348,7 @@ internal static class OrderManager
 
                 var lastDelivery = deliveries.LastOrDefault();
 
-                var orderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id);
+                var orderStatus = CalculateOrderStatus(order.Id); // ✅ Use the new method
                 var scheduleStatus = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(lastDelivery!);
 
                 return new { OrderStatus = orderStatus, ScheduleStatus = scheduleStatus };
@@ -377,7 +414,7 @@ internal static class OrderManager
                 OrderId = order.Id,
                 DeliveryId = lastDelivery?.Id,
                 OrderType = (BO.OrderType)order.OrderType,
-                OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id),
+                OrderStatus = CalculateOrderStatus(order.Id), // ✅ Use the new method
                 ScheduleStatus = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatus(order.OrderTime),
                 TimeLeft = CalculateTimeRemaining(order.Id),
                 AirDistance = Tools.CalculateAirDistance(
@@ -416,7 +453,7 @@ internal static class OrderManager
 
         // Step 5: CHECK IF ADDRESS CHANGED - if so, recalculate coordinates
         bool addressChanged = !string.Equals(existingOrder.Address, order.Address, StringComparison.OrdinalIgnoreCase);
-        
+
         double latitude;
         double longitude;
         double? walkKm = existingOrder.WalkDistanceKm;
@@ -426,12 +463,12 @@ internal static class OrderManager
         {
             // Address changed - get NEW coordinates from API
             var coordinates = Tools.GetCoordinatesFromAddress(order.Address);
-            
+
             if (coordinates == null)
             {
                 throw new BO.BlInvalidValueException($"Could not geocode new address: {order.Address}. Please verify the address is valid.");
             }
-            
+
             latitude = coordinates.Value.Latitude;
             longitude = coordinates.Value.Longitude;
 
@@ -501,20 +538,26 @@ internal static class OrderManager
         // Step 3: Get the last delivery (most recent)
         var lastDelivery = deliveries.LastOrDefault();
 
-        // Step 4: Determine order state
-        bool isOpen = lastDelivery is null;
-        bool isInTreatment = lastDelivery is not null && lastDelivery.EndDeliveryTime is null;
-        bool isClosed = lastDelivery is not null && lastDelivery.EndDeliveryTime is not null;
+        // Step 4: Calculate current order status to validate cancellation
+        var currentStatus = CalculateOrderStatus(orderId);
 
-        // Step 5: If order is closed, throw exception
-        if (isClosed)
-            throw new BO.BlInvalidActionException($"Order with id={orderId} is already closed and cannot be cancelled");
+        // Step 5: Validate that order is not already closed (CRUCIAL FIX)
+        // Only Open and InTreatment orders can be cancelled
+        if (currentStatus == BO.OrderStatus.Delivered ||
+            currentStatus == BO.OrderStatus.Cancelled ||
+            currentStatus == BO.OrderStatus.RefusedByCustomer ||
+            currentStatus == BO.OrderStatus.DeliveryFailed ||
+            currentStatus == BO.OrderStatus.CustomerUnfound)
+        {
+            throw new BO.BlInvalidActionException(
+                $"Cannot cancel order {orderId}. Order is already closed with status: {currentStatus}");
+        }
 
         // Step 6: Get current system time
         DateTime now = AdminManager.Now;
 
         // Step 7: Handle cancellation based on order state
-        if (isOpen)
+        if (currentStatus == BO.OrderStatus.Open)
         {
             // Order is open without delivery - create new delivery with cancelled status
             var cancelledDelivery = new DO.Delivery(
@@ -542,7 +585,7 @@ internal static class OrderManager
             }
             Observers.NotifyListUpdated(); //stage 5
         }
-        else if (isInTreatment)
+        else if (currentStatus == BO.OrderStatus.InTreatment)
         {
             // Order is in treatment - update existing delivery to cancelled
             var updatedDelivery = lastDelivery! with
@@ -649,7 +692,7 @@ internal static class OrderManager
             : order.DriveDistanceKm;
 
         // Per requirement: do not call OSRM on list/pick window.
-        if (!distanceKm.HasValue || distanceKm.Value <=0)
+        if (!distanceKm.HasValue || distanceKm.Value <= 0)
             return null;
 
         double speedKmh = courierType switch
@@ -661,7 +704,7 @@ internal static class OrderManager
             _ => s_dal.Config.BicycleAverageSpeedKmh
         };
 
-        if (speedKmh <=0)
+        if (speedKmh <= 0)
             return null;
 
         return TimeSpan.FromHours(distanceKm.Value / speedKmh);
@@ -716,8 +759,8 @@ internal static class OrderManager
             double airDistance = Tools.CalculateAirDistance(
                 order.Latitude,
                 order.Longitude,
-                s_dal.Config.Latitude ??0,
-                s_dal.Config.Longitude ??0);
+                s_dal.Config.Latitude ?? 0,
+                s_dal.Config.Longitude ?? 0);
 
             DateTime maxDeliveryTime = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
             DateTime now = AdminManager.Now;
@@ -746,8 +789,8 @@ internal static class OrderManager
                 Weight = order.Weight,
                 IsBreakable = order.IsBreakable
             };
-    }).ToList();
- }
+        }).ToList();
+    }
     private static double? CalculateActualRouteDistance(int courierId, int orderId)
     {
         // Step 1: Get courier details to determine vehicle type
@@ -828,25 +871,25 @@ internal static class OrderManager
     {
         // 1. Validate delivery exists
         var delivery = s_dal.Delivery.Read(deliveryId);
-        
+
         // 2. Validate courier is assigned to this delivery
         if (delivery.CourierId != courierId)
             throw new BlInvalidActionException("Courier not assigned to this delivery");
-        
+
         // 3. Validate delivery is not already finished
         if (delivery.EndDeliveryTime != null)
             throw new BlInvalidActionException("Delivery already completed");
-        
+
         // 4. Update delivery with end time and status
         var updatedDelivery = delivery with
         {
             EndDeliveryTime = AdminManager.Now,
             Status = status  // ✅ Sets the final status
         };
-        
+
         // 5. Save to database
         s_dal.Delivery.Update(updatedDelivery);
-        
+
         // 6. Notify observers (triggers UI refresh)
         Observers.NotifyItemUpdated(deliveryId);
         Observers.NotifyListUpdated();
