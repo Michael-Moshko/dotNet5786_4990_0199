@@ -10,43 +10,6 @@ internal static class OrderManager
     internal static ObserverManager Observers = new(); //stage5 
     private static IDal s_dal = DalApi.Factory.Get; //stage4
 
-    /// <summary>
-    /// Calculates the current BO.OrderStatus for an order based on its latest delivery record.
-    /// </summary>
-    /// <param name="orderId">The ID of the order to check</param>
-    /// <returns>The current BO.OrderStatus</returns>
-    internal static BO.OrderStatus CalculateOrderStatus(int orderId)
-    {
-        // 1. Get all deliveries for this order
-        var deliveries = s_dal.Delivery
-            .ReadAll(d => d.OrderId == orderId)
-            .OrderBy(d => d.StartDeliveryTime)
-            .ToList();
-
-        // 2. If no deliveries exist at all
-        if (!deliveries.Any())
-            return BO.OrderStatus.Open;
-
-        // 3. Get the latest delivery
-        var lastDelivery = deliveries.Last();
-
-        // 4. Check if currently in progress (Time started but not ended)
-        if (lastDelivery.EndDeliveryTime == null)
-            return BO.OrderStatus.InTreatment;
-
-        // 5. Map finished statuses
-        return lastDelivery.Status switch
-        {
-            DO.OrderStatus.Delivered => BO.OrderStatus.Delivered,
-            DO.OrderStatus.RefusedByCustomer => BO.OrderStatus.RefusedByCustomer,
-            DO.OrderStatus.Cancelled => BO.OrderStatus.Cancelled,
-            // If failed or customer unfound, it goes back to pool (open)
-            DO.OrderStatus.CustomerUnfound => BO.OrderStatus.Open,
-            DO.OrderStatus.DeliveryFailed => BO.OrderStatus.Open,
-            _ => BO.OrderStatus.Open
-        };
-    }
-
     private static TimeSpan CalculateTimeRemaining(int orderId)
     {
         // Get the order
@@ -111,7 +74,7 @@ internal static class OrderManager
                 s_dal.Config.Longitude ?? 0),
             EstimateDeliveryTime = CalculateEstimatedDeliveryTime(orderId),
             MaxDeliveryTime = CalculateMaxDeliveryTime(orderId),
-            OrderStatus = CalculateOrderStatus(orderId), // ✅ Use the new method
+            OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(orderId),
             ScheduleStatus = lastDelivery != null
                 ? (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(lastDelivery)
                 : BO.ScheduleStatus.OnTime, // Default for orders without deliveries
@@ -127,11 +90,14 @@ internal static class OrderManager
     }
 
     internal static void AddOrder(BO.Order order, int requesterId)
+        => AddOrderAsync(order, requesterId).GetAwaiter().GetResult();
+
+    internal static async Task AddOrderAsync(BO.Order order, int requesterId)
     {
         // ALWAYS get fresh coordinates from address - don't trust incoming coordinates
-        var coordinates = Tools.GetCoordinatesFromAddress(order.Address);
+        var coordinates = await Tools.GetCoordinatesFromAddressAsync(order.Address).ConfigureAwait(false);
 
-        if (coordinates == null)
+        if (coordinates is null)
         {
             throw new BO.BlInvalidValueException($"Could not geocode address: {order.Address}. Please verify the address is valid.");
         }
@@ -141,7 +107,8 @@ internal static class OrderManager
         double? driveKm = null;
         if (s_dal.Config.Latitude is double companyLat && s_dal.Config.Longitude is double companyLon)
         {
-            var route = Tools.GetRouteDistances(companyLat, companyLon, coordinates.Value.Latitude, coordinates.Value.Longitude);
+            var route = await Tools.GetRouteDistancesAsync(companyLat, companyLon, coordinates.Value.Latitude, coordinates.Value.Longitude)
+                .ConfigureAwait(false);
             walkKm = route?.WalkDistance;
             driveKm = route?.DriveDistance;
         }
@@ -240,7 +207,10 @@ internal static class OrderManager
         {
             throw new BO.BlInvalidActionException($"Failed to create delivery for order {orderId}: {ex.Message}", ex);
         }
-        Observers.NotifyListUpdated(); //stage 5
+
+        // Notify observers so pick/order lists refresh and the selected order disappears.
+        Observers.NotifyListUpdated();
+        Observers.NotifyItemUpdated(orderId);
     }
 
     private static DateTime? CalculateEstimatedDeliveryTime(int orderId)
@@ -348,7 +318,7 @@ internal static class OrderManager
 
                 var lastDelivery = deliveries.LastOrDefault();
 
-                var orderStatus = CalculateOrderStatus(order.Id); // ✅ Use the new method
+                var orderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id);
                 var scheduleStatus = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(lastDelivery!);
 
                 return new { OrderStatus = orderStatus, ScheduleStatus = scheduleStatus };
@@ -414,7 +384,7 @@ internal static class OrderManager
                 OrderId = order.Id,
                 DeliveryId = lastDelivery?.Id,
                 OrderType = (BO.OrderType)order.OrderType,
-                OrderStatus = CalculateOrderStatus(order.Id), // ✅ Use the new method
+                OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id),
                 ScheduleStatus = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatus(order.OrderTime),
                 TimeLeft = CalculateTimeRemaining(order.Id),
                 AirDistance = Tools.CalculateAirDistance(
@@ -430,83 +400,73 @@ internal static class OrderManager
     }
 
     internal static void UpdateOrderDetails(BO.Order order, int requesterId)
+        => UpdateOrderDetailsAsync(order, requesterId).GetAwaiter().GetResult();
+
+    internal static async Task UpdateOrderDetailsAsync(BO.Order order, int requesterId)
     {
-        // Step 1: Validate that the order exists
+        // Step1: Validate that the order exists
         var existingOrder = s_dal.Order.Read(order.OrderId)
             ?? throw new BO.BlDoesNotExistException($"Order with id={order.OrderId} does not exist");
 
-        // Step 2: Check if requester is a courier (couriers are not allowed to update orders)
+        // Step2: Check if requester is a courier (couriers are not allowed to update orders)
         var isCourier = s_dal.Courier.ReadAll().Any(c => c.Id == requesterId);
         if (isCourier)
             throw new BO.BlInvalidActionException($"Courier with id={requesterId} is not authorized to update orders");
 
-        // Step 3: Validate requester is the manager
+        // Step3: Validate requester is the manager
         if (requesterId != s_dal.Config.ManagerId)
             throw new BO.BlInvalidActionException($"User with id={requesterId} is not authorized to update orders. Only the manager can update orders.");
 
-        // Step 4: Validate that immutable fields have not been changed
+        // Step4: Validate that immutable fields have not been changed
         if (order.OrderId != existingOrder.Id)
             throw new BO.BlInvalidActionException($"Order ID cannot be changed. Original: {existingOrder.Id}, Attempted: {order.OrderId}");
 
         if (order.OrderOpenTime != existingOrder.OrderTime)
             throw new BO.BlInvalidActionException($"Order time cannot be changed. Original: {existingOrder.OrderTime}, Attempted: {order.OrderOpenTime}");
 
-        // Step 5: CHECK IF ADDRESS CHANGED - if so, recalculate coordinates
+        // Step5: CHECK IF ADDRESS CHANGED - if so, recalculate coordinates
         bool addressChanged = !string.Equals(existingOrder.Address, order.Address, StringComparison.OrdinalIgnoreCase);
 
-        double latitude;
-        double longitude;
+        double latitude = existingOrder.Latitude;
+        double longitude = existingOrder.Longitude;
         double? walkKm = existingOrder.WalkDistanceKm;
         double? driveKm = existingOrder.DriveDistanceKm;
 
         if (addressChanged)
         {
-            // Address changed - get NEW coordinates from API
-            var coordinates = Tools.GetCoordinatesFromAddress(order.Address);
-
-            if (coordinates == null)
-            {
+            var coordinates = await Tools.GetCoordinatesFromAddressAsync(order.Address).ConfigureAwait(false);
+            if (coordinates is null)
                 throw new BO.BlInvalidValueException($"Could not geocode new address: {order.Address}. Please verify the address is valid.");
-            }
 
             latitude = coordinates.Value.Latitude;
             longitude = coordinates.Value.Longitude;
 
-            // Re-calc route distances (nullable on failure)
             walkKm = null;
             driveKm = null;
             if (s_dal.Config.Latitude is double companyLat && s_dal.Config.Longitude is double companyLon)
             {
-                var route = Tools.GetRouteDistances(companyLat, companyLon, latitude, longitude);
+                var route = await Tools.GetRouteDistancesAsync(companyLat, companyLon, latitude, longitude).ConfigureAwait(false);
                 walkKm = route?.WalkDistance;
                 driveKm = route?.DriveDistance;
             }
         }
-        else
-        {
-            // Address didn't change - keep existing coordinates
-            latitude = existingOrder.Latitude;
-            longitude = existingOrder.Longitude;
-        }
 
-        // Step 6: Create updated order with only allowed fields changed
         var updatedOrder = new DO.Order(
-            Id: existingOrder.Id,                           // Cannot change
-            OrderTime: existingOrder.OrderTime,             // Cannot change
-            Latitude: latitude,                             // Recalculated if address changed
-            Longitude: longitude,                           // Recalculated if address changed
-            Address: order.Address,                         // Allowed to change
-            Description: order.Description,                 // Allowed to change
-            OrderType: (DO.OrderType)order.OrderType,       // Allowed to change
-            CustomerPhone: order.CustomerPhone,             // Allowed to change
-            CustomerName: order.CustomerName,               // Allowed to change
-            IsBreakable: order.IsBreakable,                 // Allowed to change
-            Weight: order.Weight,                            // Allowed to change
+            Id: existingOrder.Id,
+            OrderTime: existingOrder.OrderTime,
+            Latitude: latitude,
+            Longitude: longitude,
+            Address: order.Address,
+            Description: order.Description,
+            OrderType: (DO.OrderType)order.OrderType,
+            CustomerPhone: order.CustomerPhone,
+            CustomerName: order.CustomerName,
+            IsBreakable: order.IsBreakable,
+            Weight: order.Weight,
             WalkDistanceKm: walkKm,
             DriveDistanceKm: driveKm
         );
 
-        // Step 7: Update the order in the DAL
         try
         {
             s_dal.Order.Update(updatedOrder);
@@ -538,26 +498,20 @@ internal static class OrderManager
         // Step 3: Get the last delivery (most recent)
         var lastDelivery = deliveries.LastOrDefault();
 
-        // Step 4: Calculate current order status to validate cancellation
-        var currentStatus = CalculateOrderStatus(orderId);
+        // Step 4: Determine order state
+        bool isOpen = lastDelivery is null;
+        bool isInTreatment = lastDelivery is not null && lastDelivery.EndDeliveryTime is null;
+        bool isClosed = lastDelivery is not null && lastDelivery.EndDeliveryTime is not null;
 
-        // Step 5: Validate that order is not already closed (CRUCIAL FIX)
-        // Only Open and InTreatment orders can be cancelled
-        if (currentStatus == BO.OrderStatus.Delivered ||
-            currentStatus == BO.OrderStatus.Cancelled ||
-            currentStatus == BO.OrderStatus.RefusedByCustomer ||
-            currentStatus == BO.OrderStatus.DeliveryFailed ||
-            currentStatus == BO.OrderStatus.CustomerUnfound)
-        {
-            throw new BO.BlInvalidActionException(
-                $"Cannot cancel order {orderId}. Order is already closed with status: {currentStatus}");
-        }
+        // Step 5: If order is closed, throw exception
+        if (isClosed)
+            throw new BO.BlInvalidActionException($"Order with id={orderId} is already closed and cannot be cancelled");
 
         // Step 6: Get current system time
         DateTime now = AdminManager.Now;
 
         // Step 7: Handle cancellation based on order state
-        if (currentStatus == BO.OrderStatus.Open)
+        if (isOpen)
         {
             // Order is open without delivery - create new delivery with cancelled status
             var cancelledDelivery = new DO.Delivery(
@@ -585,7 +539,7 @@ internal static class OrderManager
             }
             Observers.NotifyListUpdated(); //stage 5
         }
-        else if (currentStatus == BO.OrderStatus.InTreatment)
+        else if (isInTreatment)
         {
             // Order is in treatment - update existing delivery to cancelled
             var updatedDelivery = lastDelivery! with
@@ -691,9 +645,22 @@ internal static class OrderManager
             ? order.WalkDistanceKm
             : order.DriveDistanceKm;
 
-        // Per requirement: do not call OSRM on list/pick window.
+        // If we don't have cached route distance (and we must not call OSRM here), fall back to air distance.
         if (!distanceKm.HasValue || distanceKm.Value <= 0)
-            return null;
+        {
+            try
+            {
+                distanceKm = Tools.CalculateAirDistance(
+                    order.Latitude,
+                    order.Longitude,
+                    s_dal.Config.Latitude,
+                    s_dal.Config.Longitude);
+            }
+            catch
+            {
+                return null;
+            }
+        }
 
         double speedKmh = courierType switch
         {
@@ -722,7 +689,12 @@ internal static class OrderManager
         // Step 2: Read all orders
         var allOrders = s_dal.Order.ReadAll();
 
-        // Step 3: Filter orders that are in Open status
+        // Step 3: Filter orders that are selectable ("open for picking") according to project rules:
+        // - Delivered / RefusedByCustomer / Cancelled => order is closed => NOT pickable.
+        // - CustomerUnfound => delivery closed, order re-opens => pickable.
+        // - DeliveryFailed => delivery closed immediately, order stays open => pickable.
+        // - Active delivery (EndDeliveryTime == null) => order in progress => NOT pickable.
+        // - No delivery exists yet => pickable.
         var openOrders = allOrders.Where(order =>
         {
             var deliveries = s_dal.Delivery
@@ -732,8 +704,20 @@ internal static class OrderManager
 
             var lastDelivery = deliveries.LastOrDefault();
 
-            // Order is "open" if it has no delivery OR if the last delivery has no end time (in progress)
-            return lastDelivery == null || lastDelivery.EndDeliveryTime == null;
+            // never assigned yet
+            if (lastDelivery is null)
+                return true;
+
+            // currently being delivered
+            if (lastDelivery.EndDeliveryTime is null)
+                return false;
+
+            // delivery already closed: must have a status to decide
+            if (lastDelivery.Status is null)
+                return false;
+
+            // re-pickable outcomes only
+            return lastDelivery.Status.Value is DO.OrderStatus.CustomerUnfound or DO.OrderStatus.DeliveryFailed;
         });
 
         // Step 4: Filter by courier's max distance if required
@@ -793,14 +777,14 @@ internal static class OrderManager
     }
     private static double? CalculateActualRouteDistance(int courierId, int orderId)
     {
-        // Step 1: Get courier details to determine vehicle type
+        // Step1: Get courier details to determine vehicle type
         var courier = s_dal.Courier.ReadAll()
             .FirstOrDefault(c => c.Id == courierId);
 
         if (courier is null)
             return null;
 
-        // Step 2: Get order details to retrieve delivery coordinates
+        // Step2: Get order details to retrieve delivery coordinates
         var order = s_dal.Order.Read(orderId);
 
         if (order is null)
@@ -812,27 +796,9 @@ internal static class OrderManager
         if (courier.CourierType != DO.VehicleType.Bike && order.DriveDistanceKm.HasValue)
             return order.DriveDistanceKm.Value;
 
-        // Fallback: Calculate route distance using Tools method
-        double? companyLat = s_dal.Config.Latitude;
-        double? companyLon = s_dal.Config.Longitude;
-
-        if (companyLat is null || companyLon is null)
-            return null;
-
-        var routeDistance = Tools.GetRouteDistances(
-            companyLat.Value,
-            companyLon.Value,
-            order.Latitude,
-            order.Longitude);
-
-        if (courier.CourierType == DO.VehicleType.Bike)
-        {
-            return routeDistance?.WalkDistance;
-        }
-        else
-        {
-            return routeDistance?.DriveDistance;
-        }
+        // Per project requirement: do not call OSRM on selection/list flows.
+        // If distances were not cached during Add/Update, keep as null.
+        return null;
     }
 
     private static TimeSpan? CalculateActualDeliveryTime(int courierId, int orderId)

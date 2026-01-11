@@ -16,6 +16,12 @@
         <!-- OrderType Enum Collection for ComboBox binding -->
         <local:OrderTypeCollection x:Key="OrderTypeCollectionKey"/>
         
+        <!-- OrderStatus Collection for general use -->
+        <local:OrderStatusCollection x:Key="OrderStatusCollectionKey"/>
+        
+        <!-- CourierDeliveryStatus Collection for courier-specific delivery completion -->
+        <local:CourierDeliveryStatusCollection x:Key="CourierDeliveryStatusKey"/>
+        
         <!-- Converters for dynamic UI behavior -->
         <local:StatusToReadOnlyConverter x:Key="StatusToReadOnlyKey"/>
         <local:StatusToBackgroundConverter x:Key="StatusToBackgroundKey"/>
@@ -29,7 +35,6 @@
         <local:NullToVisibilityConverter x:Key="NullToVisibilityKey"/>
         
         <!-- ✅ NEW: BooleanToVisibilityConverter for IsCourierMode binding -->
-        <local:OrderStatusCollection x:Key="OrderStatusCollectionKey"/>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
     </Application.Resources>
 </Application>

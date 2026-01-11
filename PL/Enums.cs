@@ -56,3 +56,21 @@ internal class OrderTypeCollection : IEnumerable<BO.OrderType>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
+/// <summary>
+/// Collection class for valid courier delivery completion statuses.
+/// Restricts the ComboBox to only show statuses that couriers can set when finishing a delivery.
+/// Excludes non-terminal states (Open, InTreatment) and admin-only statuses (Cancelled).
+/// </summary>
+internal class CourierDeliveryStatusCollection : IEnumerable
+{
+    static readonly IEnumerable<BO.OrderStatus> s_enums = new List<BO.OrderStatus>()
+    {
+        BO.OrderStatus.Delivered,
+        BO.OrderStatus.CustomerUnfound,
+        BO.OrderStatus.RefusedByCustomer,
+        BO.OrderStatus.DeliveryFailed
+    };
+
+    public IEnumerator GetEnumerator() => s_enums.GetEnumerator();
+}
+

@@ -309,7 +309,7 @@
                 </Grid>
             </Border>
         </Grid>
-		
+
 
         <!-- Footer Section with Action Buttons -->
         <Grid Grid.Row="2" Margin="25,0,25,20">

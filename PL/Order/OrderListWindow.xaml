@@ -25,7 +25,7 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            
+
             <!-- Filter by Label -->
             <Label Grid.Column="0" 
                    Content="Filter by:" 
@@ -34,7 +34,7 @@
                    Foreground="#00809D"
                    FontWeight="SemiBold"
                    FontSize="14"/>
-            
+
             <!-- Status Filter ComboBox -->
             <ComboBox Grid.Column="1"
                       Name="cmbStatusFilter"
@@ -48,14 +48,13 @@
                       MaxDropDownHeight="200"
                       SelectionChanged="cmbStatusFilter_SelectionChanged">
                 <ComboBoxItem Content="All Orders" IsSelected="True"/>
-                <ComboBoxItem Content="Open"/>
-                <ComboBoxItem Content="In Treatment"/>
                 <ComboBoxItem Content="Delivered"/>
                 <ComboBoxItem Content="Cancelled"/>
+                <ComboBoxItem Content="Customer Unfound"/>
                 <ComboBoxItem Content="Refused By Customer"/>
                 <ComboBoxItem Content="Delivery Failed"/>
             </ComboBox>
-            
+
             <!-- Sort by Label -->
             <Label Grid.Column="3" 
                    Content="Sort by:" 
@@ -64,7 +63,7 @@
                    Foreground="#00809D"
                    FontWeight="SemiBold"
                    FontSize="14"/>
-            
+
             <!-- Sort by ComboBox -->
             <ComboBox Grid.Column="4"
                       ItemsSource="{Binding Source={StaticResource OrderInListSortByCollectionKey}}"
@@ -157,12 +156,6 @@
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding OrderStatus}" Value="Open">
-                                                        <Setter Property="Background" Value="#17A2B8"/>
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding OrderStatus}" Value="InTreatment">
-                                                        <Setter Property="Background" Value="#007BFF"/>
-                                                    </DataTrigger>
                                                     <DataTrigger Binding="{Binding OrderStatus}" Value="Delivered">
                                                         <Setter Property="Background" Value="#28A745"/>
                                                     </DataTrigger>
@@ -181,7 +174,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                        <TextBlock Text="{Binding OrderStatus}" 
+                                        <TextBlock Text="{Binding OrderStatus}" 
                                                    Foreground="White"
                                                    FontWeight="SemiBold"
                                                    TextAlignment="Center"/>

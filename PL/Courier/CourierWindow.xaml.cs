@@ -122,13 +122,13 @@ namespace PL.Courier
         public CourierWindow(int id = 0, int requesterId = 0, bool isCourierMode = false)
         {
             _courierId = id;
-            
+
             // ✅ Auto-determine requesterId: if Update mode and no requesterId provided, use courier's own ID
             _requesterId = (id != 0 && requesterId == 0) ? id : requesterId;
-            
+
             // ✅ Set courier mode flag
             IsCourierMode = isCourierMode;
-            
+
             InitializeComponent();
 
             // ✅ Configure UI visibility based on mode
@@ -140,7 +140,7 @@ namespace PL.Courier
                 // Add Mode
                 ButtonText = "✓ Add Courier";
                 IdTooltip = "Enter a unique ID for the courier";
-                
+
                 CurrentCourier = new BO.Courier
                 {
                     Id = 0,
@@ -154,7 +154,7 @@ namespace PL.Courier
                 // Update Mode
                 ButtonText = "✓ Update Courier";
                 IdTooltip = "ID cannot be changed";
-                
+
                 // Update Mode - Get courier from BL
                 try
                 {
@@ -167,7 +167,7 @@ namespace PL.Courier
                         Close();
                         return;
                     }
-                    
+
                     passwordBox.Password = CurrentCourier.Password ?? string.Empty;
                     passwordTextBox.Text = CurrentCourier.Password ?? string.Empty;
 
@@ -200,7 +200,7 @@ namespace PL.Courier
                 // ✅ Courier Mode: Show courier-specific operational buttons
                 btnHistory.Visibility = Visibility.Visible;
                 btnPickOrder.Visibility = Visibility.Visible;
-                
+
                 // Note: Finish Delivery section visibility is handled by BooleanToVisibilityConverter
                 // binding to IsCourierMode in XAML
             }
@@ -220,7 +220,7 @@ namespace PL.Courier
         {
             Dispatcher.Invoke(() =>
             {
-                if (CurrentCourier?.Id is int id && id !=0)
+                if (CurrentCourier?.Id is int id && id != 0)
                 {
                     try
                     {
@@ -303,7 +303,7 @@ namespace PL.Courier
                 PasswordBoxVisibility = Visibility.Visible;
                 PasswordTextBoxVisibility = Visibility.Collapsed;
                 eyeIcon.Text = "👁"; // Regular eye
-                
+
                 // Sync password back to PasswordBox
                 passwordBox.Password = passwordTextBox.Text;
                 passwordBox.Focus();

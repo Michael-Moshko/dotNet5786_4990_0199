@@ -500,12 +500,12 @@
                             <!-- ✅ Finish Delivery Section (Only visible in Courier Mode) -->
                             <StackPanel Margin="0,20,0,0"
                                         Visibility="{Binding IsCourierMode, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                
+
                                 <!-- Separator Line -->
                                 <Border Height="2" 
                                         Background="#FFE4B5" 
                                         Margin="0,0,0,15"/>
-                                
+
                                 <TextBlock Text="🏁 Finish Delivery" 
                                            FontSize="15"
                                            FontWeight="Bold"
@@ -518,7 +518,7 @@
                                            Foreground="#00809D"
                                            FontWeight="Medium"
                                            Margin="0,0,0,6"/>
-                                
+
                                 <!-- Delivery Status ComboBox -->
                                 <ComboBox x:Name="cmbDeliveryStatus"
                                           ItemsSource="{Binding Source={StaticResource OrderStatusCollectionKey}}"

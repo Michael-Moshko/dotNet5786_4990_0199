@@ -24,11 +24,11 @@ namespace PL.Order
         public OrderListWindow(int requesterId)
         {
             _requesterId = requesterId;
-            
+
             InitializeComponent();
-            
+
             OrderSortBy = BO.OrderInListSortBy.OrderId;
-            
+
             UpdateOrderList();
 
             s_bl.Order.AddObserver(OrderListObserver);
@@ -90,11 +90,6 @@ namespace PL.Order
                     sortBy: OrderSortBy);
 
                 OrderList = orders;
-
-                if (dgOrders != null)
-                {
-                    dgOrders.ItemsSource = OrderList;
-                }
             }
             catch (BO.BlInvalidActionException ex)
             {
@@ -119,10 +114,9 @@ namespace PL.Order
 
                 OrderStatusFilter = content switch
                 {
-                    "Open" => BO.OrderStatus.Open,
-                    "In Treatment" => BO.OrderStatus.InTreatment,
                     "Delivered" => BO.OrderStatus.Delivered,
                     "Cancelled" => BO.OrderStatus.Cancelled,
+                    "Customer Unfound" => BO.OrderStatus.CustomerUnfound,
                     "Refused By Customer" => BO.OrderStatus.RefusedByCustomer,
                     "Delivery Failed" => BO.OrderStatus.DeliveryFailed,
                     _ => null

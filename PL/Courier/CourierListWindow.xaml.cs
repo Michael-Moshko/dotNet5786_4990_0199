@@ -83,11 +83,6 @@ namespace PL.Courier
                 };
 
                 CourierList = s_bl.Courier.GetAllCouriers(_requesterId, isActive, null);
-                
-                if (CourierListView != null)
-                {
-                    CourierListView.ItemsSource = CourierList;
-                }
             }
             catch (BO.BlInvalidActionException ex)
             {
