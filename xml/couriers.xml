@@ -23,28 +23,6 @@
     <IsActive>true</IsActive>
   </Courier>
   <Courier>
-    <Id>277002150</Id>
-    <Password>G9w@b2Nf6YuH</Password>
-    <FullName>Michael Mizrahi</FullName>
-    <PhoneNumber>053-3456789</PhoneNumber>
-    <Email>michael.mizrahi@yahoo.com</Email>
-    <CourierType>Bike</CourierType>
-    <StartWorkTime>2021-10-31T10:36:17.0717314</StartWorkTime>
-    <MaxDistance>10</MaxDistance>
-    <IsActive>true</IsActive>
-  </Courier>
-  <Courier>
-    <Id>262184576</Id>
-    <Password>kL3$zV7pQ5tA</Password>
-    <FullName>Rachel Biton</FullName>
-    <PhoneNumber>054-4567890</PhoneNumber>
-    <Email>rachel.biton@gmail.com</Email>
-    <CourierType>Bike</CourierType>
-    <StartWorkTime>2025-07-27T10:34:09.3963248</StartWorkTime>
-    <MaxDistance>10</MaxDistance>
-    <IsActive>true</IsActive>
-  </Courier>
-  <Courier>
     <Id>231405301</Id>
     <Password>R2p%h8Jm4XsC</Password>
     <FullName>Daniel Peretz</FullName>
@@ -56,17 +34,6 @@
     <IsActive>false</IsActive>
   </Courier>
   <Courier>
-    <Id>386751006</Id>
-    <Password>yB6^nW1gT9qF</Password>
-    <FullName>Yael Azulay</FullName>
-    <PhoneNumber>056-6789012</PhoneNumber>
-    <Email>yael.azulay@gmail.com</Email>
-    <CourierType>Bike</CourierType>
-    <StartWorkTime>2023-10-20T17:13:06.7810385</StartWorkTime>
-    <MaxDistance>10</MaxDistance>
-    <IsActive>true</IsActive>
-  </Courier>
-  <Courier>
     <Id>372715887</Id>
     <Password>Z5u&amp;v3Kc8LpM</Password>
     <FullName>Jonathan Benami</FullName>
@@ -76,17 +43,6 @@
     <StartWorkTime>2024-03-27T01:56:39.1464946</StartWorkTime>
     <MaxDistance>70</MaxDistance>
     <IsActive>false</IsActive>
-  </Courier>
-  <Courier>
-    <Id>323700757</Id>
-    <Password>qH1*eR7tY4wS</Password>
-    <FullName>Noa Shimon</FullName>
-    <PhoneNumber>058-8901234</PhoneNumber>
-    <Email>noa.shimon@gmail.com</Email>
-    <CourierType>Bike</CourierType>
-    <StartWorkTime>2021-08-27T12:36:29.3652026</StartWorkTime>
-    <MaxDistance>10</MaxDistance>
-    <IsActive>true</IsActive>
   </Courier>
   <Courier>
     <Id>215407552</Id>
@@ -144,28 +100,6 @@
     <IsActive>true</IsActive>
   </Courier>
   <Courier>
-    <Id>253358603</Id>
-    <Password>aL3$zV7pQ5tB</Password>
-    <FullName>Yaakov Rahamim</FullName>
-    <PhoneNumber>055-5566778</PhoneNumber>
-    <Email>yaakov.rahamim@gmail.com</Email>
-    <CourierType>Bike</CourierType>
-    <StartWorkTime>2023-04-23T14:44:03.1995496</StartWorkTime>
-    <MaxDistance>10</MaxDistance>
-    <IsActive>true</IsActive>
-  </Courier>
-  <Courier>
-    <Id>274599262</Id>
-    <Password>X2p^h8Jm4KsC</Password>
-    <FullName>Eden Avraham</FullName>
-    <PhoneNumber>056-6677889</PhoneNumber>
-    <Email>eden.avraham@yahoo.com</Email>
-    <CourierType>Motorcycle</CourierType>
-    <StartWorkTime>2024-05-24T03:55:35.8640619</StartWorkTime>
-    <MaxDistance>40</MaxDistance>
-    <IsActive>true</IsActive>
-  </Courier>
-  <Courier>
     <Id>358649234</Id>
     <Password>bB6&amp;nW1gT9qD</Password>
     <FullName>Amir Elkayam</FullName>
@@ -175,28 +109,6 @@
     <StartWorkTime>2023-05-26T15:33:54.4513363</StartWorkTime>
     <MaxDistance>10</MaxDistance>
     <IsActive>false</IsActive>
-  </Courier>
-  <Courier>
-    <Id>396587146</Id>
-    <Password>Y5u*v3Kc8LpN</Password>
-    <FullName>Tali Rosen</FullName>
-    <PhoneNumber>058-8899001</PhoneNumber>
-    <Email>tali.rosen@outlook.com</Email>
-    <CourierType>Motorcycle</CourierType>
-    <StartWorkTime>2023-10-09T22:00:01.3359431</StartWorkTime>
-    <MaxDistance>40</MaxDistance>
-    <IsActive>true</IsActive>
-  </Courier>
-  <Courier>
-    <Id>381164452</Id>
-    <Password>rH1!eR7tY4wG</Password>
-    <FullName>Yonatan Alon</FullName>
-    <PhoneNumber>059-9900112</PhoneNumber>
-    <Email>yonatan.alon@gmail.com</Email>
-    <CourierType>Bike</CourierType>
-    <StartWorkTime>2022-10-30T09:48:55.74947</StartWorkTime>
-    <MaxDistance>10</MaxDistance>
-    <IsActive>true</IsActive>
   </Courier>
   <Courier>
     <Id>215806512</Id>
@@ -219,5 +131,93 @@
     <StartWorkTime>2023-03-18T07:20:44.7380535</StartWorkTime>
     <MaxDistance>10</MaxDistance>
     <IsActive>true</IsActive>
+  </Courier>
+  <Courier>
+    <Id>277002150</Id>
+    <Password>G9w@b2Nf6YuH</Password>
+    <FullName>Michael Mizrahi</FullName>
+    <PhoneNumber>053-3456789</PhoneNumber>
+    <Email>michael.mizrahi@yahoo.com</Email>
+    <CourierType>Bike</CourierType>
+    <StartWorkTime>2021-10-31T10:36:17.0717314</StartWorkTime>
+    <MaxDistance>10</MaxDistance>
+    <IsActive>false</IsActive>
+  </Courier>
+  <Courier>
+    <Id>381164452</Id>
+    <Password>rH1!eR7tY4wG</Password>
+    <FullName>Yonatan Alon</FullName>
+    <PhoneNumber>059-9900112</PhoneNumber>
+    <Email>yonatan.alon@gmail.com</Email>
+    <CourierType>Bike</CourierType>
+    <StartWorkTime>2022-10-30T09:48:55.74947</StartWorkTime>
+    <MaxDistance>10</MaxDistance>
+    <IsActive>false</IsActive>
+  </Courier>
+  <Courier>
+    <Id>262184576</Id>
+    <Password>kL3$zV7pQ5tA</Password>
+    <FullName>Rachel Biton</FullName>
+    <PhoneNumber>054-4567890</PhoneNumber>
+    <Email>rachel.biton@gmail.com</Email>
+    <CourierType>Bike</CourierType>
+    <StartWorkTime>2025-07-27T10:34:09.3963248</StartWorkTime>
+    <MaxDistance>10</MaxDistance>
+    <IsActive>false</IsActive>
+  </Courier>
+  <Courier>
+    <Id>386751006</Id>
+    <Password>yB6^nW1gT9qF</Password>
+    <FullName>Yael Azulay</FullName>
+    <PhoneNumber>056-6789012</PhoneNumber>
+    <Email>yael.azulay@gmail.com</Email>
+    <CourierType>Bike</CourierType>
+    <StartWorkTime>2023-10-20T17:13:06.7810385</StartWorkTime>
+    <MaxDistance>10</MaxDistance>
+    <IsActive>false</IsActive>
+  </Courier>
+  <Courier>
+    <Id>323700757</Id>
+    <Password>qH1*eR7tY4wS</Password>
+    <FullName>Noa Shimon</FullName>
+    <PhoneNumber>058-8901234</PhoneNumber>
+    <Email>noa.shimon@gmail.com</Email>
+    <CourierType>Bike</CourierType>
+    <StartWorkTime>2021-08-27T12:36:29.3652026</StartWorkTime>
+    <MaxDistance>10</MaxDistance>
+    <IsActive>false</IsActive>
+  </Courier>
+  <Courier>
+    <Id>253358603</Id>
+    <Password>aL3$zV7pQ5tB</Password>
+    <FullName>Yaakov Rahamim</FullName>
+    <PhoneNumber>055-5566778</PhoneNumber>
+    <Email>yaakov.rahamim@gmail.com</Email>
+    <CourierType>Bike</CourierType>
+    <StartWorkTime>2023-04-23T14:44:03.1995496</StartWorkTime>
+    <MaxDistance>10</MaxDistance>
+    <IsActive>false</IsActive>
+  </Courier>
+  <Courier>
+    <Id>274599262</Id>
+    <Password>X2p^h8Jm4KsC</Password>
+    <FullName>Eden Avraham</FullName>
+    <PhoneNumber>056-6677889</PhoneNumber>
+    <Email>eden.avraham@yahoo.com</Email>
+    <CourierType>Motorcycle</CourierType>
+    <StartWorkTime>2024-05-24T03:55:35.8640619</StartWorkTime>
+    <MaxDistance>40</MaxDistance>
+    <IsActive>false</IsActive>
+  </Courier>
+  <Courier>
+    <Id>396587146</Id>
+    <Password>Y5u*v3Kc8LpN</Password>
+    <FullName>Tali Rosen</FullName>
+    <PhoneNumber>058-8899001</PhoneNumber>
+    <Email>tali.rosen@outlook.com</Email>
+    <CourierType>Motorcycle</CourierType>
+    <StartWorkTime>2023-10-09T22:00:01.3359431</StartWorkTime>
+    <MaxDistance>40</MaxDistance>
+    <IsActive>false</IsActive>
   </Courier>
 </ArrayOfCourier>

@@ -6,6 +6,7 @@ public interface IAdmin
     void InitializeDB(); //stage 4
     DateTime GetClock(); //stage 4
     void ForwardClock(BO.TimeUnit unit);//stage 4
+    void ResetClock(); // sets system clock to current real time (DateTime.Now) and notifies clock observers
     BO.Config GetConfig(); //stage 4
     void SetConfig(BO.Config configuration); //stage 4
 

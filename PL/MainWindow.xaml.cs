@@ -274,5 +274,17 @@ namespace PL
                 Mouse.OverrideCursor = null;
             }
         }
+
+        private void BtnResetClock_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                s_bl.Admin.ResetClock();
+            }
+            catch (Exception ex)
+            {
+                UiMessages.Error(ex, "We couldn't reset the clock.", "Reset clock failed");
+            }
+        }
     }
 }
