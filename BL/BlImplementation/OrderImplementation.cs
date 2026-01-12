@@ -53,23 +53,39 @@ internal class OrderImplementation : IOrder
     public Order GetOrderDetails(int orderId, int requesterId)
         => OrderManager.GetOrderDetails(orderId, requesterId);
 
-    public void UpdateOrderDetails(Order order, int requesterId)
-        => OrderManager.UpdateOrderDetails(order, requesterId);
+    public void UpdateOrderDetails(Order order, int requesterId) {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        OrderManager.UpdateOrderDetails(order, requesterId);
+        }
 
     public void CancelOrder(int orderId, int requesterId)
-        => OrderManager.CancelOrder(orderId, requesterId);
+    {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        OrderManager.CancelOrder(orderId, requesterId);
+    }
 
     public void DeleteOrder(int orderId, int requesterId)
-        => OrderManager.DeleteOrder(orderId, requesterId);
+    { AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        OrderManager.DeleteOrder(orderId, requesterId);
+    }
 
     public void AddOrder(Order order, int requesterId)
-        => OrderManager.AddOrder(order, requesterId);
+    {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        OrderManager.AddOrder(order, requesterId);
+    }
 
     public void CompleteOrderHandling(int requesterId, int courierId, int deliveryId)
-        => OrderManager.CompleteDelivery(courierId, deliveryId);
+    {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        OrderManager.CompleteDelivery(courierId, deliveryId);
+    }
 
     public void ChooseOrderForTreatment(int requesterId, int courierId, int orderId)
-        => OrderManager.ChooseOrderForTreatment(requesterId, courierId, orderId);
+    {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        OrderManager.ChooseOrderForTreatment(requesterId, courierId, orderId);
+    }
 
     public IEnumerable<ClosedDeliveryInList> GetClosedDeliveriesList(
         int requesterId,
@@ -139,7 +155,10 @@ internal class OrderImplementation : IOrder
     }
 
     public void FinishDeliveryWithStatus(int courierId, int deliveryId, DO.OrderStatus status)
-        => OrderManager.FinishDeliveryWithStatus(courierId, deliveryId, status);
+    {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        OrderManager.FinishDeliveryWithStatus(courierId, deliveryId, status);
+    }
 
     #region Stage 5
     public void AddObserver(Action listObserver) =>
@@ -151,4 +170,16 @@ internal class OrderImplementation : IOrder
     public void RemoveObserver(int id, Action observer) =>
         OrderManager.Observers.RemoveObserver(id, observer); //stage 5
     #endregion Stage 5
+
+    public async Task AddOrderAsync(Order order, int requesterId)
+    { AdminManager.ThrowOnSimulatorIsRunning();  //stage 7}
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        await OrderManager.AddOrderAsync(order, requesterId);
+    }
+
+    public async Task UpdateOrderDetailsAsync(Order order, int requesterId)
+    {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        await OrderManager.UpdateOrderDetailsAsync(order, requesterId);
+    }
 }

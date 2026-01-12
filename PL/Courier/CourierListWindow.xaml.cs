@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using PL.Helpers; //stage7
 
 namespace PL.Courier
 {
@@ -17,7 +18,7 @@ namespace PL.Courier
         private int _requesterId;
 
         public BO.CourierInList? SelectedCourier { get; set; }
-        
+
         /// <summary>
         /// Constructor for CourierListWindow
         /// </summary>
@@ -25,7 +26,7 @@ namespace PL.Courier
         public CourierListWindow(int requesterId)
         {
             _requesterId = requesterId;
-            
+
             InitializeComponent();
             UpdateCourierList();
 
@@ -39,7 +40,7 @@ namespace PL.Courier
         }
 
         public static readonly DependencyProperty CourierFilterProperty =
-            DependencyProperty.Register("CourierFilter", typeof(BO.CourierFilterBy), typeof(CourierListWindow), 
+            DependencyProperty.Register("CourierFilter", typeof(BO.CourierFilterBy), typeof(CourierListWindow),
                 new PropertyMetadata(BO.CourierFilterBy.AllCouriers, OnCourierFilterChanged));
 
         private static void OnCourierFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -99,12 +100,22 @@ namespace PL.Courier
             }
         }
 
+        private readonly ObserverMutex _courierListMutex = new(); //stage7
+
         private void CourierListObserver()
         {
-            Dispatcher.Invoke(() =>
+            #region Stage7 (for multithreading)
+            if (_courierListMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            _ = Dispatcher.BeginInvoke(async () =>
             {
                 UpdateCourierList();
+
+                if (await _courierListMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    CourierListObserver();
             });
+            #endregion Stage7 (for multithreading)
         }
 
         protected override void OnClosed(EventArgs e)
@@ -169,7 +180,7 @@ namespace PL.Courier
                     "Something went wrong. Please try again.",
                     "Couriers");
             }
-        }    
+        }
 
         private void ListViewItem_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
@@ -206,7 +217,7 @@ namespace PL.Courier
             {
                 if (current is T ancestor)
                     return ancestor;
-                
+
                 current = VisualTreeHelper.GetParent(current);
             }
             return null;

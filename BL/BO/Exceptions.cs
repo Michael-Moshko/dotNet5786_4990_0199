@@ -24,6 +24,28 @@ public class BlDoesNotExistException : Exception
 }
 
 /// <summary>
+/// Exception thrown when an operation is attempted with invalid performance settings or state while the simulator is running.
+/// </summary>
+[Serializable]
+public class BlInvalidPerformanceWhileSimulatorRunningException : Exception
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BlInvalidPerformanceWhileSimulatorRunningException"/> class with a specified error message.
+    /// </summary>
+    /// <param name="message">The message that describes the error.</param>
+    public BlInvalidPerformanceWhileSimulatorRunningException(string? message) : base(message) { }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BlInvalidPerformanceWhileSimulatorRunningException"/> class with a specified error message
+    /// and a reference to the inner exception.
+    /// </summary>
+    /// <param name="message">The message that describes the error.</param>
+    /// <param name="innerException">The exception that is the cause of the current exception.</param>
+    public BlInvalidPerformanceWhileSimulatorRunningException(string message, Exception innerException)
+        : base(message, innerException) { }
+}
+
+/// <summary>
 /// Exception thrown when attempting to create an entity that already exists in the business logic layer.
 /// </summary>
 [Serializable]

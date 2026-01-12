@@ -1,9 +1,10 @@
 ﻿namespace Dal;
 using DalApi;
 using DO;
-using System.Xml.Linq;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using System.Xml.Linq;
 
 //I used copilot for the readAll and create methods
 
@@ -18,6 +19,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="item">The delivery entity to create</param>
     /// <exception cref="DalAlreadyExistsException">Thrown when a delivery with the same ID already exists</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Create(Delivery item)
     {
         // Auto-generate ID if it's 0
@@ -38,6 +40,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="id">The ID of the delivery to delete</param>
     /// <exception cref="DalDoesNotFoundException">Thrown when no delivery with the specified ID exists</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Delete(int id)
     {
         List<Delivery> deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
@@ -49,6 +52,7 @@ internal class DeliveryImplementation : IDelivery
     /// <summary>
     /// Deletes all delivery records from the XML data store.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void DeleteAll()
     {
         XMLTools.SaveListToXMLSerializer(new List<Delivery>(), Config.s_deliveries_xml);
@@ -59,6 +63,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="id">The ID of the delivery to retrieve</param>
     /// <returns>The delivery entity if found; otherwise null</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public Delivery? Read(int id)
     {
         List<Delivery> deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
@@ -70,6 +75,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="filter">A predicate to filter deliveries</param>
     /// <returns>The first matching delivery entity if found; otherwise null</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public Delivery? Read(Func<Delivery, bool> filter)
     {
         List<Delivery> deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
@@ -81,6 +87,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="filter">Optional predicate to filter deliveries. If null, returns all deliveries</param>
     /// <returns>An enumerable collection of matching delivery entities</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? filter = null)
     {
         List<Delivery> deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
@@ -92,6 +99,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="item">The delivery entity with updated values</param>
     /// <exception cref="DalDoesNotFoundException">Thrown when no delivery with the specified ID exists</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Update(Delivery item)
     {
         List<Delivery> deliveries = XMLTools.LoadListFromXMLSerializer<Delivery>(Config.s_deliveries_xml);
@@ -107,6 +115,7 @@ internal class DeliveryImplementation : IDelivery
     /// <param name="s">The XElement containing delivery data</param>
     /// <returns>A fully populated Delivery entity</returns>
     /// <exception cref="FormatExceptions">Thrown when the ID cannot be converted</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     static Delivery getDelivery(XElement s)
     {
         return new DO.Delivery()

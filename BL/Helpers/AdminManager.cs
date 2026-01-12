@@ -37,12 +37,11 @@ internal static class AdminManager //stage 4
         // - (students become not active after 5 years etc.)
 
         //TO_DO: //stage 4
-        CourierManager.DeactivateInactiveCouriers(); //stage 4. to be removed in stage 7 and replaced as below
-        
+        //CourierManager.DeactivateInactiveCouriers(); //stage 4. to be removed in stage 7 and replaced as below
+
         //TO_DO: //stage 7
-        //if (_periodicTask is null || _periodicTask.IsCompleted) //stage 7
-        //    _periodicTask = Task.Run(() => StudentManager.PeriodicStudentsUpdates(oldClock, newClock));
-        //...
+        _ = Task.Run(() => CourierManager.DeactivateInactiveCouriers());
+
 
         //Calling all the observers of clock update
         ClockUpdatedObservers?.Invoke(); //prepared for stage 5
@@ -182,11 +181,11 @@ internal static class AdminManager //stage 4
     private static volatile bool s_stop = false;
 
     [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
-    /*public static void ThrowOnSimulatorIsRunning()
+    public static void ThrowOnSimulatorIsRunning()
     {
         if (s_thread is not null)
-            throw new BO.BLTemporaryNotAvailableException("Cannot perform the operation since Simulator is running");
-    }*/
+            throw new BO.BlInvalidPerformanceWhileSimulatorRunningException("Cannot perform the operation since Simulator is running");
+    }
 
     /*[MethodImpl(MethodImplOptions.Synchronized)] //stage 7   */                                              
     internal static void Start(int interval)
@@ -227,6 +226,7 @@ internal static class AdminManager //stage 4
                 _simulateTask = Task.Run(() => StudentManager.SimulateCourseRegistrationAndGrade());
             */
             //etc...
+            _ = Task.Run(() => CourierManager.DeactivateInactiveCouriers());
 
             try
             {

@@ -3,6 +3,7 @@ using DalApi;
 using DO;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 /// <summary>
 /// Implementation of the IDelivery interface for managing deliveries.
@@ -16,6 +17,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="item">The new delivery to add</param>
     /// <exception cref="DuplicateWaitObjectException">Thrown if a delivery with the same Id already exists</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Create(Delivery item)
     {
         // Auto-generate ID if it's 0
@@ -38,6 +40,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="id">The Id of the delivery to delete</param>
     /// <exception cref="KeyNotFoundException">Thrown if the list is null or the delivery is not found</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Delete(int id)
     {
         // If the list is null, throw an exception
@@ -61,6 +64,7 @@ internal class DeliveryImplementation : IDelivery
     /// <summary>
     /// Deletes all deliveries from the DataSource.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void DeleteAll()
     {
         // Clear the list if it exists
@@ -73,6 +77,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="id">The Id of the delivery to read</param>
     /// <returns>The delivery if found; otherwise, null</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public Delivery? Read(int id)
     {
         return DataSource.s_Deliveries?.FirstOrDefault(delivery => delivery.Id == id);
@@ -83,6 +88,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="filter">A function that defines the filter criteria</param>
     /// <returns>The first delivery that matches the filter; otherwise, null</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public Delivery? Read(Func<Delivery, bool> filter)
     {
         if (DataSource.s_Deliveries == null)
@@ -96,6 +102,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="filter">Optional predicate to filter the deliveries. If null, returns all deliveries.</param>
     /// <returns>An enumerable collection of deliveries that match the filter condition</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public IEnumerable<Delivery> ReadAll(Func<Delivery, bool>? filter = null)
     => filter != null
             ? from item in DataSource.s_Deliveries
@@ -109,6 +116,7 @@ internal class DeliveryImplementation : IDelivery
     /// </summary>
     /// <param name="item">The delivery object with updated information</param>
     /// <exception cref="KeyNotFoundException">Thrown if the delivery is not found in the list</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Update(Delivery item)
     {
         if (DataSource.s_Deliveries == null)

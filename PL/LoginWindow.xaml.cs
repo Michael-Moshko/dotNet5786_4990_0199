@@ -123,6 +123,9 @@ namespace PL
                 // BL decides whether it's Manager or Courier (or throws)
                 string userType = s_bl.Courier.TryToEnterTheSystem(userId, password);
 
+                // Success => clear fields for next login attempt
+                ClearLoginFields();
+
                 if (string.Equals(userType, "Manager", StringComparison.OrdinalIgnoreCase))
                 {
                     // Requirement: only one manager can be connected
@@ -168,6 +171,26 @@ namespace PL
                     "Sign in failed. Please check your User ID and password and try again.",
                     "Sign in failed");
             }
+        }
+
+        private void ClearLoginFields()
+        {
+            UserIdText = string.Empty;
+            PasswordText = string.Empty;
+
+            // clear UI controls
+            if (txtUserId != null) txtUserId.Text = string.Empty;
+            if (pwdBox != null) pwdBox.Password = string.Empty;
+            if (txtPassword != null) txtPassword.Text = string.Empty;
+
+            // always go back to masked mode
+            _isPasswordVisible = false;
+            PasswordBoxVisibility = Visibility.Visible;
+            PasswordTextBoxVisibility = Visibility.Collapsed;
+            if (eyeIcon != null) eyeIcon.Text = "👁";
+
+            // focus ID field for convenience
+            txtUserId?.Focus();
         }
 
         private static void BringToFront(Window window)

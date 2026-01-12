@@ -113,7 +113,7 @@ public class StatusToIsEnabledConverter : IValueConverter
             if (buttonText.Contains("Update"))
             {
                 return false;
-            }      
+            }
         }
         return true;
     }
@@ -156,7 +156,7 @@ public class NullToVisibilityConverter : IValueConverter
         {
             return Visibility.Collapsed;
         }
-        
+
         // If value exists, make the element visible
         return Visibility.Visible;
     }
@@ -167,26 +167,34 @@ public class NullToVisibilityConverter : IValueConverter
     }
 }
 
-/// <summary>
-/// Converts OrderStatus to boolean for Cancel button enablement.
-/// Returns true if order can be cancelled (Open or InTreatment), false otherwise.
-/// Prevents cancelling already closed orders (Delivered, Cancelled, etc.).
-/// </summary>
-public class OrderStatusToCancelButtonConverter : IValueConverter
+public class BoolToStartStopTextConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value is BO.OrderStatus status)
-        {
-            // Enable only for Open and InTreatment statuses
-            return status == BO.OrderStatus.Open || status == BO.OrderStatus.InTreatment;
-        }
-        
-        return false;
+        var running = value is bool b && b;
+        return running ? "? Stop Simulator" : "? Start Simulator";
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        throw new NotImplementedException("ConvertBack is not supported for OrderStatusToCancelButtonConverter");
+        // optional: allow binding back from text, not needed
+        throw new NotImplementedException();
+    }
+}
+
+public class InverseBooleanConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is bool b)
+            return !b;
+        return true;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is bool b)
+            return !b;
+        return false;
     }
 }

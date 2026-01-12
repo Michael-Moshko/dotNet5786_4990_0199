@@ -1,9 +1,10 @@
 ﻿namespace Dal;
 using DalApi;
 using DO;
-using System.Xml.Linq;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using System.Xml.Linq;
 
 //I used copilot for the readAll and create methods
 
@@ -18,6 +19,7 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="item">The order to create.</param>
     /// <exception cref="DalAlreadyExistsException">Thrown when an order with the same ID already exists.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Create(Order item)
     {
             DO.Order newOrder = new()
@@ -49,6 +51,7 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="id">The ID of the order to delete.</param>
     /// <exception cref="DalDoesNotFoundException">Thrown when the order with the specified ID does not exist.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Delete(int id)
     {
         List<Order> Orders = XMLTools.LoadListFromXMLSerializer<Order>(Config.s_orders_xml);
@@ -60,6 +63,7 @@ internal class OrderImplementation : IOrder
     /// <summary>
     /// Deletes all orders from the XML storage.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void DeleteAll()
     {
         XMLTools.SaveListToXMLSerializer(new List<Order>(), Config.s_orders_xml);
@@ -70,6 +74,7 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="id">The ID of the order to retrieve.</param>
     /// <returns>The order if found; otherwise, null.</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public Order? Read(int id)
     {
         XElement? orderElem =
@@ -82,6 +87,7 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="filter">The filter predicate to apply.</param>
     /// <returns>The first matching order if found; otherwise, null.</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public Order? Read(Func<Order, bool> filter)
     {
         return XMLTools.LoadListFromXMLElement(Config.s_orders_xml).Elements()
@@ -93,6 +99,7 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="filter">Optional filter predicate. If null, returns all orders.</param>
     /// <returns>An enumerable collection of orders matching the filter.</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public IEnumerable<Order> ReadAll(Func<Order, bool>? filter = null)
     {
         return XMLTools.LoadListFromXMLElement(Config.s_orders_xml).Elements()
@@ -105,6 +112,7 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="item">The order with updated values.</param>
     /// <exception cref="DalDoesNotFoundException">Thrown when the order with the specified ID does not exist.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Update(Order item)
     {
         List<Order> Orders = XMLTools.LoadListFromXMLSerializer<Order>(Config.s_orders_xml);
@@ -120,6 +128,7 @@ internal class OrderImplementation : IOrder
     /// <param name="s">The XElement representing an order.</param>
     /// <returns>The parsed Order object.</returns>
     /// <exception cref="FormatExceptions">Thrown when the ID element cannot be converted.</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     static Order getOrder(XElement s)
     {
         return new DO.Order()

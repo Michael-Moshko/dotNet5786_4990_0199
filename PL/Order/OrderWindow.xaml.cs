@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using PL.Helpers; //stage7
 
 namespace PL.Order
 {
@@ -178,7 +179,7 @@ namespace PL.Order
 
                 double companyLat = 31.7683;
                 double companyLon = 35.2137;
-                var companyCoords = await Helpers.Tools.GetCoordinatesFromAddressAsync(companyAddress);
+                var companyCoords = await global::Helpers.Tools.GetCoordinatesFromAddressAsync(companyAddress);
                 if (companyCoords.HasValue)
                 {
                     companyLat = companyCoords.Value.Latitude;
@@ -190,7 +191,7 @@ namespace PL.Order
                 double orderLon = CurrentOrder.Longitude != 0 ? CurrentOrder.Longitude : companyLon;
                 string orderAddress = string.IsNullOrWhiteSpace(CurrentOrder.Address) ? "(No order address)" : CurrentOrder.Address;
 
-                string html = Helpers.Tools.GenerateMapHtml(
+                string html = global::Helpers.Tools.GenerateMapHtml(
                   companyLat, companyLon, companyAddress,
                   orderLat, orderLon, orderAddress);
 
@@ -207,9 +208,14 @@ namespace PL.Order
         /// <summary>
         /// Observer method invoked by BL when order changes
         /// </summary>
-        private void OrderObserver()
+        private readonly ObserverMutex _orderObserverMutex = new(); //stage7
+        private void OrderObserver()
         {
-            Dispatcher.Invoke(() =>
+            #region Stage7 (for multithreading)
+            if (_orderObserverMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            _ = Dispatcher.BeginInvoke(async () =>
             {
                 if (CurrentOrder?.OrderId is int id && id != 0)
                 {
@@ -223,7 +229,11 @@ namespace PL.Order
                         Close();
                     }
                 }
+
+                if (await _orderObserverMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    OrderObserver();
             });
+            #endregion Stage7 (for multithreading)
         }
 
         /// <summary>
@@ -250,13 +260,13 @@ namespace PL.Order
                 if (ButtonText.Contains("Add"))
                 {
                     // BL will validate, calculate coordinates from address using API, and save
-                    s_bl.Order.AddOrder(CurrentOrder, _requesterId);
+                    await s_bl.Order.AddOrderAsync(CurrentOrder, _requesterId);
                     UiMessages.Info("The order was added.", "Order");
                 }
                 else
                 {
                     // BL will validate, detect address changes, recalculate coordinates if needed, and update
-                    s_bl.Order.UpdateOrderDetails(CurrentOrder, _requesterId);
+                    await s_bl.Order.UpdateOrderDetailsAsync(CurrentOrder, _requesterId);
                     UiMessages.Info("The order was updated.", "Order");
                 }
 

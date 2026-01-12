@@ -16,10 +16,7 @@ public class OrderStatusCollection : IEnumerable
 
     public OrderStatusCollection()
     {
-        _statuses = Enum.GetValues(typeof(OrderStatus))
-            .Cast<OrderStatus>()
-            .Where(s => s != OrderStatus.Cancelled)
-            .ToList();
+        _statuses = Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>().ToList();
     }
 
     public IEnumerator GetEnumerator() => _statuses.GetEnumerator();

@@ -2,538 +2,133 @@
 <ArrayOfOrder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Order>
     <Id>100</Id>
-    <OrderTime>2026-01-07T14:02:31.1887075</OrderTime>
-    <Latitude>31.7872</Latitude>
-    <Longitude>35.2155</Longitude>
-    <Address>Yirmiyahu Street 80, Jerusalem, Israel</Address>
-    <Description>Glassware:8</Description>
-    <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-1112233</CustomerPhone>
-    <CustomerName>Shira Benami</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>8</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>101</Id>
-    <OrderTime>2026-01-04T23:06:48.3803137</OrderTime>
-    <Latitude>31.803</Latitude>
-    <Longitude>35.2295</Longitude>
-    <Address>Straus Street 66, Jerusalem, Israel</Address>
-    <Description>Electronics:1</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>051-4748492</CustomerPhone>
-    <CustomerName>Eitan Rahamim</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>3</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>103</Id>
-    <OrderTime>2026-01-11T16:58:15.7639775</OrderTime>
-    <Latitude>31.7872</Latitude>
-    <Longitude>35.2155</Longitude>
-    <Address>Yirmiyahu Street 80, Jerusalem, Israel</Address>
-    <Description>Pans:5</Description>
-    <OrderType>Pans</OrderType>
-    <CustomerPhone>051-6667788</CustomerPhone>
-    <CustomerName>Noam Shaked</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>7.5</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>104</Id>
-    <OrderTime>2026-01-01T03:53:10.4198283</OrderTime>
-    <Latitude>31.7815</Latitude>
-    <Longitude>35.2135</Longitude>
-    <Address>Ben Yehuda Street 18, Jerusalem, Israel</Address>
-    <Description>Textiles:7</Description>
-    <OrderType>Textiles</OrderType>
-    <CustomerPhone>051-2829302</CustomerPhone>
-    <CustomerName>Hila Peretz</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>3.5</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>105</Id>
-    <OrderTime>2026-01-09T01:05:28.4378581</OrderTime>
-    <Latitude>31.9245</Latitude>
-    <Longitude>35.0155</Longitude>
-    <Address>Sderot Herzl 88, Ramla, Israel</Address>
-    <Description>Glassware:5</Description>
-    <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-5859602</CustomerPhone>
-    <CustomerName>Lior Azulay</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>5</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>106</Id>
-    <OrderTime>2026-01-03T05:11:39.2410939</OrderTime>
-    <Latitude>31.9245</Latitude>
-    <Longitude>35.0155</Longitude>
-    <Address>Sderot Herzl 88, Ramla, Israel</Address>
-    <Description>Glassware:6</Description>
-    <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-4243442</CustomerPhone>
-    <CustomerName>Yonatan Elkayam</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>6</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>108</Id>
-    <OrderTime>2026-01-03T01:31:08.9120033</OrderTime>
-    <Latitude>31.7915</Latitude>
-    <Longitude>35.2195</Longitude>
-    <Address>Shmuel Hanavi Street 90, Jerusalem, Israel</Address>
-    <Description>Textiles:5</Description>
-    <OrderType>Textiles</OrderType>
-    <CustomerPhone>051-4243442</CustomerPhone>
-    <CustomerName>Shira Barak</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>2.5</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>110</Id>
-    <OrderTime>2026-01-10T22:30:50.1677747</OrderTime>
-    <Latitude>31.7885</Latitude>
-    <Longitude>35.216</Longitude>
-    <Address>Agripas Street 64, Jerusalem, Israel</Address>
-    <Description>Glassware:5</Description>
-    <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-4748492</CustomerPhone>
-    <CustomerName>Amir Shafir</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>5</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>111</Id>
-    <OrderTime>2026-01-07T15:07:54.2539683</OrderTime>
-    <Latitude>31.7995</Latitude>
-    <Longitude>35.2255</Longitude>
-    <Address>Jabotinsky Street 14, Jerusalem, Israel</Address>
-    <Description>Electronics:2</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>051-5758592</CustomerPhone>
-    <CustomerName>Yonatan Cohen</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>6</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>113</Id>
-    <OrderTime>2026-01-09T06:51:00.4983782</OrderTime>
-    <Latitude>31.917</Latitude>
-    <Longitude>35.008</Longitude>
-    <Address>Yehuda Street 15, Ma'ale Adumim, Israel</Address>
-    <Description>Pans:6</Description>
-    <OrderType>Pans</OrderType>
-    <CustomerPhone>051-3536372</CustomerPhone>
-    <CustomerName>Liat Shimon</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>9</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>114</Id>
-    <OrderTime>2026-01-05T19:11:53.7467901</OrderTime>
-    <Latitude>31.7975</Latitude>
-    <Longitude>35.2235</Longitude>
-    <Address>Beit Hadfus Street 8, Jerusalem, Israel</Address>
-    <Description>Glassware:7</Description>
-    <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-3637382</CustomerPhone>
-    <CustomerName>Ori Tal</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>7</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>115</Id>
-    <OrderTime>2026-01-07T00:35:30.8830426</OrderTime>
-    <Latitude>31.9125</Latitude>
-    <Longitude>35.0025</Longitude>
-    <Address>HaZayit Street 19, Mevaseret Zion, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Cutlery</OrderType>
-    <CustomerPhone>051-4344452</CustomerPhone>
-    <CustomerName>Tamar Malka</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>0.30000000000000004</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>117</Id>
-    <OrderTime>2026-01-12T21:17:31.4987567</OrderTime>
-    <Latitude>31.9125</Latitude>
-    <Longitude>35.0025</Longitude>
-    <Address>HaZayit Street 19, Mevaseret Zion, Israel</Address>
-    <Description>Pans:4</Description>
-    <OrderType>Pans</OrderType>
-    <CustomerPhone>051-2930312</CustomerPhone>
-    <CustomerName>Michal Biton</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>6</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>118</Id>
-    <OrderTime>2026-01-10T03:38:32.8858195</OrderTime>
-    <Latitude>32.1025</Latitude>
-    <Longitude>34.8225</Longitude>
-    <Address>Sokolov Street 41, Holon, Israel</Address>
-    <Description>Cutlery:5</Description>
-    <OrderType>Cutlery</OrderType>
-    <CustomerPhone>051-3031322</CustomerPhone>
-    <CustomerName>Yonatan Cohen</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>0.5</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>119</Id>
-    <OrderTime>2026-01-05T06:22:40.65431</OrderTime>
-    <Latitude>31.7761</Latitude>
-    <Longitude>35.211</Longitude>
-    <Address>King George Street 45, Jerusalem, Israel</Address>
-    <Description>Pots:2</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-5556677</CustomerPhone>
-    <CustomerName>Rami Mizrahi</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>4</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>120</Id>
-    <OrderTime>2026-01-02T11:35:41.3415739</OrderTime>
-    <Latitude>32.0875</Latitude>
-    <Longitude>34.8075</Longitude>
-    <Address>Ibn Gabirol Street 140, Tel Aviv, Israel</Address>
-    <Description>Textiles:5</Description>
-    <OrderType>Textiles</OrderType>
-    <CustomerPhone>051-9990011</CustomerPhone>
-    <CustomerName>Noam Shaked</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>2.5</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>121</Id>
-    <OrderTime>2026-01-03T04:33:49.1355748</OrderTime>
-    <Latitude>31.796</Latitude>
-    <Longitude>35.222</Longitude>
-    <Address>Rachel Imenu Street 29, Jerusalem, Israel</Address>
-    <Description>Electronics:3</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>051-4445462</CustomerPhone>
-    <CustomerName>Yonah Dayan</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>9</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>122</Id>
-    <OrderTime>2026-01-10T22:43:48.0782867</OrderTime>
-    <Latitude>31.784</Latitude>
-    <Longitude>35.214</Longitude>
-    <Address>Hillel Street 22, Jerusalem, Israel</Address>
-    <Description>Glassware:5</Description>
-    <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-2728292</CustomerPhone>
-    <CustomerName>Gal Ben-David</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>5</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>123</Id>
-    <OrderTime>2026-01-04T06:37:23.4462508</OrderTime>
-    <Latitude>31.9035</Latitude>
-    <Longitude>35.0155</Longitude>
-    <Address>Yigal Alon Street 32, Modi'in, Israel</Address>
-    <Description>Electronics:5</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>051-3031322</CustomerPhone>
-    <CustomerName>Omer Harel</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>15</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>125</Id>
-    <OrderTime>2026-01-11T21:35:04.573771</OrderTime>
-    <Latitude>32.083</Latitude>
-    <Longitude>34.803</Longitude>
-    <Address>Ben Gurion Boulevard 50, Tel Aviv, Israel</Address>
-    <Description>Textiles:4</Description>
-    <OrderType>Textiles</OrderType>
-    <CustomerPhone>051-5960612</CustomerPhone>
-    <CustomerName>Hila Peretz</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>2</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>126</Id>
-    <OrderTime>2026-01-03T13:42:08.6881534</OrderTime>
-    <Latitude>32.098</Latitude>
-    <Longitude>34.818</Longitude>
-    <Address>Bialik Street 66, Ramat Gan, Israel</Address>
-    <Description>Electronics:3</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>051-3132332</CustomerPhone>
-    <CustomerName>Liat Shimon</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>9</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>128</Id>
-    <OrderTime>2026-01-04T02:38:33.9901371</OrderTime>
-    <Latitude>32.0845</Latitude>
-    <Longitude>34.8045</Longitude>
-    <Address>Dizengoff Street 100, Tel Aviv, Israel</Address>
+    <OrderTime>2026-01-08T20:08:18.3056403</OrderTime>
+    <Latitude>31.905</Latitude>
+    <Longitude>34.995</Longitude>
+    <Address>Herzl Street 23, Beit Shemesh, Israel</Address>
     <Description>Cutlery:2</Description>
     <OrderType>Cutlery</OrderType>
-    <CustomerPhone>051-2829302</CustomerPhone>
-    <CustomerName>Itay Azul</CustomerName>
+    <CustomerPhone>051-2324252</CustomerPhone>
+    <CustomerName>Yonatan Elkayam</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>0.2</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>129</Id>
-    <OrderTime>2026-01-04T05:16:06.3742704</OrderTime>
+    <Id>101</Id>
+    <OrderTime>2026-01-03T16:19:12.4227302</OrderTime>
     <Latitude>32.0815</Latitude>
     <Longitude>34.8015</Longitude>
     <Address>Hertzel Street 19, Lod, Israel</Address>
-    <Description>Cutlery:7</Description>
-    <OrderType>Cutlery</OrderType>
-    <CustomerPhone>051-4950512</CustomerPhone>
-    <CustomerName>Eden Harel</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>0.7000000000000001</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>130</Id>
-    <OrderTime>2026-01-04T00:22:36.2651512</OrderTime>
-    <Latitude>32.08</Latitude>
-    <Longitude>34.8</Longitude>
-    <Address>HaBanim Street 12, Lod, Israel</Address>
-    <Description>Electronics:1</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>051-5758592</CustomerPhone>
-    <CustomerName>Liat Shimon</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>3</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>131</Id>
-    <OrderTime>2026-01-12T11:23:32.5812219</OrderTime>
-    <Latitude>31.8025</Latitude>
-    <Longitude>35.228</Longitude>
-    <Address>Shivtei Israel Street 12, Jerusalem, Israel</Address>
-    <Description>Pots:3</Description>
+    <Description>Pots:5</Description>
     <OrderType>Pots</OrderType>
-    <CustomerPhone>051-3738392</CustomerPhone>
-    <CustomerName>Yonatan Elkayam</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>6</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>132</Id>
-    <OrderTime>2026-01-07T16:57:21.5828901</OrderTime>
-    <Latitude>31.908</Latitude>
-    <Longitude>34.998</Longitude>
-    <Address>HaDekel Street 12, Beit Shemesh, Israel</Address>
-    <Description>Electronics:2</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>051-5455562</CustomerPhone>
-    <CustomerName>Shani Barak</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>6</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>133</Id>
-    <OrderTime>2026-01-04T09:18:09.6782774</OrderTime>
-    <Latitude>31.804</Latitude>
-    <Longitude>35.23</Longitude>
-    <Address>HaPalmach Street 10, Jerusalem, Israel</Address>
-    <Description>Pots:2</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-2526272</CustomerPhone>
-    <CustomerName>Eden Regev</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>4</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>134</Id>
-    <OrderTime>2026-01-03T13:39:06.2195314</OrderTime>
-    <Latitude>32.1025</Latitude>
-    <Longitude>34.8225</Longitude>
-    <Address>Sokolov Street 41, Holon, Israel</Address>
-    <Description>Pots:6</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-2223242</CustomerPhone>
+    <CustomerPhone>051-5556677</CustomerPhone>
     <CustomerName>Eitan Rahamim</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>10</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>102</Id>
+    <OrderTime>2026-01-07T13:46:39.6998061</OrderTime>
+    <Latitude>31.7872</Latitude>
+    <Longitude>35.2155</Longitude>
+    <Address>Yirmiyahu Street 80, Jerusalem, Israel</Address>
+    <Description>Pans:8</Description>
+    <OrderType>Pans</OrderType>
+    <CustomerPhone>051-4344452</CustomerPhone>
+    <CustomerName>Shani Barak</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>12</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>135</Id>
-    <OrderTime>2026-01-02T09:06:22.1715339</OrderTime>
-    <Latitude>31.7901</Latitude>
-    <Longitude>35.218</Longitude>
-    <Address>Herzl Boulevard 15, Jerusalem, Israel</Address>
-    <Description>Cutlery:3</Description>
-    <OrderType>Cutlery</OrderType>
-    <CustomerPhone>051-2627282</CustomerPhone>
-    <CustomerName>Yael Biton</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>0.30000000000000004</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>136</Id>
-    <OrderTime>2026-01-08T23:21:37.8644241</OrderTime>
-    <Latitude>31.917</Latitude>
-    <Longitude>35.008</Longitude>
-    <Address>Yehuda Street 15, Ma'ale Adumim, Israel</Address>
+    <Id>103</Id>
+    <OrderTime>2026-01-09T17:07:50.5434953</OrderTime>
+    <Latitude>32.1025</Latitude>
+    <Longitude>34.8225</Longitude>
+    <Address>Sokolov Street 41, Holon, Israel</Address>
     <Description>Cutlery:2</Description>
     <OrderType>Cutlery</OrderType>
-    <CustomerPhone>051-1819201</CustomerPhone>
-    <CustomerName>Jonathan Peretz</CustomerName>
+    <CustomerPhone>051-1516171</CustomerPhone>
+    <CustomerName>Omer Harel</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>0.2</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>137</Id>
-    <OrderTime>2026-01-01T05:47:39.9534054</OrderTime>
-    <Latitude>31.9185</Latitude>
-    <Longitude>35.0095</Longitude>
-    <Address>HaTavor Street 33, Ma'ale Adumim, Israel</Address>
-    <Description>Cutlery:2</Description>
-    <OrderType>Cutlery</OrderType>
-    <CustomerPhone>051-5758592</CustomerPhone>
-    <CustomerName>Eitan Peretz</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>0.2</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>138</Id>
-    <OrderTime>2026-01-06T13:20:10.9844527</OrderTime>
-    <Latitude>31.796</Latitude>
-    <Longitude>35.222</Longitude>
-    <Address>Rachel Imenu Street 29, Jerusalem, Israel</Address>
-    <Description>Electronics:2</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>051-2930312</CustomerPhone>
-    <CustomerName>Liat Rahamim</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>6</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>139</Id>
-    <OrderTime>2026-01-07T03:44:30.029512</OrderTime>
+    <Id>104</Id>
+    <OrderTime>2026-01-07T19:33:16.1295065</OrderTime>
     <Latitude>31.7815</Latitude>
     <Longitude>35.2135</Longitude>
     <Address>Ben Yehuda Street 18, Jerusalem, Israel</Address>
-    <Description>Electronics:2</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>051-1011122</CustomerPhone>
-    <CustomerName>Yaakov Malka</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>6</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>140</Id>
-    <OrderTime>2026-01-12T08:55:39.3127382</OrderTime>
-    <Latitude>31.7885</Latitude>
-    <Longitude>35.216</Longitude>
-    <Address>Agripas Street 64, Jerusalem, Israel</Address>
     <Description>Pans:3</Description>
     <OrderType>Pans</OrderType>
-    <CustomerPhone>051-7778899</CustomerPhone>
-    <CustomerName>Lior Azulay</CustomerName>
+    <CustomerPhone>051-1617181</CustomerPhone>
+    <CustomerName>Yotam Harel</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>4.5</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>141</Id>
-    <OrderTime>2026-01-12T18:17:17.6452355</OrderTime>
-    <Latitude>32.086</Latitude>
-    <Longitude>34.806</Longitude>
-    <Address>Rothschild Boulevard 27, Tel Aviv, Israel</Address>
-    <Description>Glassware:6</Description>
+    <Id>105</Id>
+    <OrderTime>2026-01-11T02:02:45.9356819</OrderTime>
+    <Latitude>31.902</Latitude>
+    <Longitude>35.014</Longitude>
+    <Address>Emek HaEla Street 15, Modi'in, Israel</Address>
+    <Description>Glassware:7</Description>
     <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-1819201</CustomerPhone>
-    <CustomerName>Rami Cohen</CustomerName>
+    <CustomerPhone>051-5556572</CustomerPhone>
+    <CustomerName>Ariel Malka</CustomerName>
     <IsBreakable>true</IsBreakable>
-    <Weight>6</Weight>
+    <Weight>7</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>142</Id>
-    <OrderTime>2026-01-07T13:01:43.9624532</OrderTime>
-    <Latitude>32.0875</Latitude>
-    <Longitude>34.8075</Longitude>
-    <Address>Ibn Gabirol Street 140, Tel Aviv, Israel</Address>
-    <Description>Glassware:6</Description>
+    <Id>106</Id>
+    <OrderTime>2026-01-08T22:53:34.860949</OrderTime>
+    <Latitude>32.1085</Latitude>
+    <Longitude>34.8285</Longitude>
+    <Address>Shenkar Street 9, Kiryat Ono, Israel</Address>
+    <Description>Electronics:5</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-3839402</CustomerPhone>
+    <CustomerName>Yonatan Elkayam</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>15</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>107</Id>
+    <OrderTime>2026-01-04T02:28:13.4816391</OrderTime>
+    <Latitude>31.7975</Latitude>
+    <Longitude>35.2235</Longitude>
+    <Address>Beit Hadfus Street 8, Jerusalem, Israel</Address>
+    <Description>Glassware:9</Description>
     <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-5455562</CustomerPhone>
+    <CustomerPhone>051-2930312</CustomerPhone>
+    <CustomerName>Maya Cohen</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>9</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>108</Id>
+    <OrderTime>2026-01-08T10:12:59.682824</OrderTime>
+    <Latitude>31.7915</Latitude>
+    <Longitude>35.2195</Longitude>
+    <Address>Shmuel Hanavi Street 90, Jerusalem, Israel</Address>
+    <Description>Electronics:2</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-5960612</CustomerPhone>
     <CustomerName>Ariel Tal</CustomerName>
     <IsBreakable>true</IsBreakable>
     <Weight>6</Weight>
@@ -541,150 +136,600 @@
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>143</Id>
-    <OrderTime>2026-01-11T23:39:55.384647</OrderTime>
-    <Latitude>31.902</Latitude>
-    <Longitude>35.014</Longitude>
-    <Address>Emek HaEla Street 15, Modi'in, Israel</Address>
-    <Description>Electronics:3</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>051-3233342</CustomerPhone>
-    <CustomerName>Ariel Peretz</CustomerName>
+    <Id>109</Id>
+    <OrderTime>2026-01-14T12:04:05.1119862</OrderTime>
+    <Latitude>32.089</Latitude>
+    <Longitude>34.809</Longitude>
+    <Address>Arlozorov Street 35, Tel Aviv, Israel</Address>
+    <Description>Glassware:4</Description>
+    <OrderType>Glassware</OrderType>
+    <CustomerPhone>051-2324252</CustomerPhone>
+    <CustomerName>Roni Katz</CustomerName>
     <IsBreakable>true</IsBreakable>
-    <Weight>9</Weight>
+    <Weight>4</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>144</Id>
-    <OrderTime>2026-01-01T04:41:18.4421126</OrderTime>
-    <Latitude>31.911</Latitude>
-    <Longitude>35.001</Longitude>
-    <Address>Yitzhak Rabin Boulevard 77, Beit Shemesh, Israel</Address>
-    <Description>Textiles:6</Description>
-    <OrderType>Textiles</OrderType>
-    <CustomerPhone>051-5152532</CustomerPhone>
-    <CustomerName>Yonatan Sela</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>3</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>145</Id>
-    <OrderTime>2026-01-04T20:58:07.3510609</OrderTime>
-    <Latitude>31.9125</Latitude>
-    <Longitude>35.0025</Longitude>
-    <Address>HaZayit Street 19, Mevaseret Zion, Israel</Address>
+    <Id>110</Id>
+    <OrderTime>2026-01-07T00:03:05.4275653</OrderTime>
+    <Latitude>31.7995</Latitude>
+    <Longitude>35.2255</Longitude>
+    <Address>Jabotinsky Street 14, Jerusalem, Israel</Address>
     <Description>Textiles:7</Description>
     <OrderType>Textiles</OrderType>
-    <CustomerPhone>051-3334455</CustomerPhone>
-    <CustomerName>Ori Tal</CustomerName>
+    <CustomerPhone>051-3435362</CustomerPhone>
+    <CustomerName>Yaakov Shafir</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>3.5</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>146</Id>
-    <OrderTime>2026-01-02T08:12:38.8627438</OrderTime>
-    <Latitude>31.908</Latitude>
-    <Longitude>34.998</Longitude>
-    <Address>HaDekel Street 12, Beit Shemesh, Israel</Address>
-    <Description>Pans:8</Description>
-    <OrderType>Pans</OrderType>
-    <CustomerPhone>051-1617181</CustomerPhone>
+    <Id>111</Id>
+    <OrderTime>2026-01-11T05:34:18.0896187</OrderTime>
+    <Latitude>31.803</Latitude>
+    <Longitude>35.2295</Longitude>
+    <Address>Straus Street 66, Jerusalem, Israel</Address>
+    <Description>Electronics:1</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-1819201</CustomerPhone>
+    <CustomerName>Noa Azulay</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>3</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>112</Id>
+    <OrderTime>2026-01-12T17:34:35.9964545</OrderTime>
+    <Latitude>32.098</Latitude>
+    <Longitude>34.818</Longitude>
+    <Address>Bialik Street 66, Ramat Gan, Israel</Address>
+    <Description>Electronics:3</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-5556572</CustomerPhone>
+    <CustomerName>Gal Ben-David</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>9</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>113</Id>
+    <OrderTime>2026-01-13T01:16:48.156452</OrderTime>
+    <Latitude>31.9035</Latitude>
+    <Longitude>35.0155</Longitude>
+    <Address>Yigal Alon Street 32, Modi'in, Israel</Address>
+    <Description>Electronics:6</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-5859602</CustomerPhone>
+    <CustomerName>Rami Avraham</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>18</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>114</Id>
+    <OrderTime>2026-01-12T08:09:01.0161409</OrderTime>
+    <Latitude>31.9035</Latitude>
+    <Longitude>35.0155</Longitude>
+    <Address>Yigal Alon Street 32, Modi'in, Israel</Address>
+    <Description>Cutlery:2</Description>
+    <OrderType>Cutlery</OrderType>
+    <CustomerPhone>051-5859602</CustomerPhone>
+    <CustomerName>Tamar Malka</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>0.2</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>116</Id>
+    <OrderTime>2026-01-13T15:39:10.0417691</OrderTime>
+    <Latitude>32.101</Latitude>
+    <Longitude>34.821</Longitude>
+    <Address>Herzl Street 78, Rishon LeZion, Israel</Address>
+    <Description>Cutlery:5</Description>
+    <OrderType>Cutlery</OrderType>
+    <CustomerPhone>051-4243442</CustomerPhone>
+    <CustomerName>Shira Barak</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>0.5</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>118</Id>
+    <OrderTime>2026-01-07T18:50:01.488239</OrderTime>
+    <Latitude>32.1055</Latitude>
+    <Longitude>34.8255</Longitude>
+    <Address>HaHistadrut Street 55, Petah Tikva, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Cutlery</OrderType>
+    <CustomerPhone>051-2829302</CustomerPhone>
+    <CustomerName>Avigail Rosen</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>0.30000000000000004</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>119</Id>
+    <OrderTime>2026-01-10T09:57:02.3140401</OrderTime>
+    <Latitude>31.7872</Latitude>
+    <Longitude>35.2155</Longitude>
+    <Address>Yirmiyahu Street 80, Jerusalem, Israel</Address>
+    <Description>Glassware:5</Description>
+    <OrderType>Glassware</OrderType>
+    <CustomerPhone>051-4647482</CustomerPhone>
+    <CustomerName>Tali Harel</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>5</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>120</Id>
+    <OrderTime>2026-01-08T22:07:58.996541</OrderTime>
+    <Latitude>31.7995</Latitude>
+    <Longitude>35.2255</Longitude>
+    <Address>Jabotinsky Street 14, Jerusalem, Israel</Address>
+    <Description>Electronics:1</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-5051522</CustomerPhone>
+    <CustomerName>Avigail Rosen</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>3</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>121</Id>
+    <OrderTime>2026-01-14T01:22:25.9091077</OrderTime>
+    <Latitude>31.9215</Latitude>
+    <Longitude>35.0125</Longitude>
+    <Address>HaZait Street 6, Ma'ale Adumim, Israel</Address>
+    <Description>Glassware:8</Description>
+    <OrderType>Glassware</OrderType>
+    <CustomerPhone>051-1718191</CustomerPhone>
+    <CustomerName>Eitan Barak</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>8</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>122</Id>
+    <OrderTime>2026-01-09T20:06:58.0629124</OrderTime>
+    <Latitude>32.083</Latitude>
+    <Longitude>34.803</Longitude>
+    <Address>Ben Gurion Boulevard 50, Tel Aviv, Israel</Address>
+    <Description>Pots:9</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-2425262</CustomerPhone>
+    <CustomerName>Yael Levi</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>18</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>123</Id>
+    <OrderTime>2026-01-09T19:39:18.1793406</OrderTime>
+    <Latitude>32.092</Latitude>
+    <Longitude>34.812</Longitude>
+    <Address>HaHashmonaim Street 91, Tel Aviv, Israel</Address>
+    <Description>Glassware:5</Description>
+    <OrderType>Glassware</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Lior Tal</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>5</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>124</Id>
+    <OrderTime>2026-01-10T04:44:57.2098093</OrderTime>
+    <Latitude>31.793</Latitude>
+    <Longitude>35.22</Longitude>
+    <Address>Kiryat Moshe Street 33, Jerusalem, Israel</Address>
+    <Description>Textiles:5</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>051-3334455</CustomerPhone>
+    <CustomerName>Avigail Rosen</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>2.5</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>125</Id>
+    <OrderTime>2026-01-05T01:57:05.4984104</OrderTime>
+    <Latitude>31.9065</Latitude>
+    <Longitude>34.9965</Longitude>
+    <Address>Ramat Beit Shemesh Street 40, Beit Shemesh, Israel</Address>
+    <Description>Glassware:6</Description>
+    <OrderType>Glassware</OrderType>
+    <CustomerPhone>051-5758592</CustomerPhone>
+    <CustomerName>Noa Biton</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>6</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>127</Id>
+    <OrderTime>2026-01-11T23:33:23.0192751</OrderTime>
+    <Latitude>31.914</Latitude>
+    <Longitude>35.005</Longitude>
+    <Address>HaTzabar Street 4, Mevaseret Zion, Israel</Address>
+    <Description>Pots:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1213141</CustomerPhone>
     <CustomerName>Eitan Rahamim</CustomerName>
     <IsBreakable>false</IsBreakable>
-    <Weight>12</Weight>
+    <Weight>6</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>147</Id>
-    <OrderTime>2026-01-03T07:19:07.9389649</OrderTime>
-    <Latitude>32.08</Latitude>
-    <Longitude>34.8</Longitude>
-    <Address>HaBanim Street 12, Lod, Israel</Address>
-    <Description>Glassware:7</Description>
+    <Id>128</Id>
+    <OrderTime>2026-01-10T14:51:03.8077256</OrderTime>
+    <Latitude>31.9125</Latitude>
+    <Longitude>35.0025</Longitude>
+    <Address>HaZayit Street 19, Mevaseret Zion, Israel</Address>
+    <Description>Glassware:8</Description>
     <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-5859602</CustomerPhone>
-    <CustomerName>Ori Tal</CustomerName>
+    <CustomerPhone>051-9990011</CustomerPhone>
+    <CustomerName>Omer Ben-David</CustomerName>
     <IsBreakable>true</IsBreakable>
-    <Weight>7</Weight>
+    <Weight>8</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>148</Id>
-    <OrderTime>2026-01-04T13:53:35.8922464</OrderTime>
-    <Latitude>31.9185</Latitude>
-    <Longitude>35.0095</Longitude>
-    <Address>HaTavor Street 33, Ma'ale Adumim, Israel</Address>
-    <Description>Pots:2</Description>
-    <OrderType>Pots</OrderType>
-    <CustomerPhone>051-2021222</CustomerPhone>
-    <CustomerName>Liat Shimon</CustomerName>
+    <Id>129</Id>
+    <OrderTime>2026-01-13T13:04:26.0712357</OrderTime>
+    <Latitude>31.9125</Latitude>
+    <Longitude>35.0025</Longitude>
+    <Address>HaZayit Street 19, Mevaseret Zion, Israel</Address>
+    <Description>Pans:4</Description>
+    <OrderType>Pans</OrderType>
+    <CustomerPhone>051-3435362</CustomerPhone>
+    <CustomerName>Shira Benami</CustomerName>
     <IsBreakable>false</IsBreakable>
-    <Weight>4</Weight>
+    <Weight>6</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>149</Id>
-    <OrderTime>2026-01-08T01:48:20.9517443</OrderTime>
-    <Latitude>32.1085</Latitude>
-    <Longitude>34.8285</Longitude>
-    <Address>Shenkar Street 9, Kiryat Ono, Israel</Address>
+    <Id>130</Id>
+    <OrderTime>2026-01-08T12:09:52.7202922</OrderTime>
+    <Latitude>31.7815</Latitude>
+    <Longitude>35.2135</Longitude>
+    <Address>Ben Yehuda Street 18, Jerusalem, Israel</Address>
+    <Description>Cutlery:6</Description>
+    <OrderType>Cutlery</OrderType>
+    <CustomerPhone>051-2324252</CustomerPhone>
+    <CustomerName>Eden Harel</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>0.6000000000000001</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>131</Id>
+    <OrderTime>2026-01-07T23:02:18.8328879</OrderTime>
+    <Latitude>31.9065</Latitude>
+    <Longitude>34.9965</Longitude>
+    <Address>Ramat Beit Shemesh Street 40, Beit Shemesh, Israel</Address>
+    <Description>Textiles:5</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>051-5556677</CustomerPhone>
+    <CustomerName>Eden Regev</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>2.5</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>132</Id>
+    <OrderTime>2026-01-04T15:32:23.6811153</OrderTime>
+    <Latitude>31.917</Latitude>
+    <Longitude>35.008</Longitude>
+    <Address>Yehuda Street 15, Ma'ale Adumim, Israel</Address>
+    <Description>Electronics:5</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-2223344</CustomerPhone>
+    <CustomerName>Yotam Harel</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>15</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>133</Id>
+    <OrderTime>2026-01-08T23:33:46.5209146</OrderTime>
+    <Latitude>32.083</Latitude>
+    <Longitude>34.803</Longitude>
+    <Address>Ben Gurion Boulevard 50, Tel Aviv, Israel</Address>
+    <Description>Textiles:10</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>051-1819201</CustomerPhone>
+    <CustomerName>Oren Alon</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>5</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>134</Id>
+    <OrderTime>2026-01-07T23:51:41.8340122</OrderTime>
+    <Latitude>31.796</Latitude>
+    <Longitude>35.222</Longitude>
+    <Address>Rachel Imenu Street 29, Jerusalem, Israel</Address>
+    <Description>Electronics:2</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-3435362</CustomerPhone>
+    <CustomerName>Shira Ben-David</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>6</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>135</Id>
+    <OrderTime>2026-01-05T10:48:14.0303686</OrderTime>
+    <Latitude>31.9005</Latitude>
+    <Longitude>35.0125</Longitude>
+    <Address>Menachem Begin Street 44, Modi'in, Israel</Address>
     <Description>Pots:5</Description>
     <OrderType>Pots</OrderType>
-    <CustomerPhone>051-1516171</CustomerPhone>
-    <CustomerName>Yael Levi</CustomerName>
+    <CustomerPhone>051-8889900</CustomerPhone>
+    <CustomerName>Amir Katz</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>10</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>150</Id>
-    <OrderTime>2026-01-03T02:03:36.1966137</OrderTime>
-    <Latitude>31.914</Latitude>
-    <Longitude>35.005</Longitude>
-    <Address>HaTzabar Street 4, Mevaseret Zion, Israel</Address>
-    <Description>Glassware:7</Description>
-    <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-2728292</CustomerPhone>
-    <CustomerName>Shira Benami</CustomerName>
+    <Id>136</Id>
+    <OrderTime>2026-01-03T09:26:21.3698791</OrderTime>
+    <Latitude>31.9095</Latitude>
+    <Longitude>34.9995</Longitude>
+    <Address>Sderot HaHistadrut 58, Beit Shemesh, Israel</Address>
+    <Description>Textiles:2</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>051-5152532</CustomerPhone>
+    <CustomerName>Liat Shimon</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>1</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>137</Id>
+    <OrderTime>2026-01-12T03:48:22.0049776</OrderTime>
+    <Latitude>31.803</Latitude>
+    <Longitude>35.2295</Longitude>
+    <Address>Straus Street 66, Jerusalem, Israel</Address>
+    <Description>Pans:8</Description>
+    <OrderType>Pans</OrderType>
+    <CustomerPhone>051-3738392</CustomerPhone>
+    <CustomerName>Noa Biton</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>12</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>138</Id>
+    <OrderTime>2026-01-13T11:56:06.3759335</OrderTime>
+    <Latitude>31.911</Latitude>
+    <Longitude>35.001</Longitude>
+    <Address>Yitzhak Rabin Boulevard 77, Beit Shemesh, Israel</Address>
+    <Description>Textiles:5</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>051-1516171</CustomerPhone>
+    <CustomerName>Jonathan Mizrahi</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>2.5</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>139</Id>
+    <OrderTime>2026-01-13T06:34:16.395832</OrderTime>
+    <Latitude>32.0845</Latitude>
+    <Longitude>34.8045</Longitude>
+    <Address>Dizengoff Street 100, Tel Aviv, Israel</Address>
+    <Description>Cutlery:3</Description>
+    <OrderType>Cutlery</OrderType>
+    <CustomerPhone>051-1112233</CustomerPhone>
+    <CustomerName>Shira Barak</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>0.30000000000000004</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>140</Id>
+    <OrderTime>2026-01-05T01:40:43.655312</OrderTime>
+    <Latitude>31.9215</Latitude>
+    <Longitude>35.0125</Longitude>
+    <Address>HaZait Street 6, Ma'ale Adumim, Israel</Address>
+    <Description>Textiles:5</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>051-5859602</CustomerPhone>
+    <CustomerName>Lior Amir</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>2.5</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>141</Id>
+    <OrderTime>2026-01-05T23:37:35.8945316</OrderTime>
+    <Latitude>31.9215</Latitude>
+    <Longitude>35.0125</Longitude>
+    <Address>HaZait Street 6, Ma'ale Adumim, Israel</Address>
+    <Description>Pots:3</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-1819201</CustomerPhone>
+    <CustomerName>Amir Shafir</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>6</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>142</Id>
+    <OrderTime>2026-01-06T09:36:18.9632109</OrderTime>
+    <Latitude>31.804</Latitude>
+    <Longitude>35.23</Longitude>
+    <Address>HaPalmach Street 10, Jerusalem, Israel</Address>
+    <Description>Electronics:1</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-3334455</CustomerPhone>
+    <CustomerName>Liat Levi</CustomerName>
     <IsBreakable>true</IsBreakable>
-    <Weight>7</Weight>
+    <Weight>3</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>143</Id>
+    <OrderTime>2026-01-04T15:50:44.681927</OrderTime>
+    <Latitude>32.092</Latitude>
+    <Longitude>34.812</Longitude>
+    <Address>HaHashmonaim Street 91, Tel Aviv, Israel</Address>
+    <Description>Cutlery:2</Description>
+    <OrderType>Cutlery</OrderType>
+    <CustomerPhone>051-2627282</CustomerPhone>
+    <CustomerName>Ori Tal</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>0.2</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>144</Id>
+    <OrderTime>2026-01-13T15:04:32.5246231</OrderTime>
+    <Latitude>31.911</Latitude>
+    <Longitude>35.001</Longitude>
+    <Address>Yitzhak Rabin Boulevard 77, Beit Shemesh, Israel</Address>
+    <Description>Cutlery:7</Description>
+    <OrderType>Cutlery</OrderType>
+    <CustomerPhone>051-6162632</CustomerPhone>
+    <CustomerName>Elior Shafir</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>0.7000000000000001</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>146</Id>
+    <OrderTime>2026-01-12T02:33:05.7387712</OrderTime>
+    <Latitude>31.789</Latitude>
+    <Longitude>35.2175</Longitude>
+    <Address>Rav Kook Street 11, Jerusalem, Israel</Address>
+    <Description>Electronics:5</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-3435362</CustomerPhone>
+    <CustomerName>Elior Shafir</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>15</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>147</Id>
+    <OrderTime>2026-01-08T16:22:15.728157</OrderTime>
+    <Latitude>31.9155</Latitude>
+    <Longitude>35.0065</Longitude>
+    <Address>HaGefen Street 28, Mevaseret Zion, Israel</Address>
+    <Description>Electronics:4</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-5455562</CustomerPhone>
+    <CustomerName>Nava Regev</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>12</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>148</Id>
+    <OrderTime>2026-01-09T08:27:20.6406283</OrderTime>
+    <Latitude>32.0935</Latitude>
+    <Longitude>34.8135</Longitude>
+    <Address>Ben Yehuda Street 180, Tel Aviv, Israel</Address>
+    <Description>Electronics:6</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-2324252</CustomerPhone>
+    <CustomerName>Gal Ben-David</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>18</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>149</Id>
+    <OrderTime>2026-01-03T20:32:02.4379803</OrderTime>
+    <Latitude>31.7761</Latitude>
+    <Longitude>35.211</Longitude>
+    <Address>King George Street 45, Jerusalem, Israel</Address>
+    <Description>Textiles:2</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>051-3031322</CustomerPhone>
+    <CustomerName>Gal Ben-David</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>1</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>150</Id>
+    <OrderTime>2026-01-08T15:23:14.7225141</OrderTime>
+    <Latitude>31.917</Latitude>
+    <Longitude>35.008</Longitude>
+    <Address>Yehuda Street 15, Ma'ale Adumim, Israel</Address>
+    <Description>Textiles:5</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>051-3334352</CustomerPhone>
+    <CustomerName>Yael Biton</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>2.5</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>151</Id>
-    <OrderTime>2026-01-04T19:48:07.6574803</OrderTime>
-    <Latitude>31.911</Latitude>
-    <Longitude>35.001</Longitude>
-    <Address>Yitzhak Rabin Boulevard 77, Beit Shemesh, Israel</Address>
-    <Description>Glassware:7</Description>
-    <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-1718191</CustomerPhone>
-    <CustomerName>Tal Sela</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>7</Weight>
+    <OrderTime>2026-01-03T11:01:46.407685</OrderTime>
+    <Latitude>31.899</Latitude>
+    <Longitude>35.011</Longitude>
+    <Address>Ben Gurion Boulevard 9, Modi'in, Israel</Address>
+    <Description>Textiles:5</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>051-2223344</CustomerPhone>
+    <CustomerName>Yonah Dayan</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>2.5</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>152</Id>
-    <OrderTime>2026-01-09T17:24:50.032012</OrderTime>
-    <Latitude>31.804</Latitude>
-    <Longitude>35.23</Longitude>
-    <Address>HaPalmach Street 10, Jerusalem, Israel</Address>
+    <OrderTime>2026-01-13T11:37:56.4358055</OrderTime>
+    <Latitude>31.905</Latitude>
+    <Longitude>34.995</Longitude>
+    <Address>Herzl Street 23, Beit Shemesh, Israel</Address>
     <Description>Cutlery:4</Description>
     <OrderType>Cutlery</OrderType>
-    <CustomerPhone>051-4950512</CustomerPhone>
-    <CustomerName>Gal Ben-David</CustomerName>
+    <CustomerPhone>051-6061622</CustomerPhone>
+    <CustomerName>Amir Shafir</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>0.4</Weight>
     <WalkDistanceKm xsi:nil="true" />
@@ -692,92 +737,152 @@
   </Order>
   <Order>
     <Id>153</Id>
-    <OrderTime>2026-01-09T01:38:14.6346164</OrderTime>
-    <Latitude>31.92</Latitude>
-    <Longitude>35.011</Longitude>
-    <Address>Herzl Street 50, Ma'ale Adumim, Israel</Address>
-    <Description>Pans:8</Description>
-    <OrderType>Pans</OrderType>
-    <CustomerPhone>051-2122232</CustomerPhone>
-    <CustomerName>Yonatan Cohen</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>12</Weight>
+    <OrderTime>2026-01-06T19:42:04.2755953</OrderTime>
+    <Latitude>32.0965</Latitude>
+    <Longitude>34.8165</Longitude>
+    <Address>Jabotinsky Street 94, Ramat Gan, Israel</Address>
+    <Description>Electronics:3</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-1516171</CustomerPhone>
+    <CustomerName>Erez Shalev</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>9</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>154</Id>
-    <OrderTime>2026-01-07T03:33:12.3914967</OrderTime>
-    <Latitude>32.0875</Latitude>
-    <Longitude>34.8075</Longitude>
-    <Address>Ibn Gabirol Street 140, Tel Aviv, Israel</Address>
-    <Description>Cutlery:7</Description>
-    <OrderType>Cutlery</OrderType>
-    <CustomerPhone>051-5859602</CustomerPhone>
-    <CustomerName>Jonathan Peretz</CustomerName>
-    <IsBreakable>false</IsBreakable>
-    <Weight>0.7000000000000001</Weight>
+    <OrderTime>2026-01-06T23:39:54.1769311</OrderTime>
+    <Latitude>31.7761</Latitude>
+    <Longitude>35.211</Longitude>
+    <Address>King George Street 45, Jerusalem, Israel</Address>
+    <Description>Electronics:4</Description>
+    <OrderType>Electronics</OrderType>
+    <CustomerPhone>051-2122232</CustomerPhone>
+    <CustomerName>Yotam Harel</CustomerName>
+    <IsBreakable>true</IsBreakable>
+    <Weight>12</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
     <Id>155</Id>
-    <OrderTime>2026-01-10T12:23:10.7229097</OrderTime>
-    <Latitude>31.92</Latitude>
-    <Longitude>35.011</Longitude>
-    <Address>Herzl Street 50, Ma'ale Adumim, Israel</Address>
+    <OrderTime>2026-01-10T15:15:21.5495592</OrderTime>
+    <Latitude>31.7885</Latitude>
+    <Longitude>35.216</Longitude>
+    <Address>Agripas Street 64, Jerusalem, Israel</Address>
+    <Description>Pots:9</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>051-5758592</CustomerPhone>
+    <CustomerName>Maya Cohen</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>18</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>156</Id>
+    <OrderTime>2026-01-13T03:30:57.6097016</OrderTime>
+    <Latitude>31.914</Latitude>
+    <Longitude>35.005</Longitude>
+    <Address>HaTzabar Street 4, Mevaseret Zion, Israel</Address>
+    <Description>Textiles:4</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>051-1718191</CustomerPhone>
+    <CustomerName>Yael Levi</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>2</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>157</Id>
+    <OrderTime>2026-01-03T03:23:55.4882918</OrderTime>
+    <Latitude>31.7815</Latitude>
+    <Longitude>35.2135</Longitude>
+    <Address>Ben Yehuda Street 18, Jerusalem, Israel</Address>
+    <Description>Textiles:3</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>051-3334352</CustomerPhone>
+    <CustomerName>Itay Azul</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>1.5</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>158</Id>
+    <OrderTime>2026-01-04T11:31:19.4544182</OrderTime>
+    <Latitude>32.1055</Latitude>
+    <Longitude>34.8255</Longitude>
+    <Address>HaHistadrut Street 55, Petah Tikva, Israel</Address>
+    <Description>Textiles:3</Description>
+    <OrderType>Textiles</OrderType>
+    <CustomerPhone>051-5051522</CustomerPhone>
+    <CustomerName>Erez Shalev</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>1.5</Weight>
+    <WalkDistanceKm xsi:nil="true" />
+    <DriveDistanceKm xsi:nil="true" />
+  </Order>
+  <Order>
+    <Id>159</Id>
+    <OrderTime>2026-01-05T17:52:53.1932776</OrderTime>
+    <Latitude>31.803</Latitude>
+    <Longitude>35.2295</Longitude>
+    <Address>Straus Street 66, Jerusalem, Israel</Address>
     <Description>Cutlery:3</Description>
     <OrderType>Cutlery</OrderType>
-    <CustomerPhone>051-1011122</CustomerPhone>
-    <CustomerName>Alon Mizrahi</CustomerName>
+    <CustomerPhone>051-5758592</CustomerPhone>
+    <CustomerName>Omer Harel</CustomerName>
     <IsBreakable>false</IsBreakable>
     <Weight>0.30000000000000004</Weight>
     <WalkDistanceKm xsi:nil="true" />
     <DriveDistanceKm xsi:nil="true" />
   </Order>
   <Order>
-    <Id>156</Id>
-    <OrderTime>2026-01-06T07:14:31.4720574</OrderTime>
-    <Latitude>32.086</Latitude>
-    <Longitude>34.806</Longitude>
-    <Address>Rothschild Boulevard 27, Tel Aviv, Israel</Address>
-    <Description>Glassware:6</Description>
-    <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-5960612</CustomerPhone>
-    <CustomerName>Alon Mizrahi</CustomerName>
-    <IsBreakable>true</IsBreakable>
+    <Id>160</Id>
+    <OrderTime>2026-01-12T20:33:27</OrderTime>
+    <Latitude>31.8310799</Latitude>
+    <Longitude>35.2479638</Longitude>
+    <Address>Shahak 8, Jerusalem, Israel</Address>
+    <Description>yvuv</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>0505325898</CustomerPhone>
+    <CustomerName>jnijn</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>9</Weight>
+    <WalkDistanceKm>8.3802</WalkDistanceKm>
+    <DriveDistanceKm>8.3802</DriveDistanceKm>
+  </Order>
+  <Order>
+    <Id>161</Id>
+    <OrderTime>2026-01-14T01:33:27</OrderTime>
+    <Latitude>31.7609747</Latitude>
+    <Longitude>35.1993745</Longitude>
+    <Address>Shahal 2, Jerusalem, Israel</Address>
+    <Description>kbjvd</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>0505325898</CustomerPhone>
+    <CustomerName>dfvkd</CustomerName>
+    <IsBreakable>false</IsBreakable>
     <Weight>6</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
+    <WalkDistanceKm>4.4883999999999995</WalkDistanceKm>
+    <DriveDistanceKm>4.4883999999999995</DriveDistanceKm>
   </Order>
   <Order>
-    <Id>158</Id>
-    <OrderTime>2026-01-12T01:20:46.4739788</OrderTime>
-    <Latitude>31.9275</Latitude>
-    <Longitude>34.9985</Longitude>
-    <Address>Yehuda HaMaccabi Street 36, Lod, Israel</Address>
-    <Description>Electronics:4</Description>
-    <OrderType>Electronics</OrderType>
-    <CustomerPhone>051-5253542</CustomerPhone>
-    <CustomerName>Tali Dayan</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>12</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
-  </Order>
-  <Order>
-    <Id>159</Id>
-    <OrderTime>2026-01-03T02:49:48.6874625</OrderTime>
-    <Latitude>31.7901</Latitude>
-    <Longitude>35.218</Longitude>
-    <Address>Herzl Boulevard 15, Jerusalem, Israel</Address>
-    <Description>Glassware:5</Description>
-    <OrderType>Glassware</OrderType>
-    <CustomerPhone>051-3940412</CustomerPhone>
-    <CustomerName>Eitan Peretz</CustomerName>
-    <IsBreakable>true</IsBreakable>
-    <Weight>5</Weight>
-    <WalkDistanceKm xsi:nil="true" />
-    <DriveDistanceKm xsi:nil="true" />
+    <Id>162</Id>
+    <OrderTime>2026-01-14T05:41:27</OrderTime>
+    <Latitude>31.7620153</Latitude>
+    <Longitude>35.1966566</Longitude>
+    <Address>Shahal 1, Jerusalem, Israel</Address>
+    <Description>sdbs</Description>
+    <OrderType>Pots</OrderType>
+    <CustomerPhone>0505325898</CustomerPhone>
+    <CustomerName>sdbsb</CustomerName>
+    <IsBreakable>false</IsBreakable>
+    <Weight>7</Weight>
+    <WalkDistanceKm>4.9828</WalkDistanceKm>
+    <DriveDistanceKm>4.9828</DriveDistanceKm>
   </Order>
 </ArrayOfOrder>

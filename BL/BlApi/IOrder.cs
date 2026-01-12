@@ -11,9 +11,11 @@ public interface IOrder : IObservable
         BO.OrderInListSortBy? sortBy);
     BO.Order GetOrderDetails(int orderId, int requesterId);
     void UpdateOrderDetails(BO.Order order, int requesterId);
+    Task UpdateOrderDetailsAsync(BO.Order order, int requesterId);
     void CancelOrder(int orderId, int requesterId);
     void DeleteOrder(int orderId, int requesterId);
     void AddOrder(BO.Order order, int requesterId);
+    Task AddOrderAsync(BO.Order order, int requesterId);
     void CompleteOrderHandling(int requesterId, int courierId, int deliveryId);
     void ChooseOrderForTreatment(int requesterId , int courierId, int orderId);
     IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesList(

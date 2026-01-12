@@ -1,4 +1,6 @@
-﻿namespace Dal;
+﻿using System.Runtime.CompilerServices;
+
+namespace Dal;
     /// <summary>
     /// Static configuration class that maintains system-wide settings and counters.
     /// </summary>
@@ -61,6 +63,7 @@
     /// <summary>
     /// Resets configuration to initial values, clearing location data and resetting IDs.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     internal static void Reset()
     {
         s_nextOrderId = StartOrderId;

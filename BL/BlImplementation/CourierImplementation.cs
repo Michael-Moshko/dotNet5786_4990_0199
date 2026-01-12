@@ -6,6 +6,7 @@ internal class CourierImplementation : ICourier
 {
     public void ChangePassword(int courierID, string? password)
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
         if (string.IsNullOrWhiteSpace(password))
         {
             throw new ArgumentException("Password cannot be null or empty");
@@ -54,14 +55,17 @@ internal class CourierImplementation : ICourier
 
     public void UpdateCourier(int RequesterId, BO.Courier courier)
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
         CourierManager.UpdateCourier(RequesterId, courier.Id, courier);
     }
     public void DeleteCourier(int RequesterId, int CourierId)
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
         CourierManager.DeleteCourier(CourierId);
     }
     public void AddCourier(int RequesterId, BO.Courier courier)
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
         CourierManager.AddNewCourier(courier);
     }
 
