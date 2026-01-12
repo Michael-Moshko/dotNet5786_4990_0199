@@ -8,12 +8,14 @@ internal class AdminImplementation : IAdmin
 
     public void ResetDB()
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
         // Must go through AdminManager so observers (clock/config) are notified.
         AdminManager.ResetDB();
     }
 
     public void InitializeDB()
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
         // Must go through AdminManager so observers (clock/config) are notified.
         AdminManager.InitializeDB();
     }
@@ -22,6 +24,7 @@ internal class AdminImplementation : IAdmin
 
     public void ForwardClock(TimeUnit unit)
     {
+        AdminManager.ThrowOnSimulatorIsRunning();
         DateTime newClock = unit switch
         {
             TimeUnit.MINUTE => s_dal.Config.Clock.AddMinutes(1),
@@ -37,14 +40,18 @@ internal class AdminImplementation : IAdmin
 
     public void ResetClock()
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
         // Set clock to current real time and notify all clock observers.
         AdminManager.UpdateClock(DateTime.Now);
     }
 
     public BO.Config GetConfig() => AdminManager.GetConfig();
 
-    public void SetConfig(BO.Config configuration) =>
+    public void SetConfig(BO.Config configuration)
+    {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
         AdminManager.SetConfig(configuration);
+    }
 
     #region Stage5
     public void AddClockObserver(Action clockObserver) =>
@@ -56,4 +63,15 @@ internal class AdminImplementation : IAdmin
     public void RemoveConfigObserver(Action configObserver) =>
     AdminManager.ConfigUpdatedObservers -= configObserver;
     #endregion Stage5
+    public void StartSimulator(int interval)  //stage 7
+    {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        AdminManager.Start(interval); //stage 7
+    }
+
+    public void StopSimulator()  //stage 7
+    {
+        AdminManager.Stop(); //stage 7
+    }
+
 }

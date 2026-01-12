@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -81,10 +82,9 @@ namespace PL.Courier
         /// <summary>
         /// Window Loaded event handler - initializes data and registers observer
         /// </summary>
-        private void Window_Loaded(object sender, RoutedEventArgs e)
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // Initial list load
-            RefreshList();
+            await RefreshListAsync();
 
             // Register observer for automatic updates
             s_bl.Order.AddObserver(DeliveryListObserver);
@@ -105,24 +105,27 @@ namespace PL.Courier
         private void DeliveryListObserver()
         {
             // Update UI on the correct thread
-            Dispatcher.Invoke(() => RefreshList());
+            Dispatcher.Invoke(() => _ = RefreshListAsync());
         }
 
         /// <summary>
         /// Refreshes the delivery list with current filters and sorting
         /// </summary>
-        private void RefreshList()
+        private async Task RefreshListAsync()
         {
             try
             {
                 BO.OrderType? filterByType = GetSelectedOrderType();
                 BO.ClosedDeliveryInListSortBy? sortBy = GetSelectedSortBy();
 
-                DeliveriesList = s_bl.Order.GetClosedDeliveriesList(
+                // This query is sync and should not do network calls; run on background to keep UI responsive.
+                var list = await Task.Run(() => s_bl.Order.GetClosedDeliveriesList(
                     requesterId: _requesterId,
                     courierId: _courierId,
                     filterByType: filterByType,
-                    sortBy: sortBy);
+                    sortBy: sortBy));
+
+                DeliveriesList = list;
             }
             catch (BO.BlDoesNotExistException ex)
             {
@@ -137,6 +140,11 @@ namespace PL.Courier
                     "We couldn't load your delivery history. Please try again.",
                     "Delivery history");
             }
+        }
+
+        private void RefreshList()
+        {
+            _ = RefreshListAsync();
         }
 
         /// <summary>
@@ -187,7 +195,7 @@ namespace PL.Courier
             // Only refresh if window is already loaded
             if (IsLoaded)
             {
-                RefreshList();
+                _ = RefreshListAsync();
             }
         }
 
@@ -199,7 +207,7 @@ namespace PL.Courier
             // Only refresh if window is already loaded
             if (IsLoaded)
             {
-                RefreshList();
+                _ = RefreshListAsync();
             }
         }
 
@@ -208,7 +216,7 @@ namespace PL.Courier
         /// </summary>
         private void BtnRefresh_Click(object sender, RoutedEventArgs e)
         {
-            RefreshList();
+            _ = RefreshListAsync();
         }
     }
 }

@@ -3,6 +3,7 @@ using DalApi;
 using DO;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 /// <summary>
 /// Implementation of the IOrder interface for managing orders in a static list-based data store.
@@ -24,6 +25,7 @@ internal class OrderImplementation : IOrder
     /// If the data source is null, the order will not be added.
     /// If item.Id is0, a new ID will be auto-generated from Config.NextOrderId.
     /// </remarks>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Create(Order item)
     {
         // Auto-generate ID if it's0
@@ -46,6 +48,7 @@ internal class OrderImplementation : IOrder
     /// <remarks>
     /// The method performs a linear search through the orders list to find and remove the specified order.
     /// </remarks>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Delete(int id)
     {
         if (DataSource.s_Orders == null)
@@ -70,6 +73,7 @@ internal class OrderImplementation : IOrder
     /// <remarks>
     /// This operation is safe to call even if the data source is null.
     /// </remarks>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void DeleteAll()
     {
         if (DataSource.s_Orders != null)
@@ -81,6 +85,7 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="id">The ID of the order to retrieve.</param>
     /// <returns>The matching order if found; null if not found or if the data source is null.</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public Order? Read(int id)
     {
         return DataSource.s_Orders?.FirstOrDefault(order => order.Id == id);
@@ -91,6 +96,7 @@ internal class OrderImplementation : IOrder
     /// </summary>
     /// <param name="filter">A predicate to evaluate against each order.</param>
     /// <returns>The first matching order if found; null if no match is found or if the data source is null.</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public Order? Read(Func<Order, bool> filter)
     {
         if (DataSource.s_Orders == null)
@@ -108,6 +114,7 @@ internal class OrderImplementation : IOrder
     /// The method uses LINQ query syntax for filtering and selection.
     /// If the data source is null, returns an empty enumerable.
     /// </remarks>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public IEnumerable<Order> ReadAll(Func<Order, bool>? filter = null)
         => filter != null
             ? from item in DataSource.s_Orders
@@ -124,6 +131,7 @@ internal class OrderImplementation : IOrder
     /// <remarks>
     /// The method performs a linear search to find and replace the existing order with the updated version.
     /// </remarks>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Update(Order item)
     {
         if (DataSource.s_Orders == null)

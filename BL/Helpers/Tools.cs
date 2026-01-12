@@ -3,6 +3,9 @@ using System.Collections;
 using System.Linq;
 using System.Text;
 using System.Security.Cryptography;
+using System.Collections.Concurrent;
+using System.Net.Http;
+using System.Text.Json;
 
 namespace Helpers;
 public static class Tools
@@ -112,188 +115,180 @@ public static class Tools
             return false;
         }
     }
-    public static (double Latitude, double Longitude)? GetCoordinatesFromAddress(string address, string apiKey = "692dc97aa2d9b253356967bkm6c6a92")
-    {
-        if (string.IsNullOrWhiteSpace(address))
-        {
-            return null;
-        }
 
-        try
-        {
-            using var httpClient = new HttpClient();
-            string encodedAddress = Uri.EscapeDataString(address);
-            string url = $"https://geocode.maps.co/search?q={encodedAddress}&api_key={apiKey}";
+ // ----------------- Network calls (Stage7 async) -----------------
 
-            var response = httpClient.GetAsync(url).Result;
+ private static readonly HttpClient s_http = new();
 
-            if (!response.IsSuccessStatusCode)
-            {
-                return null;
-            }
+ private readonly record struct DistanceCacheKey(
+ string Mode,
+ double SrcLat,
+ double SrcLon,
+ double DestLat,
+ double DestLon);
 
-            string jsonResponse = response.Content.ReadAsStringAsync().Result;
+ // Cache for OSRM distance calls (bonus). Value is km.
+ private static readonly ConcurrentDictionary<DistanceCacheKey, Task<double?>> s_routeDistanceCache = new();
 
-            // Parse JSON response - expecting array of results
-            using var document = System.Text.Json.JsonDocument.Parse(jsonResponse);
-            var root = document.RootElement;
+ public static async Task<(double Latitude, double Longitude)?> GetCoordinatesFromAddressAsync(
+ string address,
+ string apiKey = "692dc97aa2d9b253356967bkm6c6a92")
+ {
+ if (string.IsNullOrWhiteSpace(address))
+ return null;
 
-            if (root.GetArrayLength() ==0)
-            {
-                return null; // Address not found
-            }
+ string encodedAddress = Uri.EscapeDataString(address);
+ string url = $"https://geocode.maps.co/search?q={encodedAddress}&api_key={apiKey}";
 
-            // Get first result
-            var firstResult = root[0];
+ try
+ {
+ using var response = await s_http.GetAsync(url).ConfigureAwait(false);
+ if (!response.IsSuccessStatusCode)
+ return null;
 
-            if (firstResult.TryGetProperty("lat", out var latElement) &&
-              firstResult.TryGetProperty("lon", out var lonElement))
-            {
-                if (double.TryParse(latElement.GetString(), out double latitude) &&
-                  double.TryParse(lonElement.GetString(), out double longitude))
-                {
-                    return (latitude, longitude);
-                }
-            }
+ var jsonResponse = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+ using var document = JsonDocument.Parse(jsonResponse);
+ var root = document.RootElement;
 
-            return null;
-        }
-        catch
-        {
-            return null;
-        }
-    }
-    public static (double WalkDistance, double DriveDistance)? GetRouteDistances(double lat1, double lon1, double lat2, double lon2)
-    {
-        try
-        {
-            using var httpClient = new HttpClient();
+ if (root.ValueKind != JsonValueKind.Array || root.GetArrayLength() ==0)
+ return null;
 
-            // Get driving distance
-            string driveUrl = $"https://router.project-osrm.org/route/v1/driving/{lon1},{lat1};{lon2},{lat2}?overview=false";
-            var driveResponse = httpClient.GetAsync(driveUrl).Result;
+ var firstResult = root[0];
+ if (firstResult.TryGetProperty("lat", out var latElement) &&
+ firstResult.TryGetProperty("lon", out var lonElement) &&
+ double.TryParse(latElement.GetString(), out double latitude) &&
+ double.TryParse(lonElement.GetString(), out double longitude))
+ {
+ return (latitude, longitude);
+ }
 
-            if (!driveResponse.IsSuccessStatusCode)
-            {
-                return null;
-            }
+ return null;
+ }
+ catch
+ {
+ return null;
+ }
+ }
 
-            string driveJsonResponse = driveResponse.Content.ReadAsStringAsync().Result;
-            using var driveDocument = System.Text.Json.JsonDocument.Parse(driveJsonResponse);
+ public static async Task<(double WalkDistance, double DriveDistance)?> GetRouteDistancesAsync(
+ double lat1, double lon1,
+ double lat2, double lon2)
+ {
+ // OSRM expects lon,lat order.
+ var driveTask = GetRouteDistanceKmAsync("driving", lat1, lon1, lat2, lon2);
+ // foot profile is typically "foot" in OSRM public instance
+ var walkTask = GetRouteDistanceKmAsync("foot", lat1, lon1, lat2, lon2);
 
-            if (!driveDocument.RootElement.TryGetProperty("routes", out var driveRoutes) ||
-              driveRoutes.GetArrayLength() ==0)
-            {
-                return null;
-            }
+ await Task.WhenAll(driveTask, walkTask).ConfigureAwait(false);
 
-            double driveDistance = driveRoutes[0].GetProperty("distance").GetDouble() /1000.0; // Convert meters to km
+ var driveKm = await driveTask.ConfigureAwait(false);
+ var walkKm = await walkTask.ConfigureAwait(false);
 
-            // Get walking distance
-            string walkUrl = $"https://router.project-osrm.org/route/v1/foot/{lon1},{lat1};{lon2},{lat2}?overview=false";
-            var walkResponse = httpClient.GetAsync(walkUrl).Result;
+ if (driveKm is null || walkKm is null)
+ return null;
 
-            if (!walkResponse.IsSuccessStatusCode)
-            {
-                return null;
-            }
+ return (walkKm.Value, driveKm.Value);
+ }
 
-            string walkJsonResponse = walkResponse.Content.ReadAsStringAsync().Result;
-            using var walkDocument = System.Text.Json.JsonDocument.Parse(walkJsonResponse);
+ private static Task<double?> GetRouteDistanceKmAsync(string mode, double lat1, double lon1, double lat2, double lon2)
+ {
+ // canonicalize key (avoid cache misses due to rounding noise)
+ static double R(double v) => Math.Round(v,6);
+ var key = new DistanceCacheKey(mode, R(lat1), R(lon1), R(lat2), R(lon2));
+ return s_routeDistanceCache.GetOrAdd(key, _ => FetchRouteDistanceKmAsync(mode, lat1, lon1, lat2, lon2));
+ }
 
-            if (!walkDocument.RootElement.TryGetProperty("routes", out var walkRoutes) ||
-              walkRoutes.GetArrayLength() ==0)
-            {
-                return null;
-            }
+ private static async Task<double?> FetchRouteDistanceKmAsync(string mode, double lat1, double lon1, double lat2, double lon2)
+ {
+ try
+ {
+ string url = $"https://router.project-osrm.org/route/v1/{mode}/{lon1},{lat1};{lon2},{lat2}?overview=false";
+ using var response = await s_http.GetAsync(url).ConfigureAwait(false);
+ if (!response.IsSuccessStatusCode)
+ return null;
 
-            double walkDistance = walkRoutes[0].GetProperty("distance").GetDouble() /1000.0; // Convert meters to km
+ string json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+ using var doc = JsonDocument.Parse(json);
 
-            return (walkDistance, driveDistance);
-        }
-        catch
-        {
-            return null;
-        }
-    }
+ if (!doc.RootElement.TryGetProperty("routes", out var routes) ||
+ routes.ValueKind != JsonValueKind.Array ||
+ routes.GetArrayLength() ==0)
+ return null;
 
-    /// <summary>
-    /// Gets the route geometry (polyline) for walking from start to end coordinates
-    /// </summary>
-    public static string? GetWalkingRouteGeometry(double lat1, double lon1, double lat2, double lon2)
-    {
-        try
-        {
-            using var httpClient = new HttpClient();
-            string walkUrl = $"https://router.project-osrm.org/route/v1/foot/{lon1},{lat1};{lon2},{lat2}?overview=full&geometries=geojson";
-            var walkResponse = httpClient.GetAsync(walkUrl).Result;
+ double distanceMeters = routes[0].GetProperty("distance").GetDouble();
+ return distanceMeters /1000.0;
+ }
+ catch
+ {
+ return null;
+ }
+ }
 
-            if (!walkResponse.IsSuccessStatusCode)
-            {
-                return null;
-            }
+ public static async Task<string?> GetWalkingRouteGeometryAsync(double lat1, double lon1, double lat2, double lon2)
+ {
+ try
+ {
+ string url = $"https://router.project-osrm.org/route/v1/foot/{lon1},{lat1};{lon2},{lat2}?overview=full&geometries=geojson";
+ using var response = await s_http.GetAsync(url).ConfigureAwait(false);
+ if (!response.IsSuccessStatusCode)
+ return null;
 
-            string jsonResponse = walkResponse.Content.ReadAsStringAsync().Result;
-            using var document = System.Text.Json.JsonDocument.Parse(jsonResponse);
+ string jsonResponse = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+ using var document = JsonDocument.Parse(jsonResponse);
 
-            if (!document.RootElement.TryGetProperty("routes", out var routes) ||
-              routes.GetArrayLength() ==0)
-            {
-                return null;
-            }
+ if (!document.RootElement.TryGetProperty("routes", out var routes) || routes.GetArrayLength() ==0)
+ return null;
 
-            var firstRoute = routes[0];
-            if (firstRoute.TryGetProperty("geometry", out var geometry))
-            {
-                return geometry.GetRawText();
-            }
+ var firstRoute = routes[0];
+ return firstRoute.TryGetProperty("geometry", out var geometry) ? geometry.GetRawText() : null;
+ }
+ catch
+ {
+ return null;
+ }
+ }
 
-            return null;
-        }
-        catch
-        {
-            return null;
-        }
-    }
+ public static async Task<string?> GetDrivingRouteGeometryAsync(double lat1, double lon1, double lat2, double lon2)
+ {
+ try
+ {
+ string url = $"https://router.project-osrm.org/route/v1/driving/{lon1},{lat1};{lon2},{lat2}?overview=full&geometries=geojson";
+ using var response = await s_http.GetAsync(url).ConfigureAwait(false);
+ if (!response.IsSuccessStatusCode)
+ return null;
 
-    /// <summary>
-    /// Gets the route geometry (polyline) for driving from start to end coordinates
-    /// </summary>
-    public static string? GetDrivingRouteGeometry(double lat1, double lon1, double lat2, double lon2)
-    {
-        try
-        {
-            using var httpClient = new HttpClient();
-            string driveUrl = $"https://router.project-osrm.org/route/v1/driving/{lon1},{lat1};{lon2},{lat2}?overview=full&geometries=geojson";
-            var driveResponse = httpClient.GetAsync(driveUrl).Result;
+ string jsonResponse = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+ using var document = JsonDocument.Parse(jsonResponse);
 
-            if (!driveResponse.IsSuccessStatusCode)
-            {
-                return null;
-            }
+ if (!document.RootElement.TryGetProperty("routes", out var routes) || routes.GetArrayLength() ==0)
+ return null;
 
-            string jsonResponse = driveResponse.Content.ReadAsStringAsync().Result;
-            using var document = System.Text.Json.JsonDocument.Parse(jsonResponse);
+ var firstRoute = routes[0];
+ return firstRoute.TryGetProperty("geometry", out var geometry) ? geometry.GetRawText() : null;
+ }
+ catch
+ {
+ return null;
+ }
+ }
 
-            if (!document.RootElement.TryGetProperty("routes", out var routes) ||
-              routes.GetArrayLength() ==0)
-            {
-                return null;
-            }
+ // ----------------- Legacy sync wrappers (avoid using in UI threads) -----------------
 
-            var firstRoute = routes[0];
-            if (firstRoute.TryGetProperty("geometry", out var geometry))
-            {
-                return geometry.GetRawText();
-            }
+ [Obsolete("Use GetCoordinatesFromAddressAsync instead")]
+ public static (double Latitude, double Longitude)? GetCoordinatesFromAddress(string address, string apiKey = "692dc97aa2d9b253356967bkm6c6a92")
+ => GetCoordinatesFromAddressAsync(address, apiKey).GetAwaiter().GetResult();
 
-            return null;
-        }
-        catch
-        {
-            return null;
-        }
-    }
+ [Obsolete("Use GetRouteDistancesAsync instead")]
+ public static (double WalkDistance, double DriveDistance)? GetRouteDistances(double lat1, double lon1, double lat2, double lon2)
+ => GetRouteDistancesAsync(lat1, lon1, lat2, lon2).GetAwaiter().GetResult();
+
+ [Obsolete("Use GetWalkingRouteGeometryAsync instead")]
+ public static string? GetWalkingRouteGeometry(double lat1, double lon1, double lat2, double lon2)
+ => GetWalkingRouteGeometryAsync(lat1, lon1, lat2, lon2).GetAwaiter().GetResult();
+
+ [Obsolete("Use GetDrivingRouteGeometryAsync instead")]
+ public static string? GetDrivingRouteGeometry(double lat1, double lon1, double lat2, double lon2)
+ => GetDrivingRouteGeometryAsync(lat1, lon1, lat2, lon2).GetAwaiter().GetResult();
 
     /// <summary>
     /// Generates HTML for an interactive map showing two locations and optionally a route

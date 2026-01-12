@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -66,12 +67,11 @@ namespace PL.Courier
         /// <summary>
         /// Window Loaded event handler - initializes data and registers observer
         /// </summary>
-        private void Window_Loaded(object sender, RoutedEventArgs e)
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             try
             {
-                // Initial list load
-                RefreshList();
+                await RefreshListAsync();
 
                 // Register observer for automatic updates when orders change
                 s_bl.Order.AddObserver(OrderListObserver);
@@ -101,13 +101,13 @@ namespace PL.Courier
         private void OrderListObserver()
         {
             // Update UI on the correct thread
-            Dispatcher.Invoke(() => RefreshList());
+            Dispatcher.Invoke(() => _ = RefreshListAsync());
         }
 
         /// <summary>
         /// Refreshes the open orders list with current filters and sorting
         /// </summary>
-        private void RefreshList()
+        private async Task RefreshListAsync()
         {
             try
             {
@@ -117,11 +117,14 @@ namespace PL.Courier
                 BO.OrderType? filterByType = GetSelectedOrderType();
                 BO.OpenOrderInListSortBy? sortBy = GetSelectedSortBy();
 
-                OpenOrdersList = s_bl.Order.GetOpenOrdersForCourierSelection(
+                // currently BL API is sync for this query (no network call). Run it on background thread to keep UI responsive.
+                var list = await Task.Run(() => s_bl.Order.GetOpenOrdersForCourierSelection(
                     requesterId: _requesterId,
                     courierId: _currentCourier.Id,
                     orderTypeToFilterBy: filterByType,
-                    sortBy: sortBy);
+                    sortBy: sortBy));
+
+                OpenOrdersList = list;
             }
             catch (BO.BlDoesNotExistException ex)
             {
@@ -193,9 +196,7 @@ namespace PL.Courier
         {
             // Only refresh if window is already loaded
             if (IsLoaded)
-            {
-                RefreshList();
-            }
+                _ = RefreshListAsync();
         }
 
         /// <summary>
@@ -205,9 +206,7 @@ namespace PL.Courier
         {
             // Only refresh if window is already loaded
             if (IsLoaded)
-            {
-                RefreshList();
-            }
+                _ = RefreshListAsync();
         }
 
         /// <summary>
@@ -215,7 +214,7 @@ namespace PL.Courier
         /// </summary>
         private void BtnRefresh_Click(object sender, RoutedEventArgs e)
         {
-            RefreshList();
+            _ = RefreshListAsync();
         }
 
         /// <summary>
@@ -268,6 +267,7 @@ namespace PL.Courier
                     courierId: _currentCourier.Id,
                     orderId: orderId);
 
+                // BL notifies observers; also refresh this window immediately.
                 RefreshList();
 
                 UiMessages.Info(
@@ -294,6 +294,11 @@ namespace PL.Courier
                     "We couldn't take the order. Please try again.",
                     "Pick an order");
             }
+        }
+
+        private void RefreshList()
+        {
+            _ = RefreshListAsync();
         }
     }
 }

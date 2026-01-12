@@ -3,6 +3,7 @@ using DalApi;
 using DO;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 /// <summary>
 /// Implementation of the ICourier interface for managing couriers in the data access layer.
@@ -26,6 +27,7 @@ internal class CourierImplementation : ICourier
     /// The method first checks if a courier with the same ID exists to prevent duplicates.
     /// If the courier is unique, it is added to the static list.
     /// </remarks>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Create(Courier item)
     {
         if (Read(item.Id) != null)
@@ -44,6 +46,7 @@ internal class CourierImplementation : ICourier
     /// The method performs a linear search through the list to find and remove the courier.
     /// If the courier is not found, an exception is thrown.
     /// </remarks>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Delete(int id)
     {
         if (DataSource.s_Couriers == null)
@@ -68,6 +71,7 @@ internal class CourierImplementation : ICourier
     /// <remarks>
     /// This operation is safe to call even if the courier list is null.
     /// </remarks>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void DeleteAll()
     {
         DataSource.s_Couriers?.Clear();
@@ -80,6 +84,7 @@ internal class CourierImplementation : ICourier
     /// <returns>
     /// The courier object if found; null if either the list is null or no courier matches the ID.
     /// </returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public Courier? Read(int id)
     {
         return DataSource.s_Couriers?
@@ -93,6 +98,7 @@ internal class CourierImplementation : ICourier
     /// <returns>
     /// The first courier that matches the filter condition; null if no match is found or if the list is null.
     /// </returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public Courier? Read(Func<Courier, bool> filter)
     {
         if (DataSource.s_Couriers == null)
@@ -109,6 +115,7 @@ internal class CourierImplementation : ICourier
     /// An enumerable collection of couriers that match the filter condition.
     /// If no filter is provided, returns all couriers.
     /// </returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public IEnumerable<Courier> ReadAll(Func<Courier, bool>? filter = null)
     => filter != null
             ? from item in DataSource.s_Couriers
@@ -127,6 +134,7 @@ internal class CourierImplementation : ICourier
     /// <remarks>
     /// The method performs a linear search to find the courier by ID and updates all their information.
     /// </remarks>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Update(Courier item)
     {
         if (DataSource.s_Couriers == null)

@@ -3,6 +3,7 @@ using DalApi;
 using DO;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 
 ///  <summary>
@@ -15,6 +16,7 @@ internal class CourierImplementation : ICourier
     /// </summary>
     /// <param name="item">The courier entity to create</param>
     /// <exception cref="DalAlreadyExistsException">Thrown when a courier with the same ID already exists</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Create(Courier item)
     {
         List<Courier> Courses = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
@@ -29,6 +31,7 @@ internal class CourierImplementation : ICourier
     /// </summary>
     /// <param name="id">The unique identifier of the courier to delete</param>
     /// <exception cref="DalDoesNotFoundException">Thrown when the courier with specified ID does not exist</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Delete(int id)
     {
         List<Courier> Courses = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
@@ -40,6 +43,7 @@ internal class CourierImplementation : ICourier
     /// <summary>
     /// Deletes all couriers from the XML data store.
     /// </summary>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void DeleteAll()
     {
         XMLTools.SaveListToXMLSerializer(new List<Courier>(), Config.s_couriers_xml);
@@ -50,6 +54,7 @@ internal class CourierImplementation : ICourier
     /// </summary>
     /// <param name="id">The unique identifier of the courier</param>
     /// <returns>The courier if found; null otherwise</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public Courier? Read(int id)
     {
         XElement? courierElem =
@@ -62,6 +67,7 @@ internal class CourierImplementation : ICourier
     /// </summary>
     /// <param name="filter">A predicate to filter couriers</param>
     /// <returns>The first matching courier if found; null otherwise</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public Courier? Read(Func<Courier, bool> filter)
     {
         return XMLTools.LoadListFromXMLElement(Config.s_couriers_xml).Elements()
@@ -73,6 +79,7 @@ internal class CourierImplementation : ICourier
     /// </summary>
     /// <param name="filter">Optional predicate to filter couriers. If null, returns all couriers</param>
     /// <returns>An enumerable collection of matching couriers</returns>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public IEnumerable<Courier> ReadAll(Func<Courier, bool>? filter = null)
     {
         return XMLTools.LoadListFromXMLElement(Config.s_couriers_xml).Elements()
@@ -85,6 +92,7 @@ internal class CourierImplementation : ICourier
     /// </summary>
     /// <param name="item">The courier entity with updated values</param>
     /// <exception cref="DalDoesNotFoundException">Thrown when the courier with specified ID does not exist</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Update(Courier item)
     {
         List<Courier> Courses = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
@@ -100,6 +108,7 @@ internal class CourierImplementation : ICourier
     /// <param name="s">The XML element representing a courier</param>
     /// <returns>A Courier object populated from the XML element</returns>
     /// <exception cref="FormatExceptions">Thrown when the ID cannot be converted</exception>
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     static Courier getCourier(XElement s)
     {
         return new DO.Courier()

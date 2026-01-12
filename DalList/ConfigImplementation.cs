@@ -1,5 +1,7 @@
 ﻿namespace Dal;
 using DalApi;
+using System.Runtime.CompilerServices;
+
 internal class ConfigImplementation : IConfig
 {
     public DateTime Clock
@@ -7,7 +9,6 @@ internal class ConfigImplementation : IConfig
         get => Config.Clock;
         set => Config.Clock = value;
     }
-
     public int ManagerId
     {
         get => Config.ManagerId;
@@ -87,16 +88,15 @@ internal class ConfigImplementation : IConfig
     }
 
     public string? RsaPrivateKeyPem
-    {
-        get => Config.RsaPrivateKeyPem;
+    {        
+        get => Config.RsaPrivateKeyPem;    
         set => Config.RsaPrivateKeyPem = value;
     }
 
     public string? RsaPublicKeyPem
     {
-        get => Config.RsaPublicKeyPem;
+        get => Config.RsaPublicKeyPem;   
         set => Config.RsaPublicKeyPem = value;
     }
-
     public void Reset() => Config.Reset();
 }

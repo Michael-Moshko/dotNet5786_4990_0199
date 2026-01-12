@@ -166,7 +166,7 @@ namespace PL.Order
             }
         }
 
-        private void LoadMap()
+        private async void LoadMap()
         {
             if (!_isWebViewInitialized || CurrentOrder == null)
                 return;
@@ -178,7 +178,7 @@ namespace PL.Order
 
                 double companyLat = 31.7683;
                 double companyLon = 35.2137;
-                var companyCoords = Helpers.Tools.GetCoordinatesFromAddress(companyAddress);
+                var companyCoords = await Helpers.Tools.GetCoordinatesFromAddressAsync(companyAddress);
                 if (companyCoords.HasValue)
                 {
                     companyLat = companyCoords.Value.Latitude;
@@ -241,7 +241,7 @@ namespace PL.Order
         /// <summary>
         /// Event handler for Add/Update button - BL handles ALL logic
         /// </summary>
-        private void btnAddUpdate_Click(object sender, RoutedEventArgs e)
+        private async void btnAddUpdate_Click(object sender, RoutedEventArgs e)
         {
             if (CurrentOrder == null) return;
 
@@ -250,13 +250,13 @@ namespace PL.Order
                 if (ButtonText.Contains("Add"))
                 {
                     // BL will validate, calculate coordinates from address using API, and save
-                    s_bl.Order.AddOrder(CurrentOrder, _requesterId);
+                    await s_bl.Order.AddOrderAsync(CurrentOrder, _requesterId);
                     UiMessages.Info("The order was added.", "Order");
                 }
                 else
                 {
                     // BL will validate, detect address changes, recalculate coordinates if needed, and update
-                    s_bl.Order.UpdateOrderDetails(CurrentOrder, _requesterId);
+                    await s_bl.Order.UpdateOrderDetailsAsync(CurrentOrder, _requesterId);
                     UiMessages.Info("The order was updated.", "Order");
                 }
 
