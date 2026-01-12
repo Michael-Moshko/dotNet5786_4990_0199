@@ -143,6 +143,12 @@
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
+
+        <!-- Converter for Boolean to Start/Stop Text -->
+        <local:BoolToStartStopTextConverter x:Key="BoolToStartStopTextConverter" />
+
+        <!-- Inverse Boolean Converter -->
+        <local:InverseBooleanConverter x:Key="InverseBooleanConverter" />
     </Window.Resources>
 
     <Grid>
@@ -220,40 +226,62 @@
                     <!-- Clock Advance Buttons -->
                     <StackPanel Grid.Row="4" VerticalAlignment="Center" Margin="0,10,0,0">
                         
+                        <!-- Simulator Section -->
+                        <StackPanel Margin="0,0,0,14">
+                            <TextBlock Text="Simulator" FontSize="15" FontWeight="Bold" Foreground="#FF7601" Margin="0,0,0,8"/>
+
+                            <TextBlock Text="Clock interval (minutes per second):" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding Interval, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     Margin="0,0,0,10"
+                                     IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}" />
+
+                            <Button Height="48"
+                                    Margin="0,0,0,6"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Content="{Binding IsSimulatorRunning, Converter={StaticResource BoolToStartStopTextConverter}}"
+                                    Click="BtnToggleSimulator_Click" />
+                        </StackPanel>
+
                         <!-- Button: Advance by 1 minute -->
                         <Button Content="⏱ + 1 Minute" 
                                 Height="48" 
                                 Margin="0,6"
                                 Style="{StaticResource ModernButtonStyle}"
-                                Click="BtnAdvanceMinute_Click"/>
+                                Click="BtnAdvanceMinute_Click"
+                                IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
 
                         <!-- Button: Advance by 1 hour -->
                         <Button Content="🕐 + 1 Hour" 
                                 Height="48" 
                                 Margin="0,6"
                                 Style="{StaticResource ModernButtonStyle}"
-                                Click="BtnAdvanceHour_Click"/>
+                                Click="BtnAdvanceHour_Click"
+                                IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
 
                         <!-- Button: Advance by 1 day -->
                         <Button Content="📅 + 1 Day" 
                                 Height="48" 
                                 Margin="0,6"
                                 Style="{StaticResource ModernButtonStyle}"
-                                Click="BtnAdvanceDay_Click"/>
+                                Click="BtnAdvanceDay_Click"
+                                IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
 
                         <!-- Button: Advance by 1 year -->
                         <Button Content="🗓 + 1 Year" 
                                 Height="48" 
                                 Margin="0,6"
                                 Style="{StaticResource ModernButtonStyle}"
-                                Click="BtnAdvanceYear_Click"/>
+                                Click="BtnAdvanceYear_Click"
+                                IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
 
                         <!-- Button: Reset Clock to current real time -->
                         <Button Content="🔄 Reset Clock" 
                                 Height="48" 
                                 Margin="0,12,0,0"
                                 Style="{StaticResource PrimaryButtonStyle}"
-                                Click="BtnResetClock_Click"/>
+                                Click="BtnResetClock_Click"
+                                IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -390,7 +418,8 @@
                             Content="💾 Update Configuration" 
                             Height="50" 
                             Style="{StaticResource PrimaryButtonStyle}"
-                            Click="BtnUpdateConfiguration_Click"/>
+                            Click="BtnUpdateConfiguration_Click"
+                            IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}" />
                 </Grid>
             </Border>
         </Grid>
@@ -430,14 +459,16 @@
                         Content="🔧 Initialize Database" 
                         Height="52" 
                         Style="{StaticResource InitializeButtonStyle}"
-                        Click="BtnInitializeDatabase_Click"/>
+                        Click="BtnInitializeDatabase_Click"
+                        IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}" />
 
                 <!-- Button: Resets the database to its initial state -->
                 <Button Grid.Column="6" 
                         Content="⚠ Reset Database" 
                         Height="52" 
                         Style="{StaticResource DangerButtonStyle}"
-                        Click="BtnResetDatabase_Click"/>
+                        Click="BtnResetDatabase_Click"
+                        IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}" />
             </Grid>
         </Border>
     </Grid>

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using PL.Helpers; //stage7
 
 namespace PL.Order
 {
@@ -129,12 +130,22 @@ namespace PL.Order
             // Binding handles the update automatically
         }
 
+        private readonly ObserverMutex _orderListMutex = new(); //stage7
+
         private void OrderListObserver()
         {
-            Dispatcher.Invoke(() =>
+            #region Stage7 (for multithreading)
+            if (_orderListMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            _ = Dispatcher.BeginInvoke(async () =>
             {
                 UpdateOrderList();
+
+                if (await _orderListMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    OrderListObserver();
             });
+            #endregion Stage7 (for multithreading)
         }
 
         protected override void OnClosed(EventArgs e)

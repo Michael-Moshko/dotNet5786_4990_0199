@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using PL.Helpers; //stage7
 
 namespace PL.Courier
 {
@@ -99,12 +100,22 @@ namespace PL.Courier
             }
         }
 
+        private readonly ObserverMutex _courierListMutex = new(); //stage7
+
         private void CourierListObserver()
         {
-            Dispatcher.Invoke(() =>
+            #region Stage7 (for multithreading)
+            if (_courierListMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            _ = Dispatcher.BeginInvoke(async () =>
             {
                 UpdateCourierList();
+
+                if (await _courierListMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    CourierListObserver();
             });
+            #endregion Stage7 (for multithreading)
         }
 
         protected override void OnClosed(EventArgs e)

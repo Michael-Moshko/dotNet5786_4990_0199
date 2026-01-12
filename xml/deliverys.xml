@@ -3,611 +3,601 @@
   <Delivery>
     <Id>100</Id>
     <OrderId>100</OrderId>
-    <CourierId>321635998</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-11T05:37:26.1301964</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-11T05:37:26.1301964</EndDeliveryTime>
-    <DelvieryDistance>23.27511904720905</DelvieryDistance>
+    <CourierId>331630590</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-07T15:13:15.100468</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-07T15:13:15.100468</EndDeliveryTime>
+    <DelvieryDistance>3.5845884661354743</DelvieryDistance>
     <Status>Cancelled</Status>
   </Delivery>
   <Delivery>
     <Id>101</Id>
     <OrderId>101</OrderId>
-    <CourierId>209026954</CourierId>
-    <shippingType>Bike</shippingType>
-    <StartDeliveryTime>2026-01-10T09:15:21.2538825</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>3.5845884661354743</DelvieryDistance>
-    <Status xsi:nil="true" />
+    <CourierId>330073975</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-10T19:09:09.5638712</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-10T20:12:09.5638712</EndDeliveryTime>
+    <DelvieryDistance>24.773955165559695</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>102</Id>
     <OrderId>102</OrderId>
-    <CourierId>345222828</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-08T19:47:45.828375</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>23.317444341868953</DelvieryDistance>
-    <Status xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>103</Id>
-    <OrderId>103</OrderId>
-    <CourierId>251364299</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-11T10:11:52.5226034</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-11T11:44:52.5226034</EndDeliveryTime>
-    <DelvieryDistance>51.60332847120047</DelvieryDistance>
-    <Status>CustomerUnfound</Status>
-  </Delivery>
-  <Delivery>
-    <Id>104</Id>
-    <OrderId>104</OrderId>
-    <CourierId>321635998</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-10T05:24:11.746877</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-10T07:15:11.746877</EndDeliveryTime>
-    <DelvieryDistance>51.540831517975775</DelvieryDistance>
+    <CourierId>398852728</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-06T21:01:08.4677969</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-06T21:25:08.4677969</EndDeliveryTime>
+    <DelvieryDistance>24.93495864205527</DelvieryDistance>
     <Status>CustomerUnfound</Status>
   </Delivery>
   <Delivery>
     <Id>105</Id>
     <OrderId>105</OrderId>
-    <CourierId>238632981</CourierId>
-    <shippingType>Bike</shippingType>
-    <StartDeliveryTime>2026-01-08T15:32:41.2320907</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-08T16:51:41.2320907</EndDeliveryTime>
-    <DelvieryDistance>0</DelvieryDistance>
-    <Status>RefusedByCustomer</Status>
+    <CourierId>341356561</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-11T04:08:05.6920717</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-11T06:30:05.6920717</EndDeliveryTime>
+    <DelvieryDistance>24.882947171118104</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>106</Id>
     <OrderId>106</OrderId>
-    <CourierId>243929444</CourierId>
+    <CourierId>292386898</CourierId>
     <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-05T07:07:53.7412235</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-05T07:18:53.7412235</EndDeliveryTime>
-    <DelvieryDistance>23.317444341868953</DelvieryDistance>
+    <StartDeliveryTime>2026-01-10T16:47:36.0063</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-10T19:45:36.0063</EndDeliveryTime>
+    <DelvieryDistance>24.882947171118104</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>107</Id>
     <OrderId>107</OrderId>
-    <CourierId>237433226</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-12T09:09:52.9648323</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-12T10:17:52.9648323</EndDeliveryTime>
-    <DelvieryDistance>24.869445364472885</DelvieryDistance>
-    <Status>Delivered</Status>
-  </Delivery>
-  <Delivery>
-    <Id>108</Id>
-    <OrderId>108</OrderId>
-    <CourierId>251364299</CourierId>
+    <CourierId>360412207</CourierId>
     <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-10T17:04:27.2973292</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-10T20:22:27.2973292</EndDeliveryTime>
-    <DelvieryDistance>51.540831517975775</DelvieryDistance>
+    <StartDeliveryTime>2026-01-10T21:11:36.7122309</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-11T00:48:36.7122309</EndDeliveryTime>
+    <DelvieryDistance>23.27511904720905</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>109</Id>
     <OrderId>109</OrderId>
-    <CourierId>237433226</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-07T02:06:39.4078801</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-07T04:00:39.4078801</EndDeliveryTime>
-    <DelvieryDistance>2.6567313092335456</DelvieryDistance>
+    <CourierId>292386898</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-12T20:21:24.5021572</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-12T22:57:24.5021572</EndDeliveryTime>
+    <DelvieryDistance>24.882947171118104</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>110</Id>
     <OrderId>110</OrderId>
-    <CourierId>306909302</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-10T08:22:43.3672363</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>24.93495864205527</DelvieryDistance>
-    <Status xsi:nil="true" />
+    <CourierId>292386898</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-04T19:45:51.7151053</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-04T22:56:51.7151053</EndDeliveryTime>
+    <DelvieryDistance>51.46721819432972</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>111</Id>
     <OrderId>111</OrderId>
-    <CourierId>345222828</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-07T06:39:07.7240165</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>51.540831517975775</DelvieryDistance>
-    <Status xsi:nil="true" />
+    <CourierId>398852728</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-09T08:10:12.2489799</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-09T09:28:12.2489799</EndDeliveryTime>
+    <DelvieryDistance>51.45456837046022</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>112</Id>
     <OrderId>112</OrderId>
-    <CourierId>218146640</CourierId>
-    <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-09T11:11:36.0350211</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>51.51514845137482</DelvieryDistance>
-    <Status xsi:nil="true" />
+    <CourierId>330073975</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-12T13:16:38.0818269</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-12T13:16:38.0818269</EndDeliveryTime>
+    <DelvieryDistance>0.9230763954517143</DelvieryDistance>
+    <Status>Cancelled</Status>
   </Delivery>
   <Delivery>
     <Id>113</Id>
     <OrderId>113</OrderId>
-    <CourierId>223972719</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-03T06:10:32.3429885</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-03T09:55:32.3429885</EndDeliveryTime>
-    <DelvieryDistance>24.93495864205527</DelvieryDistance>
+    <CourierId>398852728</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-07T10:34:10.005296</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-07T11:06:10.005296</EndDeliveryTime>
+    <DelvieryDistance>51.49318352982756</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>114</Id>
     <OrderId>114</OrderId>
-    <CourierId>243929444</CourierId>
-    <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-03T21:16:33.4742238</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-03T23:00:33.4742238</EndDeliveryTime>
-    <DelvieryDistance>24.882947171118104</DelvieryDistance>
-    <Status>RefusedByCustomer</Status>
+    <CourierId>236822550</CourierId>
+    <shippingType>Bike</shippingType>
+    <StartDeliveryTime>2026-01-14T13:50:55.0972613</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-14T17:29:55.0972613</EndDeliveryTime>
+    <DelvieryDistance>3.0120763687511007</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>115</Id>
     <OrderId>115</OrderId>
-    <CourierId>237433226</CourierId>
+    <CourierId>365790225</CourierId>
     <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-11T02:40:41.6092943</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-11T03:42:41.6092943</EndDeliveryTime>
-    <DelvieryDistance>24.89836907586437</DelvieryDistance>
-    <Status>RefusedByCustomer</Status>
-  </Delivery>
-  <Delivery>
-    <Id>116</Id>
-    <OrderId>116</OrderId>
-    <CourierId>378332416</CourierId>
-    <shippingType>Bike</shippingType>
-    <StartDeliveryTime>2026-01-06T20:41:17.8070767</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>2.9408217422537475</DelvieryDistance>
-    <Status xsi:nil="true" />
+    <StartDeliveryTime>2026-01-05T04:32:04.5428092</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-05T05:36:04.5428092</EndDeliveryTime>
+    <DelvieryDistance>26.196372772525418</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>117</Id>
     <OrderId>117</OrderId>
-    <CourierId>345222828</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-10T06:01:29.843563</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>51.62126667989677</DelvieryDistance>
-    <Status xsi:nil="true" />
+    <CourierId>341356561</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-09T20:41:39.1313649</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-09T20:41:39.1313649</EndDeliveryTime>
+    <DelvieryDistance>2.6567313092335456</DelvieryDistance>
+    <Status>Cancelled</Status>
   </Delivery>
   <Delivery>
     <Id>118</Id>
     <OrderId>118</OrderId>
-    <CourierId>243929444</CourierId>
-    <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-10T07:45:30.9008486</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-10T09:25:30.9008486</EndDeliveryTime>
-    <DelvieryDistance>24.761478333789466</DelvieryDistance>
-    <Status>CustomerUnfound</Status>
-  </Delivery>
-  <Delivery>
-    <Id>119</Id>
-    <OrderId>119</OrderId>
-    <CourierId>243929444</CourierId>
-    <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-06T04:33:39.2179636</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-06T07:59:39.2179636</EndDeliveryTime>
-    <DelvieryDistance>51.503700896807686</DelvieryDistance>
+    <CourierId>341356561</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-14T12:58:18.1966501</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-14T15:27:18.1966501</EndDeliveryTime>
+    <DelvieryDistance>2.9408217422537475</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>120</Id>
     <OrderId>120</OrderId>
-    <CourierId>218146640</CourierId>
+    <CourierId>398852728</CourierId>
     <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-08T22:58:45.4699641</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-08T22:58:45.4699641</EndDeliveryTime>
-    <DelvieryDistance>0.9230763954517143</DelvieryDistance>
-    <Status>Cancelled</Status>
+    <StartDeliveryTime>2026-01-11T23:14:48.6797112</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-11T23:24:48.6797112</EndDeliveryTime>
+    <DelvieryDistance>24.915707552479628</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>121</Id>
     <OrderId>121</OrderId>
-    <CourierId>237433226</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-08T17:20:22.587685</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-08T18:35:22.587685</EndDeliveryTime>
-    <DelvieryDistance>24.869445364472885</DelvieryDistance>
-    <Status>Delivered</Status>
+    <CourierId>333967727</CourierId>
+    <shippingType>Bike</shippingType>
+    <StartDeliveryTime>2026-01-06T10:53:18.1492209</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-06T10:53:18.1492209</EndDeliveryTime>
+    <DelvieryDistance>1.5604552692198899</DelvieryDistance>
+    <Status>Cancelled</Status>
   </Delivery>
   <Delivery>
     <Id>122</Id>
     <OrderId>122</OrderId>
-    <CourierId>345222828</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-11T17:36:44.7108403</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-11T18:16:44.7108403</EndDeliveryTime>
-    <DelvieryDistance>51.540831517975775</DelvieryDistance>
-    <Status>Delivered</Status>
+    <CourierId>341356561</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-11T20:44:43.7700037</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-11T21:29:43.7700037</EndDeliveryTime>
+    <DelvieryDistance>26.196372772525418</DelvieryDistance>
+    <Status>RefusedByCustomer</Status>
   </Delivery>
   <Delivery>
     <Id>123</Id>
     <OrderId>123</OrderId>
-    <CourierId>324344705</CourierId>
-    <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-11T14:53:25.2987129</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-11T16:49:25.2987129</EndDeliveryTime>
-    <DelvieryDistance>1.5604552692198899</DelvieryDistance>
-    <Status>Delivered</Status>
+    <CourierId>331630590</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-06T13:34:33.3316476</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-06T15:14:33.3316476</EndDeliveryTime>
+    <DelvieryDistance>3.5845884661354743</DelvieryDistance>
+    <Status>DeliveryFailed</Status>
   </Delivery>
   <Delivery>
     <Id>124</Id>
     <OrderId>124</OrderId>
-    <CourierId>324344705</CourierId>
-    <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-13T09:38:36.5572795</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-13T10:56:36.5572795</EndDeliveryTime>
-    <DelvieryDistance>51.503700896807686</DelvieryDistance>
+    <CourierId>331630590</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-12T11:49:57.9799936</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-12T12:20:57.9799936</EndDeliveryTime>
+    <DelvieryDistance>24.857866745421024</DelvieryDistance>
     <Status>CustomerUnfound</Status>
   </Delivery>
   <Delivery>
     <Id>125</Id>
     <OrderId>125</OrderId>
-    <CourierId>243929444</CourierId>
-    <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-05T18:09:57.01672</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-05T18:29:57.01672</EndDeliveryTime>
-    <DelvieryDistance>1.5604552692198899</DelvieryDistance>
+    <CourierId>330073975</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-12T14:52:42.0645857</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-12T18:31:42.0645857</EndDeliveryTime>
+    <DelvieryDistance>0.2314531492450309</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>126</Id>
     <OrderId>126</OrderId>
-    <CourierId>243929444</CourierId>
-    <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-12T11:03:29.2405998</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-12T14:19:29.2405998</EndDeliveryTime>
-    <DelvieryDistance>24.757291314696474</DelvieryDistance>
+    <CourierId>360412207</CourierId>
+    <shippingType>Truck</shippingType>
+    <StartDeliveryTime>2026-01-11T00:15:59.7321426</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-11T01:43:59.7321426</EndDeliveryTime>
+    <DelvieryDistance>2.6567313092335456</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>127</Id>
     <OrderId>127</OrderId>
-    <CourierId>345222828</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-11T11:21:44.0409275</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-11T14:47:44.0409275</EndDeliveryTime>
-    <DelvieryDistance>51.44565037020315</DelvieryDistance>
-    <Status>Delivered</Status>
+    <CourierId>239014976</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-11T17:00:49.3093428</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-11T17:15:49.3093428</EndDeliveryTime>
+    <DelvieryDistance>2.2739861258192</DelvieryDistance>
+    <Status>DeliveryFailed</Status>
   </Delivery>
   <Delivery>
     <Id>128</Id>
     <OrderId>128</OrderId>
-    <CourierId>306909302</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-09T05:12:27.5999809</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-09T05:43:27.5999809</EndDeliveryTime>
-    <DelvieryDistance>0.9230763954517143</DelvieryDistance>
+    <CourierId>292386898</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-12T12:01:49.404411</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-12T15:33:49.404411</EndDeliveryTime>
+    <DelvieryDistance>3.3465020009291147</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>129</Id>
     <OrderId>129</OrderId>
-    <CourierId>324344705</CourierId>
+    <CourierId>398852728</CourierId>
     <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-10T08:15:36.847063</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-10T08:15:36.847063</EndDeliveryTime>
-    <DelvieryDistance>24.773955165559695</DelvieryDistance>
-    <Status>Cancelled</Status>
-  </Delivery>
-  <Delivery>
-    <Id>130</Id>
-    <OrderId>130</OrderId>
-    <CourierId>237433226</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-11T16:03:03.2007182</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-11T16:27:03.2007182</EndDeliveryTime>
-    <DelvieryDistance>24.857866745421024</DelvieryDistance>
+    <StartDeliveryTime>2026-01-11T20:42:44.1172723</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-11T22:13:44.1172723</EndDeliveryTime>
+    <DelvieryDistance>51.62126667989677</DelvieryDistance>
     <Status>CustomerUnfound</Status>
   </Delivery>
   <Delivery>
     <Id>131</Id>
     <OrderId>131</OrderId>
-    <CourierId>237433226</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-10T04:50:14.365552</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-10T07:26:14.365552</EndDeliveryTime>
-    <DelvieryDistance>3.0120763687511007</DelvieryDistance>
+    <CourierId>362473847</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-08T17:55:14.2538591</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-08T21:26:14.2538591</EndDeliveryTime>
+    <DelvieryDistance>26.19877312248682</DelvieryDistance>
     <Status>Delivered</Status>
-  </Delivery>
-  <Delivery>
-    <Id>132</Id>
-    <OrderId>132</OrderId>
-    <CourierId>321635998</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-10T13:38:00.3551168</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>3.1777433999697515</DelvieryDistance>
-    <Status xsi:nil="true" />
   </Delivery>
   <Delivery>
     <Id>133</Id>
     <OrderId>133</OrderId>
-    <CourierId>324344705</CourierId>
-    <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-10T03:56:15.0771753</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>24.915707552479628</DelvieryDistance>
-    <Status xsi:nil="true" />
+    <CourierId>235426920</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-13T22:19:25.3771559</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-13T22:43:25.3771559</EndDeliveryTime>
+    <DelvieryDistance>1.5604552692198899</DelvieryDistance>
+    <Status>RefusedByCustomer</Status>
   </Delivery>
   <Delivery>
     <Id>134</Id>
     <OrderId>134</OrderId>
-    <CourierId>237433226</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-02T08:30:51.6491937</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-02T12:07:51.6491937</EndDeliveryTime>
-    <DelvieryDistance>24.869445364472885</DelvieryDistance>
-    <Status>Delivered</Status>
+    <CourierId>360412207</CourierId>
+    <shippingType>Truck</shippingType>
+    <StartDeliveryTime>2026-01-11T17:58:41.9841145</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-11T17:58:41.9841145</EndDeliveryTime>
+    <DelvieryDistance>51.51514845137482</DelvieryDistance>
+    <Status>Cancelled</Status>
   </Delivery>
   <Delivery>
     <Id>135</Id>
     <OrderId>135</OrderId>
-    <CourierId>251364299</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-10T16:26:16.335882</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>23.30128526862845</DelvieryDistance>
-    <Status xsi:nil="true" />
+    <CourierId>292386898</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-10T00:11:39.2691102</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-10T01:23:39.2691102</EndDeliveryTime>
+    <DelvieryDistance>51.51514845137482</DelvieryDistance>
+    <Status>DeliveryFailed</Status>
   </Delivery>
   <Delivery>
     <Id>136</Id>
     <OrderId>136</OrderId>
-    <CourierId>209026954</CourierId>
-    <shippingType>Bike</shippingType>
-    <StartDeliveryTime>2026-01-11T20:06:49.2141209</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-11T23:23:49.2141209</EndDeliveryTime>
-    <DelvieryDistance>1.3055001321659085</DelvieryDistance>
+    <CourierId>360412207</CourierId>
+    <shippingType>Truck</shippingType>
+    <StartDeliveryTime>2026-01-11T11:20:36.2087824</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-11T14:03:36.2087824</EndDeliveryTime>
+    <DelvieryDistance>51.46042696689347</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>137</Id>
     <OrderId>137</OrderId>
-    <CourierId>345222828</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-08T14:27:34.9977813</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-08T16:24:34.9977813</EndDeliveryTime>
-    <DelvieryDistance>51.503700896807686</DelvieryDistance>
+    <CourierId>333967727</CourierId>
+    <shippingType>Bike</shippingType>
+    <StartDeliveryTime>2026-01-14T13:26:51.5880955</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-14T13:44:51.5880955</EndDeliveryTime>
+    <DelvieryDistance>1.8915095063053649</DelvieryDistance>
     <Status>RefusedByCustomer</Status>
   </Delivery>
   <Delivery>
     <Id>138</Id>
     <OrderId>138</OrderId>
-    <CourierId>243929444</CourierId>
+    <CourierId>292386898</CourierId>
     <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-10T18:35:40.7610034</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-10T20:12:40.7610034</EndDeliveryTime>
-    <DelvieryDistance>2.0627701438781334</DelvieryDistance>
-    <Status>CustomerUnfound</Status>
+    <StartDeliveryTime>2026-01-09T14:46:21.122341</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-09T15:35:21.122341</EndDeliveryTime>
+    <DelvieryDistance>51.45456837046022</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>139</Id>
     <OrderId>139</OrderId>
-    <CourierId>345222828</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-08T12:10:14.6819019</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-08T12:10:14.6819019</EndDeliveryTime>
-    <DelvieryDistance>24.857866745421024</DelvieryDistance>
+    <CourierId>239014976</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-09T19:03:45.9961791</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-09T19:03:45.9961791</EndDeliveryTime>
+    <DelvieryDistance>24.766748847662434</DelvieryDistance>
     <Status>Cancelled</Status>
   </Delivery>
   <Delivery>
     <Id>140</Id>
     <OrderId>140</OrderId>
-    <CourierId>243929444</CourierId>
+    <CourierId>398852728</CourierId>
     <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-12T18:08:07.5385894</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-12T18:08:07.5385894</EndDeliveryTime>
-    <DelvieryDistance>24.757291314696474</DelvieryDistance>
-    <Status>Cancelled</Status>
+    <StartDeliveryTime>2026-01-06T06:23:24.6283957</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-06T07:01:24.6283957</EndDeliveryTime>
+    <DelvieryDistance>51.44565037020315</DelvieryDistance>
+    <Status>CustomerUnfound</Status>
   </Delivery>
   <Delivery>
     <Id>141</Id>
     <OrderId>141</OrderId>
-    <CourierId>306909302</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-08T05:13:08.867991</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-08T05:13:08.867991</EndDeliveryTime>
-    <DelvieryDistance>24.773955165559695</DelvieryDistance>
-    <Status>Cancelled</Status>
+    <CourierId>292386898</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-12T04:04:37.0463256</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-12T06:09:37.0463256</EndDeliveryTime>
+    <DelvieryDistance>3.5845884661354743</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>142</Id>
     <OrderId>142</OrderId>
-    <CourierId>209026954</CourierId>
-    <shippingType>Bike</shippingType>
-    <StartDeliveryTime>2026-01-10T12:08:16.9030141</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-10T13:57:16.9030141</EndDeliveryTime>
-    <DelvieryDistance>0.6452808961630356</DelvieryDistance>
+    <CourierId>362473847</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-05T09:48:37.8107563</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-05T10:32:37.8107563</EndDeliveryTime>
+    <DelvieryDistance>51.60332847120047</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>143</Id>
     <OrderId>143</OrderId>
-    <CourierId>223972719</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-10T11:52:03.9522846</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-10T12:33:03.9522846</EndDeliveryTime>
-    <DelvieryDistance>1.5604552692198899</DelvieryDistance>
+    <CourierId>362473847</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-12T04:09:36.7554264</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-12T06:34:36.7554264</EndDeliveryTime>
+    <DelvieryDistance>51.65991315426948</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>144</Id>
     <OrderId>144</OrderId>
-    <CourierId>243929444</CourierId>
-    <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-11T14:50:39.9149988</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-11T17:32:39.9149988</EndDeliveryTime>
-    <DelvieryDistance>2.6567313092335456</DelvieryDistance>
-    <Status>Delivered</Status>
+    <CourierId>341356561</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-12T12:08:25.9783865</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-12T13:22:25.9783865</EndDeliveryTime>
+    <DelvieryDistance>24.869445364472885</DelvieryDistance>
+    <Status>CustomerUnfound</Status>
   </Delivery>
   <Delivery>
     <Id>145</Id>
     <OrderId>145</OrderId>
-    <CourierId>376483189</CourierId>
-    <shippingType>Bike</shippingType>
-    <StartDeliveryTime>2026-01-11T04:31:54.8857902</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-11T04:31:54.8857902</EndDeliveryTime>
-    <DelvieryDistance>1.3055001321659085</DelvieryDistance>
-    <Status>Cancelled</Status>
+    <CourierId>398852728</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-07T20:38:18.969841</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-07T22:34:18.969841</EndDeliveryTime>
+    <DelvieryDistance>0.9230763954517143</DelvieryDistance>
+    <Status>CustomerUnfound</Status>
   </Delivery>
   <Delivery>
     <Id>146</Id>
     <OrderId>146</OrderId>
-    <CourierId>306909302</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-12T06:34:17.8161112</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-12T09:46:17.8161112</EndDeliveryTime>
-    <DelvieryDistance>23.317444341868953</DelvieryDistance>
+    <CourierId>230637869</CourierId>
+    <shippingType>Bike</shippingType>
+    <StartDeliveryTime>2026-01-07T11:47:13.0547583</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-07T11:58:13.0547583</EndDeliveryTime>
+    <DelvieryDistance>3.46471524418966</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>147</Id>
     <OrderId>147</OrderId>
-    <CourierId>321635998</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-08T06:46:19.399782</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-08T09:43:19.399782</EndDeliveryTime>
-    <DelvieryDistance>51.52752555463144</DelvieryDistance>
-    <Status>Delivered</Status>
-  </Delivery>
-  <Delivery>
-    <Id>148</Id>
-    <OrderId>148</OrderId>
-    <CourierId>239834168</CourierId>
+    <CourierId>330073975</CourierId>
     <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-11T13:33:04.7229825</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>1.8915095063053649</DelvieryDistance>
-    <Status xsi:nil="true" />
+    <StartDeliveryTime>2026-01-11T05:41:52.5253645</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-11T05:41:52.5253645</EndDeliveryTime>
+    <DelvieryDistance>2.9408217422537475</DelvieryDistance>
+    <Status>Cancelled</Status>
   </Delivery>
   <Delivery>
     <Id>149</Id>
     <OrderId>149</OrderId>
-    <CourierId>306909302</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-11T02:20:33.9729072</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>24.75977144313073</DelvieryDistance>
-    <Status xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>150</Id>
-    <OrderId>150</OrderId>
-    <CourierId>345222828</CourierId>
+    <CourierId>360412207</CourierId>
     <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-09T08:12:43.306775</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-09T10:00:43.306775</EndDeliveryTime>
-    <DelvieryDistance>51.49318352982756</DelvieryDistance>
+    <StartDeliveryTime>2026-01-12T17:08:30.383605</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-12T20:35:30.383605</EndDeliveryTime>
+    <DelvieryDistance>24.869445364472885</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>151</Id>
     <OrderId>151</OrderId>
-    <CourierId>218146640</CourierId>
+    <CourierId>362473847</CourierId>
     <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-05T13:37:06.6335541</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>51.503700896807686</DelvieryDistance>
-    <Status xsi:nil="true" />
+    <StartDeliveryTime>2026-01-10T11:39:11.3054232</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-10T11:39:11.3054232</EndDeliveryTime>
+    <DelvieryDistance>24.93495864205527</DelvieryDistance>
+    <Status>Cancelled</Status>
   </Delivery>
   <Delivery>
     <Id>152</Id>
     <OrderId>152</OrderId>
-    <CourierId>251364299</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-11T11:49:40.1946906</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>51.51514845137482</DelvieryDistance>
-    <Status xsi:nil="true" />
+    <CourierId>330073975</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-14T13:17:27.6784397</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-14T13:17:27.6784397</EndDeliveryTime>
+    <DelvieryDistance>24.915707552479628</DelvieryDistance>
+    <Status>Cancelled</Status>
   </Delivery>
   <Delivery>
     <Id>153</Id>
     <OrderId>153</OrderId>
-    <CourierId>324344705</CourierId>
+    <CourierId>362473847</CourierId>
     <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-10T19:38:47.2800689</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-10T20:29:47.2800689</EndDeliveryTime>
-    <DelvieryDistance>26.19877312248682</DelvieryDistance>
-    <Status>CustomerUnfound</Status>
+    <StartDeliveryTime>2026-01-04T22:07:02.7296574</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-05T00:04:02.7296574</EndDeliveryTime>
+    <DelvieryDistance>24.75977144313073</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>154</Id>
     <OrderId>154</OrderId>
-    <CourierId>345222828</CourierId>
-    <shippingType>Truck</shippingType>
-    <StartDeliveryTime>2026-01-11T14:41:35.178503</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-11T17:36:35.178503</EndDeliveryTime>
-    <DelvieryDistance>51.45456837046022</DelvieryDistance>
-    <Status>Delivered</Status>
+    <CourierId>292386898</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-12T22:12:17.1009813</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-12T22:27:17.1009813</EndDeliveryTime>
+    <DelvieryDistance>51.46042696689347</DelvieryDistance>
+    <Status>CustomerUnfound</Status>
   </Delivery>
   <Delivery>
     <Id>155</Id>
     <OrderId>155</OrderId>
-    <CourierId>237433226</CourierId>
-    <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-13T04:24:56.6364305</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-13T04:45:56.6364305</EndDeliveryTime>
-    <DelvieryDistance>2.444864704917618</DelvieryDistance>
-    <Status>Delivered</Status>
-  </Delivery>
-  <Delivery>
-    <Id>156</Id>
-    <OrderId>156</OrderId>
-    <CourierId>238632981</CourierId>
-    <shippingType>Bike</shippingType>
-    <StartDeliveryTime>2026-01-12T20:36:52.3582503</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-12T22:04:52.3582503</EndDeliveryTime>
-    <DelvieryDistance>1.8915095063053649</DelvieryDistance>
-    <Status>Delivered</Status>
-  </Delivery>
-  <Delivery>
-    <Id>157</Id>
-    <OrderId>157</OrderId>
-    <CourierId>218146640</CourierId>
-    <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-04T20:56:41.093574</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-05T00:05:41.093574</EndDeliveryTime>
-    <DelvieryDistance>3.46471524418966</DelvieryDistance>
+    <CourierId>360412207</CourierId>
+    <shippingType>Truck</shippingType>
+    <StartDeliveryTime>2026-01-05T19:01:19.4532546</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-05T20:58:19.4532546</EndDeliveryTime>
+    <DelvieryDistance>51.44259148955855</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
     <Id>158</Id>
     <OrderId>158</OrderId>
-    <CourierId>223972719</CourierId>
+    <CourierId>331630590</CourierId>
     <shippingType>Motorcycle</shippingType>
-    <StartDeliveryTime>2026-01-05T22:50:24.9901861</StartDeliveryTime>
-    <EndDeliveryTime xsi:nil="true" />
-    <DelvieryDistance>2.6567313092335456</DelvieryDistance>
-    <Status xsi:nil="true" />
+    <StartDeliveryTime>2026-01-14T03:27:15.2355086</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-14T03:38:15.2355086</EndDeliveryTime>
+    <DelvieryDistance>23.317444341868953</DelvieryDistance>
+    <Status>DeliveryFailed</Status>
   </Delivery>
   <Delivery>
     <Id>159</Id>
     <OrderId>159</OrderId>
-    <CourierId>243929444</CourierId>
+    <CourierId>306909868</CourierId>
+    <shippingType>Bike</shippingType>
+    <StartDeliveryTime>2026-01-11T21:25:25.0958253</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-11T22:38:25.0958253</EndDeliveryTime>
+    <DelvieryDistance>3.3465020009291147</DelvieryDistance>
+    <Status>RefusedByCustomer</Status>
+  </Delivery>
+  <Delivery>
+    <Id>108</Id>
+    <OrderId>108</OrderId>
+    <CourierId>239014976</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-07T12:33:20.8305203</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-13T14:53:49</EndDeliveryTime>
+    <DelvieryDistance>0</DelvieryDistance>
+    <Status>RefusedByCustomer</Status>
+  </Delivery>
+  <Delivery>
+    <Id>103</Id>
+    <OrderId>103</OrderId>
+    <CourierId>365790225</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-13T11:41:19.9649073</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-13T14:53:49</EndDeliveryTime>
+    <DelvieryDistance>24.93495864205527</DelvieryDistance>
+    <Status>RefusedByCustomer</Status>
+  </Delivery>
+  <Delivery>
+    <Id>130</Id>
+    <OrderId>130</OrderId>
+    <CourierId>362473847</CourierId>
     <shippingType>Car</shippingType>
-    <StartDeliveryTime>2026-01-05T17:34:00.7698272</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-05T20:51:00.7698272</EndDeliveryTime>
-    <DelvieryDistance>23.287175608677884</DelvieryDistance>
+    <StartDeliveryTime>2026-01-09T18:43:08.4190187</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-13T14:53:49</EndDeliveryTime>
+    <DelvieryDistance>2.444864704917618</DelvieryDistance>
     <Status>Delivered</Status>
   </Delivery>
   <Delivery>
-    <Id>160</Id>
-    <OrderId>160</OrderId>
-    <CourierId>325774990</CourierId>
+    <Id>119</Id>
+    <OrderId>119</OrderId>
+    <CourierId>341356561</CourierId>
+    <shippingType>Motorcycle</shippingType>
+    <StartDeliveryTime>2026-01-12T03:03:41.734822</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-13T14:53:49</EndDeliveryTime>
+    <DelvieryDistance>24.773955165559695</DelvieryDistance>
+    <Status>Delivered</Status>
+  </Delivery>
+  <Delivery>
+    <Id>157</Id>
+    <OrderId>157</OrderId>
+    <CourierId>292386898</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-12T21:51:58.5605475</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-13T14:53:49</EndDeliveryTime>
+    <DelvieryDistance>51.62126667989677</DelvieryDistance>
+    <Status>Delivered</Status>
+  </Delivery>
+  <Delivery>
+    <Id>116</Id>
+    <OrderId>116</OrderId>
+    <CourierId>360412207</CourierId>
+    <shippingType>Truck</shippingType>
+    <StartDeliveryTime>2026-01-11T02:04:41.5183245</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-13T14:53:49</EndDeliveryTime>
+    <DelvieryDistance>51.46721819432972</DelvieryDistance>
+    <Status>RefusedByCustomer</Status>
+  </Delivery>
+  <Delivery>
+    <Id>104</Id>
+    <OrderId>104</OrderId>
+    <CourierId>398852728</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-07T23:26:59.617945</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-13T14:53:49</EndDeliveryTime>
+    <DelvieryDistance>3.3465020009291147</DelvieryDistance>
+    <Status>CustomerUnfound</Status>
+  </Delivery>
+  <Delivery>
+    <Id>148</Id>
+    <OrderId>148</OrderId>
+    <CourierId>346848986</CourierId>
     <shippingType>Bike</shippingType>
-    <StartDeliveryTime>2026-01-11T15:06:31</StartDeliveryTime>
-    <EndDeliveryTime>2026-01-11T15:06:31</EndDeliveryTime>
-    <DelvieryDistance>5.089300000000001</DelvieryDistance>
-    <Status>Cancelled</Status>
+    <StartDeliveryTime>2026-01-09T03:42:42.1642326</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-13T14:53:49</EndDeliveryTime>
+    <DelvieryDistance>1.457565120870603</DelvieryDistance>
+    <Status>Delivered</Status>
+  </Delivery>
+  <Delivery>
+    <Id>156</Id>
+    <OrderId>156</OrderId>
+    <CourierId>362473847</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-12T18:22:08.4517042</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-14T07:33:49</EndDeliveryTime>
+    <DelvieryDistance>51.44565037020315</DelvieryDistance>
+    <Status>Delivered</Status>
+  </Delivery>
+  <Delivery>
+    <Id>132</Id>
+    <OrderId>132</OrderId>
+    <CourierId>398852728</CourierId>
+    <shippingType>Car</shippingType>
+    <StartDeliveryTime>2026-01-12T20:57:18.6134492</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-14T07:33:49</EndDeliveryTime>
+    <DelvieryDistance>51.44259148955855</DelvieryDistance>
+    <Status>Delivered</Status>
+  </Delivery>
+  <Delivery>
+    <Id>150</Id>
+    <OrderId>150</OrderId>
+    <CourierId>230637869</CourierId>
+    <shippingType>Bike</shippingType>
+    <StartDeliveryTime>2026-01-14T21:13:55.5181175</StartDeliveryTime>
+    <EndDeliveryTime>2026-01-15T00:13:49</EndDeliveryTime>
+    <DelvieryDistance>1.457565120870603</DelvieryDistance>
+    <Status>Delivered</Status>
   </Delivery>
 </ArrayOfDelivery>

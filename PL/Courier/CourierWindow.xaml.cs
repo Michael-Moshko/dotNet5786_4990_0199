@@ -11,6 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using PL.Helpers; //stage7
 
 namespace PL.Courier
 {
@@ -108,6 +109,7 @@ namespace PL.Courier
         private int _courierId;
         private int _requesterId; // The user performing the operation (from session/login)
         private bool _isPasswordVisible = false;
+        private readonly ObserverMutex _courierObserverMutex = new(); //stage7
 
         public CourierWindow() : this(316586785, 316586785, true) // ✅ Default: Courier Mode with Sarah Levi
         {
@@ -218,7 +220,11 @@ namespace PL.Courier
         /// </summary>
         private void CourierObserver()
         {
-            Dispatcher.Invoke(() =>
+            #region Stage7 (for multithreading)
+            if (_courierObserverMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            _ = Dispatcher.BeginInvoke(async () =>
             {
                 if (CurrentCourier?.Id is int id && id !=0)
                 {
@@ -250,7 +256,11 @@ namespace PL.Courier
                             "Courier");
                     }
                 }
+
+                if (await _courierObserverMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    CourierObserver();
             });
+            #endregion Stage7 (for multithreading)
         }
 
         /// <summary>

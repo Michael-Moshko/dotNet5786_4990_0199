@@ -6,6 +6,10 @@ internal static class CourierManager
     internal static ObserverManager Observers = new(); //stage5 
     private static IDal s_dal = Factory.Get; //stage4
 
+    private static readonly AsyncMutex s_periodicMutex = new(); //stage7
+    private static readonly Random s_rand = new(); //stage7
+    private static readonly AsyncMutex s_simulationMutex = new(); //stage7
+
     internal static string GetUserType(int userId, string? userPassword)
     {
         // Validate input
@@ -574,127 +578,153 @@ internal static class CourierManager
                 "Password must be at least 8 characters long and contain at least one uppercase letter, " +
                 "one lowercase letter, one digit, and one special character");
         }
-        
-        // Retrieve existing courier
-        var existingCourier = s_dal.Courier.ReadAll()
+
+        lock (AdminManager.BlMutex) //stage 7
+        {
+            // Retrieve existing courier
+            var existingCourier = s_dal.Courier.ReadAll()
             .FirstOrDefault(c => c.Id == courierId);
-        
-        if (existingCourier == null)
-        {
-            throw new BO.BlDoesNotExistException($"Courier with ID {courierId} does not exist");
-        }
-        
-        // Encode the new password
-        var encodedPassword = Tools.EncryptToBase64(password);
-        
-        // Create updated courier with new password
-        var updatedCourier = new DO.Courier(
-            Id: existingCourier.Id,
-            Password: encodedPassword,
-            FullName: existingCourier.FullName,
-            PhoneNumber: existingCourier.PhoneNumber,
-            Email: existingCourier.Email,
-            CourierType: existingCourier.CourierType,
-            StartWorkTime: existingCourier.StartWorkTime,
-            MaxDistance: existingCourier.MaxDistance,
-            IsActive: existingCourier.IsActive
-        );
-        
-        // Update in database
-        try
-        {
-            s_dal.Courier.Update(updatedCourier);
-        }
-        catch (DO.DalDoesNotFoundException ex)
-        {
-            throw new BO.BlDoesNotExistException($"Courier with ID {courierId} does not exist", ex);
-        }
-        catch (Exception ex)
-        {
-            throw new BO.BlInvalidActionException($"Failed to update password for courier with ID {courierId}: {ex.Message}", ex);
+
+
+            if (existingCourier == null)
+            {
+                throw new BO.BlDoesNotExistException($"Courier with ID {courierId} does not exist");
+            }
+
+            // Encode the new password
+            var encodedPassword = Tools.EncryptToBase64(password);
+
+            // Create updated courier with new password
+            var updatedCourier = new DO.Courier(
+                Id: existingCourier.Id,
+                Password: encodedPassword,
+                FullName: existingCourier.FullName,
+                PhoneNumber: existingCourier.PhoneNumber,
+                Email: existingCourier.Email,
+                CourierType: existingCourier.CourierType,
+                StartWorkTime: existingCourier.StartWorkTime,
+                MaxDistance: existingCourier.MaxDistance,
+                IsActive: existingCourier.IsActive
+            );
+
+            // Update in database
+            try
+            {
+                s_dal.Courier.Update(updatedCourier);
+            }
+            catch (DO.DalDoesNotFoundException ex)
+            {
+                throw new BO.BlDoesNotExistException($"Courier with ID {courierId} does not exist", ex);
+            }
+            catch (Exception ex)
+            {
+                throw new BO.BlInvalidActionException($"Failed to update password for courier with ID {courierId}: {ex.Message}", ex);
+            }
         }
         Observers.NotifyItemUpdated(courierId); //stage5
-
     }
 
     internal static void DeactivateInactiveCouriers()
     {
-        var allCouriers = s_dal.Courier.ReadAll();
-        var inactivityRange = s_dal.Config.InactivityRange;
-        var currentTime = s_dal.Config.Clock;
-        
-        foreach (var courier in allCouriers)
-        {
-            // Skip already inactive couriers
-            if (!courier.IsActive)
-            {
-                continue;
-            }
-            
-            // Get all deliveries for this courier
-            var courierDeliveries = s_dal.Delivery.ReadAll()
-                .Where(d => d.CourierId == courier.Id)
-                .OrderByDescending(d => d.EndDeliveryTime ?? d.StartDeliveryTime);
-            
-            // Check if courier has an open delivery (currently working)
-            var hasOpenDelivery = courierDeliveries.Any(d => !d.EndDeliveryTime.HasValue);
-            
-            if (hasOpenDelivery)
-            {
-                // Courier is currently working, so they're active
-                continue;
-            }
-            
-            // Determine the time to compare against
-            DateTime lastActivityTime;
-            
-            var lastDelivery = courierDeliveries.FirstOrDefault();
-            if (lastDelivery != null && lastDelivery.EndDeliveryTime.HasValue)
-            {
-                // Use the end time of the last delivery
-                lastActivityTime = lastDelivery.EndDeliveryTime.Value;
-            }
-            else
-            {
-                // No deliveries made, use start work time
-                lastActivityTime = courier.StartWorkTime;
-            }
-            
-            // Calculate time since last activity
-            var timeSinceLastActivity = currentTime - lastActivityTime;
-            
-            // If inactive period exceeded, deactivate the courier
-            if (timeSinceLastActivity >= inactivityRange)
-            {
-                var updatedCourier = new DO.Courier(
-                    Id: courier.Id,
-                    Password: courier.Password,
-                    FullName: courier.FullName,
-                    PhoneNumber: courier.PhoneNumber,
-                    Email: courier.Email,
-                    CourierType: courier.CourierType,
-                    StartWorkTime: courier.StartWorkTime,
-                    MaxDistance: courier.MaxDistance,
-                    IsActive: false
-                );
-                
-                try
-                {
-                    s_dal.Courier.Update(updatedCourier);
-                }
-                catch (DO.DalDoesNotFoundException ex)
-                {
-                    throw new BO.BlDoesNotExistException($"Courier with ID {courier.Id} does not exist", ex);
-                }
-                catch (Exception ex)
-                {
-                    throw new BO.BlInvalidActionException($"Failed to deactivate courier with ID {courier.Id}: {ex.Message}", ex);
-                }
-                Observers.NotifyItemUpdated(courier.Id); //stage 5
+        // If the previous periodic update is still in progress, exit immediately
+        if (s_periodicMutex.CheckAndSetInProgress())
+            return;
 
+        List<int> updatedCourierIds = new();
+        bool anyUpdated = false;
+
+        try
+        {
+            List<DO.Courier> allCouriers;
+            TimeSpan inactivityRange;
+            DateTime currentTime;
+
+            lock (AdminManager.BlMutex) //stage7
+            {
+                allCouriers = s_dal.Courier.ReadAll().ToList();
+                inactivityRange = s_dal.Config.InactivityRange;
+                currentTime = s_dal.Config.Clock;
+            }
+
+            foreach (var courier in allCouriers)
+            {
+                // Skip already inactive couriers
+                if (!courier.IsActive)
+                    continue;
+
+                List<DO.Delivery> courierDeliveries;
+                lock (AdminManager.BlMutex) //stage7
+                {
+                    courierDeliveries = s_dal.Delivery.ReadAll()
+                        .Where(d => d.CourierId == courier.Id)
+                        .OrderByDescending(d => d.EndDeliveryTime ?? d.StartDeliveryTime)
+                        .ToList();
+                }
+
+                // Check if courier has an open delivery (currently working)
+                var hasOpenDelivery = courierDeliveries.Any(d => !d.EndDeliveryTime.HasValue);
+                if (hasOpenDelivery)
+                    continue;
+
+                // Determine the time to compare against
+                DateTime lastActivityTime;
+                var lastDelivery = courierDeliveries.FirstOrDefault();
+                if (lastDelivery != null && lastDelivery.EndDeliveryTime.HasValue)
+                    lastActivityTime = lastDelivery.EndDeliveryTime.Value;
+                else
+                    lastActivityTime = courier.StartWorkTime;
+
+                // Calculate time since last activity
+                var timeSinceLastActivity = currentTime - lastActivityTime;
+
+                // If inactive period exceeded, deactivate the courier
+                if (timeSinceLastActivity >= inactivityRange)
+                {
+                    var updatedCourier = new DO.Courier(
+                        Id: courier.Id,
+                        Password: courier.Password,
+                        FullName: courier.FullName,
+                        PhoneNumber: courier.PhoneNumber,
+                        Email: courier.Email,
+                        CourierType: courier.CourierType,
+                        StartWorkTime: courier.StartWorkTime,
+                        MaxDistance: courier.MaxDistance,
+                        IsActive: false
+                    );
+
+                    lock (AdminManager.BlMutex) //stage7
+                    {
+                        try
+                        {
+                            s_dal.Courier.Update(updatedCourier);
+                        }
+                        catch (DO.DalDoesNotFoundException ex)
+                        {
+                            throw new BO.BlDoesNotExistException($"Courier with ID {courier.Id} does not exist", ex);
+                        }
+                        catch (Exception ex)
+                        {
+                            throw new BO.BlInvalidActionException($"Failed to deactivate courier with ID {courier.Id}: {ex.Message}", ex);
+                        }
+                    }
+
+                    updatedCourierIds.Add(courier.Id);
+                    anyUpdated = true;
+                }
             }
         }
-        Observers.NotifyListUpdated(); //stage 5
+        finally
+        {
+            // release periodic mutex even if exception occurs
+            s_periodicMutex.UnsetInProgress();
+        }
+
+        // Notifications must be outside lock
+        foreach (var id in updatedCourierIds)
+            Observers.NotifyItemUpdated(id); //stage5
+
+        if (anyUpdated)
+            Observers.NotifyListUpdated(); //stage5
     }
    
     internal static bool IsPasswordSecure(string password)
@@ -755,6 +785,136 @@ internal static class CourierManager
         }
 
         return Tools.DecryptFromBase64(encodedPassword);
+    }
+
+    internal static async Task SimulateCourierRoutineAsync() //stage7
+    {
+        // If the previous simulation is still in progress, exit immediately
+        if (s_simulationMutex.CheckAndSetInProgress())
+            return;
+
+        List<int> updatedCourierIds = new();
+        List<int> updatedOrderIds = new();
+        bool listUpdated = false;
+
+        try
+        {
+            // snapshot active couriers (materialize immediately)
+            List<DO.Courier> activeCouriers;
+            lock (AdminManager.BlMutex) //stage7
+            {
+                activeCouriers = s_dal.Courier.ReadAll()
+                .Where(c => c.IsActive)
+                .ToList();
+            }
+
+            foreach (var courier in activeCouriers)
+            {
+                // get current order-in-progress for this courier (DAL access inside method)
+                BO.OrderInProgress? inProgress = GetOrderInProgress(courier.Id);
+
+                if (inProgress is null)
+                {
+                    // courier has no order: with probability0.15 decide if he is even available
+                    if (s_rand.NextDouble() >=0.15)
+                        continue;
+
+                    // get possible open orders list for selection (heavy op) - done rarely
+                    IEnumerable<BO.OpenOrderInList> openOrders = OrderManager.GetOpenOrdersForCourierSelection(
+                    courier.Id,
+                    onlyWithinPersonalMaxDistance: true);
+
+                    var openOrdersList = openOrders.ToList();
+                    if (openOrdersList.Count ==0)
+                        continue;
+
+                    // sometimes user opens list but doesn't choose
+                    if (s_rand.NextDouble() >=0.5)
+                        continue;
+
+                    // randomly choose order
+                    var chosen = openOrdersList[s_rand.Next(openOrdersList.Count)];
+
+                    try
+                    {
+                        // choose order for treatment according to existing business rules
+                        OrderManager.ChooseOrderForTreatment(requesterId: s_dal.Config.ManagerId, courierId: courier.Id, orderId: chosen.OrderId);
+                        updatedCourierIds.Add(courier.Id);
+                        updatedOrderIds.Add(chosen.OrderId);
+                        listUpdated = true;
+                    }
+                    catch
+                    {
+                        // ignore simulation failures (race conditions etc.)
+                    }
+
+                    continue;
+                }
+
+                // courier has an order in progress
+                // decide if enough time passed based on estimated delivery time + random jitter
+                DateTime now = AdminManager.Now;
+                DateTime estimated = inProgress.EstimatedDeliveryTime;
+                int extraMinutes = s_rand.Next(2,16);
+                bool enoughTimePassed = now >= estimated.AddMinutes(extraMinutes);
+
+                if (enoughTimePassed)
+                {
+                    // finish delivery with varied end status
+                    DO.OrderStatus status;
+                    double roll = s_rand.NextDouble();
+                    if (roll <0.8)
+                        status = DO.OrderStatus.Delivered;
+                    else if (roll <0.9)
+                        status = DO.OrderStatus.RefusedByCustomer;
+                    else
+                        status = DO.OrderStatus.CustomerUnfound;
+
+                    try
+                    {
+                        OrderManager.FinishDeliveryWithStatus(courier.Id, inProgress.DeliveryId, status);
+                        updatedCourierIds.Add(courier.Id);
+                        updatedOrderIds.Add(inProgress.OrderId);
+                        listUpdated = true;
+                    }
+                    catch
+                    {
+                        // ignore simulation failures
+                    }
+                }
+                else
+                {
+                    // not enough time: with small probability manager cancels handling
+                    if (s_rand.NextDouble() <0.1)
+                    {
+                        try
+                        {
+                            // existing rule in your BL: cancel order handling via CancelOrder (manager behavior)
+                            OrderManager.CancelOrder(inProgress.OrderId, requesterId: s_dal.Config.ManagerId);
+                            updatedCourierIds.Add(courier.Id);
+                            updatedOrderIds.Add(inProgress.OrderId);
+                            listUpdated = true;
+                        }
+                        catch
+                        {
+                            // ignore
+                        }
+                    }
+                }
+            }
+        }
+        finally
+        {
+            s_simulationMutex.UnsetInProgress();
+        }
+
+        // Notifications must be outside lock
+        foreach (var id in updatedCourierIds.Distinct())
+            Observers.NotifyItemUpdated(id);
+
+        // Orders UI observers are managed by OrderManager, but Courier list may also need update.
+        if (listUpdated)
+            Observers.NotifyListUpdated();
     }
 
     // NOTE: IsBase64() is implemented inside Tools.

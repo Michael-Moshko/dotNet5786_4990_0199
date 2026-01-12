@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using PL.Helpers; //stage7
 
 namespace PL.Courier
 {
@@ -102,10 +103,22 @@ namespace PL.Courier
         /// <summary>
         /// Observer method invoked when delivery list changes
         /// </summary>
+        private readonly ObserverMutex _deliveryListMutex = new(); //stage7
+
         private void DeliveryListObserver()
         {
-            // Update UI on the correct thread
-            Dispatcher.Invoke(() => _ = RefreshListAsync());
+            #region Stage7 (for multithreading)
+            if (_deliveryListMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            _ = Dispatcher.BeginInvoke(async () =>
+            {
+                _ = RefreshListAsync();
+
+                if (await _deliveryListMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    DeliveryListObserver();
+            });
+            #endregion Stage7 (for multithreading)
         }
 
         /// <summary>

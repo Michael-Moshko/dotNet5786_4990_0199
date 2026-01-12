@@ -219,18 +219,22 @@ internal static class AdminManager //stage 4
         {
             UpdateClock(Now.AddMinutes(s_interval));
 
-            //TO_DO: //stage 7
-            //Add calls here to any logic simulation that was required in stage 7
+            //TO_DO: //stage7
+            //Add calls here to any logic simulation that was required in stage7
             //for example: course registration simulation
-            /*if (_simulateTask is null || _simulateTask.IsCompleted)//stage 7
+            /*if (_simulateTask is null || _simulateTask.IsCompleted)//stage7
                 _simulateTask = Task.Run(() => StudentManager.SimulateCourseRegistrationAndGrade());
             */
             //etc...
             _ = Task.Run(() => CourierManager.DeactivateInactiveCouriers());
 
+            //stage7: couriers routine simulation (once per second, non-overlapping)
+            if (_simulateTask is null || _simulateTask.IsCompleted)
+                _simulateTask = Task.Run(() => CourierManager.SimulateCourierRoutineAsync());
+
             try
             {
-                Thread.Sleep(1000); // 1 second
+                Thread.Sleep(1000); //1 second
             }
             catch (ThreadInterruptedException) { }
         }

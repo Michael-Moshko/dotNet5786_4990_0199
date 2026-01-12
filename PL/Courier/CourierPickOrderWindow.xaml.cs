@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using PL.Helpers; //stage7
 
 namespace PL.Courier
 {
@@ -47,6 +48,8 @@ namespace PL.Courier
             get { return (string)GetValue(CourierNameProperty); }
             set { SetValue(CourierNameProperty, value); }
         }
+
+        private readonly ObserverMutex _orderListMutex = new(); //stage7
 
         /// <summary>
         /// Constructor for CourierPickOrderWindow
@@ -100,8 +103,18 @@ namespace PL.Courier
         /// </summary>
         private void OrderListObserver()
         {
-            // Update UI on the correct thread
-            Dispatcher.Invoke(() => _ = RefreshListAsync());
+            #region Stage7 (for multithreading)
+            if (_orderListMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            _ = Dispatcher.BeginInvoke(async () =>
+            {
+                _ = RefreshListAsync();
+
+                if (await _orderListMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    OrderListObserver();
+            });
+            #endregion Stage7 (for multithreading)
         }
 
         /// <summary>
