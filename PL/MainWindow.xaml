@@ -252,8 +252,8 @@
                         <Button Content="🔄 Reset Clock" 
                                 Height="48" 
                                 Margin="0,12,0,0"
-                                Style="{StaticResource PrimaryButtonStyle}"/>
-                        <!--="BtnResetClock_Click"/>-->
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Click="BtnResetClock_Click"/>
                     </StackPanel>
                 </Grid>
             </Border>

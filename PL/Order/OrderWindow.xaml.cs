@@ -250,13 +250,13 @@ namespace PL.Order
                 if (ButtonText.Contains("Add"))
                 {
                     // BL will validate, calculate coordinates from address using API, and save
-                    await s_bl.Order.AddOrderAsync(CurrentOrder, _requesterId);
+                    s_bl.Order.AddOrder(CurrentOrder, _requesterId);
                     UiMessages.Info("The order was added.", "Order");
                 }
                 else
                 {
                     // BL will validate, detect address changes, recalculate coordinates if needed, and update
-                    await s_bl.Order.UpdateOrderDetailsAsync(CurrentOrder, _requesterId);
+                    s_bl.Order.UpdateOrderDetails(CurrentOrder, _requesterId);
                     UiMessages.Info("The order was updated.", "Order");
                 }
 
