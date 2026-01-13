@@ -10,7 +10,7 @@ internal static class AdminManager //stage 4
 {
     #region Stage 4-7
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get; //stage 4
-    
+
     /// <summary>
     /// Property for providing current application's clock value for any BL class that may need it
     /// </summary>
@@ -53,7 +53,7 @@ internal static class AdminManager //stage 4
     [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     internal static BO.Config GetConfig() //stage 4
     => new BO.Config()
-    {  
+    {
         ManagerId = s_dal.Config.ManagerId,
         ManagerPassword = s_dal.Config.ManagerPassword,
         CompanyAddress = s_dal.Config.CompanyAddress,
@@ -77,57 +77,57 @@ internal static class AdminManager //stage 4
     {
         bool configChanged = false; // stage 5
 
-        if(s_dal.Config.ManagerId != configuration.ManagerId) // stage 5
+        if (s_dal.Config.ManagerId != configuration.ManagerId) // stage 5
         {
             s_dal.Config.ManagerId = configuration.ManagerId;
             configChanged = true; // stage 5
         }
-        if(s_dal.Config.ManagerPassword != configuration.ManagerPassword) // stage 5
+        if (s_dal.Config.ManagerPassword != configuration.ManagerPassword) // stage 5
         {
             s_dal.Config.ManagerPassword = configuration.ManagerPassword;
             configChanged = true; // stage 5
         }
-        if(s_dal.Config.CompanyAddress != configuration.CompanyAddress) // stage 5
+        if (s_dal.Config.CompanyAddress != configuration.CompanyAddress) // stage 5
         {
             s_dal.Config.CompanyAddress = configuration.CompanyAddress;
             configChanged = true; // stage 5
         }
-        if(s_dal.Config.MaxAirDistanceKm != configuration.MaxAirDistanceKm) // stage 5
+        if (s_dal.Config.MaxAirDistanceKm != configuration.MaxAirDistanceKm) // stage 5
         {
             s_dal.Config.MaxAirDistanceKm = configuration.MaxAirDistanceKm;
             configChanged = true; // stage 5
         }
-        if(s_dal.Config.CarAverageSpeedKmh != configuration.CarAverageSpeedKmh) // stage 5
+        if (s_dal.Config.CarAverageSpeedKmh != configuration.CarAverageSpeedKmh) // stage 5
         {
             s_dal.Config.CarAverageSpeedKmh = configuration.CarAverageSpeedKmh;
             configChanged = true; // stage 5
         }
-        if(s_dal.Config.MotorcycleAverageSpeedKmh != configuration.MotorcycleAverageSpeedKmh) // stage 5
+        if (s_dal.Config.MotorcycleAverageSpeedKmh != configuration.MotorcycleAverageSpeedKmh) // stage 5
         {
             s_dal.Config.MotorcycleAverageSpeedKmh = configuration.MotorcycleAverageSpeedKmh;
             configChanged = true; // stage 5
         }
-        if(s_dal.Config.BicycleAverageSpeedKmh != configuration.BicycleAverageSpeedKmh) // stage 5
+        if (s_dal.Config.BicycleAverageSpeedKmh != configuration.BicycleAverageSpeedKmh) // stage 5
         {
             s_dal.Config.BicycleAverageSpeedKmh = configuration.BicycleAverageSpeedKmh;
             configChanged = true; // stage 5
         }
-        if(s_dal.Config.TruckAverageSpeedKmh != configuration.TruckAverageSpeedKmh) // stage 5
+        if (s_dal.Config.TruckAverageSpeedKmh != configuration.TruckAverageSpeedKmh) // stage 5
         {
             s_dal.Config.TruckAverageSpeedKmh = configuration.TruckAverageSpeedKmh;
             configChanged = true; // stage 5
         }
-        if(s_dal.Config.MaxSupplyRange != configuration.MaxSupplyRange) // stage 5
+        if (s_dal.Config.MaxSupplyRange != configuration.MaxSupplyRange) // stage 5
         {
             s_dal.Config.MaxSupplyRange = configuration.MaxSupplyRange;
             configChanged = true; // stage 5
         }
-        if(s_dal.Config.RiskRange != configuration.RiskRange) // stage 5
+        if (s_dal.Config.RiskRange != configuration.RiskRange) // stage 5
         {
             s_dal.Config.RiskRange = configuration.RiskRange;
             configChanged = true; // stage 5
         }
-        if(s_dal.Config.InactivityRange != configuration.InactivityRange) // stage 5
+        if (s_dal.Config.InactivityRange != configuration.InactivityRange) // stage 5
         {
             s_dal.Config.InactivityRange = configuration.InactivityRange;
             configChanged = true; // stage 5
@@ -187,7 +187,7 @@ internal static class AdminManager //stage 4
             throw new BO.BlInvalidPerformanceWhileSimulatorRunningException("Cannot perform the operation since Simulator is running");
     }
 
-    /*[MethodImpl(MethodImplOptions.Synchronized)] //stage 7   */                                              
+    /*[MethodImpl(MethodImplOptions.Synchronized)] //stage 7   */
     internal static void Start(int interval)
     {
         if (s_thread is null)
@@ -219,18 +219,22 @@ internal static class AdminManager //stage 4
         {
             UpdateClock(Now.AddMinutes(s_interval));
 
-            //TO_DO: //stage 7
-            //Add calls here to any logic simulation that was required in stage 7
+            //TO_DO: //stage7
+            //Add calls here to any logic simulation that was required in stage7
             //for example: course registration simulation
-            /*if (_simulateTask is null || _simulateTask.IsCompleted)//stage 7
+            /*if (_simulateTask is null || _simulateTask.IsCompleted)//stage7
                 _simulateTask = Task.Run(() => StudentManager.SimulateCourseRegistrationAndGrade());
             */
             //etc...
             _ = Task.Run(() => CourierManager.DeactivateInactiveCouriers());
 
+            //stage7: couriers routine simulation (once per second, non-overlapping)
+            if (_simulateTask is null || _simulateTask.IsCompleted)
+                _simulateTask = Task.Run(() => CourierManager.SimulateCourierRoutineAsync());
+
             try
             {
-                Thread.Sleep(1000); // 1 second
+                Thread.Sleep(1000); //1 second
             }
             catch (ThreadInterruptedException) { }
         }

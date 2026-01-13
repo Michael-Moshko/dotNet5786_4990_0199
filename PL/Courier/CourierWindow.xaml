@@ -521,8 +521,6 @@
 
                                 <!-- Delivery Status ComboBox -->
                                 <ComboBox x:Name="cmbDeliveryStatus"
-                                          ItemsSource="{Binding Source={StaticResource OrderStatusCollectionKey}}"
-                                          SelectedIndex="0"
                                           Padding="12,10"
                                           FontSize="13"
                                           BorderBrush="#00809D"

@@ -44,10 +44,9 @@ public class ClosedDeliveryInList
     public TimeSpan DeliveryTotalTime { get; set; }
 
     /// <summary>
-    /// Final status of the order after delivery.
+    /// Final status of the delivery attempt.
     /// </summary>
-    public OrderStatus OrderEndStatus { get; set; }
+    public DeliveryEndStatus OrderEndStatus { get; set; }
 
-    public override string ToString() => this.ToStringProperty();//to 7c part
-
+    public override string ToString() => this.ToStringProperty();//to7c part
 }

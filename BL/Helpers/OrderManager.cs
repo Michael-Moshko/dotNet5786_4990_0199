@@ -12,40 +12,59 @@ internal static class OrderManager
 
     private static TimeSpan CalculateTimeRemaining(int orderId)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
-            // Get the order
             var order = s_dal.Order.Read(orderId);
             if (order is null)
                 return TimeSpan.Zero;
 
-            // Get all deliveries for this order
-            var deliveries = s_dal.Delivery
-                .ReadAll(d => d.OrderId == orderId)
-                .OrderBy(d => d.StartDeliveryTime)
-                .ToList();
-
-            // Get the last delivery (most recent)
-            var lastDelivery = deliveries.LastOrDefault();
-
-            // If no delivery exists or delivery has ended (closed order), return 00:00:00
-            if (lastDelivery is null || lastDelivery.EndDeliveryTime is not null)
+            // Lifecycle status derived from last delivery (handles re-opened orders)
+            var lifecycle = CalculateOrderLifecycleStatus(orderId);
+            if (lifecycle is BO.OrderStatus.Delivered or BO.OrderStatus.RefusedByCustomer or BO.OrderStatus.Cancelled)
                 return TimeSpan.Zero;
 
-            // For open orders, calculate time from order start time
-            DateTime maxDeliveryTime = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
-            DateTime now = AdminManager.Now;
+            // Deadline is always based on order creation time
+            DateTime maxSupplyTime = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
+            DateTime now = s_dal.Config.Clock;
 
-            TimeSpan remaining = maxDeliveryTime - now;
-
-            // Return zero if time has already passed
+            var remaining = maxSupplyTime - now;
             return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
         }
     }
 
+    private static BO.OrderStatus CalculateOrderLifecycleStatus(int orderId)
+    {
+        // Order lifecycle is derived from the most recent delivery attempt.
+        var deliveries = s_dal.Delivery
+            .ReadAll(d => d.OrderId == orderId)
+            .OrderBy(d => d.StartDeliveryTime)
+            .ToList();
+
+        var last = deliveries.LastOrDefault();
+
+        if (last is null)
+            return BO.OrderStatus.Open;
+
+        if (last.EndDeliveryTime is null)
+            return BO.OrderStatus.InTreatment;
+
+        // closed delivery attempt
+        return last.Status switch
+        {
+            DO.OrderStatus.Delivered => BO.OrderStatus.Delivered,
+            DO.OrderStatus.RefusedByCustomer => BO.OrderStatus.RefusedByCustomer,
+            DO.OrderStatus.Cancelled => BO.OrderStatus.Cancelled,
+
+            // Business rule: these outcomes keep the order open for re-picking.
+            DO.OrderStatus.CustomerUnfound => BO.OrderStatus.Open,
+            DO.OrderStatus.DeliveryFailed => BO.OrderStatus.Open,
+            _ => BO.OrderStatus.Open
+        };
+    }
+
     internal static BO.Order GetOrderDetails(int orderId, int requesterId)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
             DO.Order doOrder;
             doOrder = s_dal.Order.Read(orderId) ?? throw new BO.BlDoesNotExistException($"Order with id={orderId} does not exist");
@@ -79,7 +98,7 @@ internal static class OrderManager
                     s_dal.Config.Longitude ?? 0),
                 EstimateDeliveryTime = CalculateEstimatedDeliveryTime(orderId),
                 MaxDeliveryTime = CalculateMaxDeliveryTime(orderId),
-                OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(orderId),
+                OrderStatus = CalculateOrderLifecycleStatus(orderId),
                 ScheduleStatus = lastDelivery != null
                     ? (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(lastDelivery)
                     : BO.ScheduleStatus.OnTime, // Default for orders without deliveries
@@ -153,56 +172,45 @@ internal static class OrderManager
 
     internal static void ChooseOrderForTreatment(int requesterId, int courierId, int orderId)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
-            // Step 1: Validate that the order exists
-            var order = s_dal.Order.Read(orderId)
+            // Step1: Validate that the order exists
+            _ = s_dal.Order.Read(orderId)
                    ?? throw new BO.BlDoesNotExistException($"Order with id={orderId} does not exist");
 
-            // Step 2: Validate that the courier exists
+            // Step2: Validate that the courier exists
             var courier = s_dal.Courier.ReadAll()
                          .FirstOrDefault(c => c.Id == courierId)
                          ?? throw new BO.BlDoesNotExistException($"Courier with id={courierId} does not exist");
 
-            // Step 3: Check all deliveries for this order to determine its current state
-            var deliveries = s_dal.Delivery
-                .ReadAll(d => d.OrderId == orderId)
-                .OrderBy(d => d.StartDeliveryTime)
-                .ToList();
+            // Step3: Determine lifecycle status (business meaning)
+            var lifecycle = CalculateOrderLifecycleStatus(orderId);
 
-            var lastDelivery = deliveries.LastOrDefault();
-
-            // Step 4: Determine order state
-            bool isOpen = lastDelivery is null;
-            bool isInTreatment = lastDelivery is not null && lastDelivery.EndDeliveryTime is null;
-            bool isClosed = lastDelivery is not null && lastDelivery.EndDeliveryTime is not null;
-
-            // Step 5: Validate that order is open (not in treatment and not closed)
-            if (isInTreatment)
+            // Step4: Validate pickable state
+            if (lifecycle == BO.OrderStatus.InTreatment)
                 throw new BO.BlInvalidActionException($"Order with id={orderId} is already in treatment and cannot be selected");
 
-            if (isClosed)
+            if (lifecycle is BO.OrderStatus.Delivered or BO.OrderStatus.Cancelled or BO.OrderStatus.RefusedByCustomer)
                 throw new BO.BlInvalidActionException($"Order with id={orderId} is already closed and cannot be selected for treatment");
 
-            // Step 6: Get current system time from AdminManager
+            // Step5: Get current system time from AdminManager
             DateTime now = AdminManager.Now;
 
-            // Step 7: Calculate actual route distance based on courier vehicle type
+            // Step6: Calculate actual route distance based on courier vehicle type
             double? actualDistance = CalculateActualRouteDistance(courierId, orderId);
 
-            // Step 8: Create a new delivery record with the order and courier
+            // Step7: Create a new delivery record with the order and courier
             var newDelivery = new DO.Delivery(
                 Id: 0,
                 OrderId: orderId,
                 CourierId: courierId,
                 shippingType: (DO.VehicleType)courier.CourierType,
-                StartDeliveryTime: now,                     // Entry time for handling
-                EndDeliveryTime: null,                      // Not finished yet
-                DelvieryDistance: actualDistance,           // Use calculated route distance
-                Status: null       // Default status, will be updated when completed
-            );
+                StartDeliveryTime: now,
+                EndDeliveryTime: null,
+                DelvieryDistance: actualDistance,
+                Status: null);
 
-            // Step 9: Attempt to create the delivery in the data layer
+            // Step8: Attempt to create the delivery in the data layer
             try
             {
                 s_dal.Delivery.Create(newDelivery);
@@ -216,6 +224,7 @@ internal static class OrderManager
                 throw new BO.BlInvalidActionException($"Failed to create delivery for order {orderId}: {ex.Message}", ex);
             }
         }
+
         // Notify observers so pick/order lists refresh and the selected order disappears.
         Observers.NotifyListUpdated();
         Observers.NotifyItemUpdated(orderId);
@@ -296,7 +305,7 @@ internal static class OrderManager
 
     private static List<BO.DeliveryPerOrderInList> GetDeliveriesForOrder(int orderId)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
             return s_dal.Delivery
             .ReadAll(d => d.OrderId == orderId)
@@ -309,7 +318,7 @@ internal static class OrderManager
                     .FirstOrDefault(c => c.Id == delivery.CourierId)?.FullName,
                 DeliveryType = (BO.VehicleType)delivery.shippingType,
                 StartDeliverTime = delivery.StartDeliveryTime,
-                EndOrderStatus = (BO.OrderStatus?)delivery.Status,
+                EndOrderStatus = (BO.DeliveryEndStatus?)delivery.Status,
                 EndDeliverTime = delivery.EndDeliveryTime
             })
             .ToList();
@@ -367,50 +376,81 @@ internal static class OrderManager
             if (order is null)
                 return TimeSpan.Zero;
 
-            // Get all deliveries for this order
+            var lifecycle = CalculateOrderLifecycleStatus(orderId);
+            if (lifecycle is BO.OrderStatus.Open or BO.OrderStatus.InTreatment)
+                return TimeSpan.Zero;
+
+            // Closed -> compute last delivery end time - order creation time
+            var lastDelivery = s_dal.Delivery
+                .ReadAll(d => d.OrderId == orderId)
+                .OrderBy(d => d.StartDeliveryTime)
+                .LastOrDefault();
+
+            if (lastDelivery?.EndDeliveryTime is not DateTime end)
+                return TimeSpan.Zero;
+
+            var completion = end - order.OrderTime;
+            return completion > TimeSpan.Zero ? completion : TimeSpan.Zero;
+        }
+    }
+
+    private static BO.ScheduleStatus CalculateScheduleStatusForOrderList(int orderId)
+    {
+        lock (AdminManager.BlMutex) //stage7
+        {
+            var order = s_dal.Order.Read(orderId);
+            if (order is null)
+                return BO.ScheduleStatus.OnTime;
+
             var deliveries = s_dal.Delivery
                 .ReadAll(d => d.OrderId == orderId)
                 .OrderBy(d => d.StartDeliveryTime)
                 .ToList();
 
-            // Get the last delivery (most recent)
-            var lastDelivery = deliveries.LastOrDefault();
+            var last = deliveries.LastOrDefault();
+            var lifecycle = CalculateOrderLifecycleStatus(orderId);
 
-            // If no delivery exists or delivery hasn't ended (order is still open/in treatment), return 00:00:00
-            if (lastDelivery is null || lastDelivery.EndDeliveryTime is null)
-                return TimeSpan.Zero;
+            DateTime maxSupplyTime = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
 
-            // Calculate the difference between order start time and delivery end time
-            TimeSpan completionTime = lastDelivery.EndDeliveryTime.Value - order.OrderTime;
+            // CASE A: CLOSED
+            if (lifecycle is BO.OrderStatus.Delivered or BO.OrderStatus.RefusedByCustomer or BO.OrderStatus.Cancelled)
+            {
+                if (last?.EndDeliveryTime is not DateTime end)
+                    return BO.ScheduleStatus.OnTime;
 
-            // Ensure non-negative value
-            return completionTime > TimeSpan.Zero ? completionTime : TimeSpan.Zero;
+                return end > maxSupplyTime ? BO.ScheduleStatus.Late : BO.ScheduleStatus.OnTime;
+            }
+
+            // CASE B/C: OPEN or IN TREATMENT (incl. re-opened orders)
+            DateTime now = s_dal.Config.Clock;
+            if (now > maxSupplyTime)
+                return BO.ScheduleStatus.Late;
+
+            var remaining = maxSupplyTime - now;
+            return remaining < s_dal.Config.RiskRange ? BO.ScheduleStatus.InRisk : BO.ScheduleStatus.OnTime;
         }
     }
 
     private static IEnumerable<BO.OrderInList> ConvertToOrderInList(IEnumerable<DO.Order> orders)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
             return orders.Select(order =>
             {
-                // Get all deliveries for this order, sorted by start time
                 var deliveries = s_dal.Delivery
                     .ReadAll(d => d.OrderId == order.Id)
                     .OrderBy(d => d.StartDeliveryTime)
                     .ToList();
 
-                // Get the most recent delivery
                 var lastDelivery = deliveries.LastOrDefault();
 
-                // Build the OrderInList object
                 return new BO.OrderInList
                 {
                     OrderId = order.Id,
                     DeliveryId = lastDelivery?.Id,
                     OrderType = (BO.OrderType)order.OrderType,
-                    OrderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id),
-                    ScheduleStatus = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatus(order.OrderTime),
+                    OrderStatus = CalculateOrderLifecycleStatus(order.Id),
+                    ScheduleStatus = CalculateScheduleStatusForOrderList(order.Id),
                     TimeLeft = CalculateTimeRemaining(order.Id),
                     AirDistance = Tools.CalculateAirDistance(
                         order.Latitude,
@@ -419,7 +459,6 @@ internal static class OrderManager
                         s_dal.Config.Longitude ?? 0),
                     CompletionTime = CalculateCompletionTime(order.Id),
                     NumberOfOrders = s_dal.Delivery.ReadAll(d => d.OrderId == order.Id).Count()
-
                 };
             });
         }
@@ -512,118 +551,190 @@ internal static class OrderManager
 
     internal static void CancelOrder(int orderId, int requesterId)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
-            // Step 1: Validate that the order exists
-            var order = s_dal.Order.Read(orderId)
-                   ?? throw new BO.BlDoesNotExistException($"Order with id={orderId} does not exist");
+            // Validate order exists
+            _ = s_dal.Order.Read(orderId)
+             ?? throw new BO.BlDoesNotExistException($"Order with id={orderId} does not exist");
 
-            // Step 2: Get all deliveries for this order
-            var deliveries = s_dal.Delivery
-                .ReadAll(d => d.OrderId == orderId)
-                .OrderBy(d => d.StartDeliveryTime)
-                .ToList();
+            // Use lifecycle status (business meaning) instead of "any closed delivery exists"
+            var lifecycle = CalculateOrderLifecycleStatus(orderId);
+            if (lifecycle is not (BO.OrderStatus.Open or BO.OrderStatus.InTreatment))
+                throw new BO.BlInvalidActionException($"Order with id={orderId} cannot be cancelled when status is {lifecycle}");
 
-            // Step 3: Get the last delivery (most recent)
-            var lastDelivery = deliveries.LastOrDefault();
-
-            // Step 4: Determine order state
-            bool isOpen = lastDelivery is null;
-            bool isInTreatment = lastDelivery is not null && lastDelivery.EndDeliveryTime is null;
-            bool isClosed = lastDelivery is not null && lastDelivery.EndDeliveryTime is not null;
-
-            // Step 5: If order is closed, throw exception
-            if (isClosed)
-                throw new BO.BlInvalidActionException($"Order with id={orderId} is already closed and cannot be cancelled");
-
-            // Step 6: Get current system time
             DateTime now = AdminManager.Now;
 
-            // Step 7: Handle cancellation based on order state
-            if (isOpen)
+            if (lifecycle == BO.OrderStatus.InTreatment)
             {
-                // Order is open without delivery - create new delivery with cancelled status
-                var cancelledDelivery = new DO.Delivery(
-                    Id: 0,                                  // Auto-generated
-                    OrderId: orderId,
-                    CourierId: 0,                           // No courier assigned
-                    shippingType: DO.VehicleType.Bike,      // Default vehicle type
-                    StartDeliveryTime: now,                 // Start and end are the same
-                    EndDeliveryTime: now,                   // Immediate cancellation
-                    DelvieryDistance: null,                 // No distance travelled
-                    Status: DO.OrderStatus.Cancelled        // Cancelled status
-                );
+                // Cancel in processing: close the active (last) delivery.
+                var activeDelivery = s_dal.Delivery
+                .ReadAll(d => d.OrderId == orderId)
+                .OrderBy(d => d.StartDeliveryTime)
+                .LastOrDefault(d => d.EndDeliveryTime is null)
+                 ?? throw new BO.BlInvalidActionException($"Order with id={orderId} is not currently in treatment.");
 
-                try
+                // Ensure we persist some distance for history
+                double? distance = activeDelivery.DelvieryDistance;
+                if (!distance.HasValue || distance.Value <= 0)
                 {
-                    s_dal.Delivery.Create(cancelledDelivery);
+                    var order = s_dal.Order.Read(orderId);
+                    if (order is not null)
+                    {
+                        // Prefer cached route distance by vehicle type
+                        if (activeDelivery.shippingType == DO.VehicleType.Bike)
+                            distance = order.WalkDistanceKm;
+                        else
+                            distance = order.DriveDistanceKm;
+
+                        // Fallback to air distance (no OSRM call)
+                        if (!distance.HasValue || distance.Value <= 0)
+                        {
+                            try
+                            {
+                                distance = Tools.CalculateAirDistance(
+                                order.Latitude,
+                                order.Longitude,
+                                s_dal.Config.Latitude,
+                                s_dal.Config.Longitude);
+                            }
+                            catch
+                            {
+                                distance = 0;
+                            }
+                        }
+                    }
                 }
-                catch (DO.DalAlreadyExistsException ex)
+
+                // Ensure non-zero duration for history (avoid equal start/end)
+                var endTime = now;
+                if (endTime <= activeDelivery.StartDeliveryTime)
+                    endTime = activeDelivery.StartDeliveryTime.AddMinutes(1);
+
+                var updatedDelivery = activeDelivery with
                 {
-                    throw new BO.BlAlreadyExistsException($"Delivery for cancelled order {orderId} already exists", ex);
-                }
-                catch (Exception ex)
-                {
-                    throw new BO.BlInvalidActionException($"Failed to create cancellation delivery for order {orderId}: {ex.Message}", ex);
-                }
-                Observers.NotifyListUpdated(); //stage 5
-            }
-            else if (isInTreatment)
-            {
-                // Order is in treatment - update existing delivery to cancelled
-                var updatedDelivery = lastDelivery! with
-                {
-                    EndDeliveryTime = now,
+                    EndDeliveryTime = endTime,
+                    DelvieryDistance = distance,
                     Status = DO.OrderStatus.Cancelled
                 };
 
-                try
+                s_dal.Delivery.Update(updatedDelivery);
+            }
+            else
+            {
+                // Cancel open: add a dummy cancellation delivery (start=end=now)
+                // Persist a meaningful distance when possible (no OSRM call here)
+                double? distance = 0;
+                var order = s_dal.Order.Read(orderId);
+                if (order is not null)
                 {
-                    s_dal.Delivery.Update(updatedDelivery);
+                    // no courier assigned -> assume bike as historical default
+                    distance = order.WalkDistanceKm;
+
+                    if (!distance.HasValue || distance.Value <= 0)
+                    {
+                        try
+                        {
+                            distance = Tools.CalculateAirDistance(
+                            order.Latitude,
+                            order.Longitude,
+                            s_dal.Config.Latitude,
+                            s_dal.Config.Longitude);
+                        }
+                        catch
+                        {
+                            distance = 0;
+                        }
+                    }
                 }
-                catch (DO.DalDoesNotFoundException ex)
-                {
-                    throw new BO.BlDoesNotExistException($"Delivery for order {orderId} does not exist", ex);
-                }
-                catch (Exception ex)
-                {
-                    throw new BO.BlInvalidActionException($"Failed to update delivery for cancelled order {orderId}: {ex.Message}", ex);
-                }
-                Observers.NotifyItemUpdated(updatedDelivery.Id); //stage 5
+
+                // Ensure non-zero duration for history
+                var endTime = now;
+                if (endTime <= now)
+                    endTime = now.AddMinutes(1);
+
+                var cancelledDelivery = new DO.Delivery(
+                Id: 0,
+                OrderId: orderId,
+                CourierId: 0,
+                shippingType: DO.VehicleType.Bike,
+                StartDeliveryTime: now,
+                EndDeliveryTime: endTime,
+                DelvieryDistance: distance,
+                Status: DO.OrderStatus.Cancelled);
+
+                s_dal.Delivery.Create(cancelledDelivery);
             }
         }
+
+        // Notifications outside lock
+        Observers.NotifyItemUpdated(orderId);
+        Observers.NotifyListUpdated();
     }
 
     internal static void CompleteDelivery(int courierId, int deliveryId)
     {
-
-
-        // Step 1: Validate that the delivery exists
+        // Step1: Validate that the delivery exists
         var delivery = s_dal.Delivery.ReadAll()
         .FirstOrDefault(d => d.Id == deliveryId)
         ?? throw new BO.BlDoesNotExistException($"Delivery with id={deliveryId} does not exist");
 
 
-        // Step 2: Validate that the courier is assigned to this delivery
+        // Step2: Validate that the courier is assigned to this delivery
         if (delivery.CourierId != courierId)
             throw new BO.BlInvalidActionException($"Courier with id={courierId} is not assigned to delivery with id={deliveryId}");
 
-        // Step 3: Validate that the delivery is not already completed
+        // Step3: Validate that the delivery is not already completed
         if (delivery.EndDeliveryTime is not null)
             throw new BO.BlInvalidActionException($"Delivery with id={deliveryId} is already completed");
 
-        // Step 4: Get current system time
+        // Step4: Get current system time
         DateTime now = AdminManager.Now;
 
-        // Step 5: Update the delivery with end time and status
+        // Ensure non-zero duration for history
+        var endTime = now;
+        if (endTime <= delivery.StartDeliveryTime)
+            endTime = delivery.StartDeliveryTime.AddMinutes(1);
+
+        // Ensure we persist some distance for history
+        double? distance = delivery.DelvieryDistance;
+        if (!distance.HasValue || distance.Value <= 0)
+        {
+            var order = s_dal.Order.Read(delivery.OrderId);
+            if (order is not null)
+            {
+                if (delivery.shippingType == DO.VehicleType.Bike)
+                    distance = order.WalkDistanceKm;
+                else
+                    distance = order.DriveDistanceKm;
+
+                if (!distance.HasValue || distance.Value <= 0)
+                {
+                    try
+                    {
+                        distance = Tools.CalculateAirDistance(
+                        order.Latitude,
+                        order.Longitude,
+                        s_dal.Config.Latitude,
+                        s_dal.Config.Longitude);
+                    }
+                    catch
+                    {
+                        distance = 0;
+                    }
+                }
+            }
+        }
+
+        // Step6: Update the delivery with end time, status, and distance
         var updatedDelivery = delivery with
         {
-            EndDeliveryTime = now,
-            Status = DO.OrderStatus.Delivered
+            EndDeliveryTime = endTime,
+            Status = DO.OrderStatus.Delivered,
+            DelvieryDistance = distance
         };
 
 
-        // Step 6: Update the delivery in the data layer
+        // Step7: Update the delivery in the data layer
         try
         {
             s_dal.Delivery.Update(updatedDelivery);
@@ -665,16 +776,23 @@ internal static class OrderManager
                 // Get the associated order
                 var order = s_dal.Order.Read(delivery.OrderId);
 
+                // Defensive: closed list should always have an end time, but keep UI stable if data is inconsistent
+                var end = delivery.EndDeliveryTime ?? delivery.StartDeliveryTime;
+                var duration = end - delivery.StartDeliveryTime;
+                if (duration < TimeSpan.Zero)
+                    duration = TimeSpan.Zero;
+
                 return new BO.ClosedDeliveryInList
                 {
                     DeliveryId = delivery.Id,
                     OrderId = delivery.OrderId,
                     OrderType = order != null ? (BO.OrderType)order.OrderType : BO.OrderType.Pots,
                     OrderAddress = order?.Address ?? string.Empty,
-                    DeliveryTotalTime = delivery.EndDeliveryTime!.Value - delivery.StartDeliveryTime,
-                    OrderEndStatus = (BO.OrderStatus)delivery.Status.GetValueOrDefault(),
+                    DeliveryTotalTime = duration,
+                    OrderEndStatus = (BO.DeliveryEndStatus)delivery.Status.GetValueOrDefault(),
                     CourierType = (BO.VehicleType)delivery.shippingType,
-                    DeliveryDistanceByCourier = delivery.DelvieryDistance
+                    // Actual distance saved on the delivery record (not air distance)
+                    DeliveryDistanceByCourier = delivery.DelvieryDistance ?? 0.0
                 };
             });
         }
@@ -890,32 +1008,72 @@ internal static class OrderManager
 
     internal static void FinishDeliveryWithStatus(int courierId, int deliveryId, DO.OrderStatus status)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
-            // 1. Validate delivery exists
-            var delivery = s_dal.Delivery.Read(deliveryId);
+            // Manager-only cancellation
+            if (status == DO.OrderStatus.Cancelled && courierId != s_dal.Config.ManagerId)
+                throw new BO.BlInvalidActionException("Only the manager can set delivery status to Cancelled");
 
-            // 2. Validate courier is assigned to this delivery
-            if (delivery.CourierId != courierId)
-                throw new BlInvalidActionException("Courier not assigned to this delivery");
+            //1. Validate delivery exists
+            var delivery = s_dal.Delivery.Read(deliveryId)
+             ?? throw new BO.BlDoesNotExistException($"Delivery with id={deliveryId} does not exist");
 
-            // 3. Validate delivery is not already finished
+
+            //2. Validate courier is assigned to this delivery (manager may operate via other flows)
+            if (courierId != s_dal.Config.ManagerId && delivery.CourierId != courierId)
+                throw new BO.BlInvalidActionException("Courier not assigned to this delivery");
+
+            //3. Validate delivery is not already finished
             if (delivery.EndDeliveryTime != null)
-                throw new BlInvalidActionException("Delivery already completed");
+                throw new BO.BlInvalidActionException("Delivery already completed");
 
-            // 4. Update delivery with end time and status
+            //4. Compute end time (ensure not equal to StartDeliveryTime)
+            DateTime endTime = AdminManager.Now;
+            if (endTime <= delivery.StartDeliveryTime)
+                endTime = delivery.StartDeliveryTime.AddMinutes(1);
+
+            //5. Ensure we persist some distance for history
+            double? distance = delivery.DelvieryDistance;
+            if (!distance.HasValue)
+            {
+                var order = s_dal.Order.Read(delivery.OrderId);
+                if (order is not null)
+                {
+                    // Prefer cached route distance by vehicle type
+                    if (delivery.shippingType == DO.VehicleType.Bike)
+                        distance = order.WalkDistanceKm;
+                    else
+                        distance = order.DriveDistanceKm;
+
+                    // Fallback to air distance (no OSRM call)
+                    if (!distance.HasValue || distance.Value <= 0)
+                    {
+                        try
+                        {
+                            distance = Tools.CalculateAirDistance(order.Latitude, order.Longitude, s_dal.Config.Latitude ?? 0, s_dal.Config.Longitude ?? 0);
+                        }
+                        catch
+                        {
+                            distance = 0;
+                        }
+                    }
+                }
+            }
+
+            //6. Update delivery with end time, status, and distance
             var updatedDelivery = delivery with
             {
-                EndDeliveryTime = AdminManager.Now,
-                Status = status  // ✅ Sets the final status
+                EndDeliveryTime = endTime,
+                DelvieryDistance = distance,
+                Status = status
             };
 
-            // 5. Save to database
+            //7. Save to database
             s_dal.Delivery.Update(updatedDelivery);
 
+            //8. Notify observers (order lifecycle is derived from deliveries)
+            Observers.NotifyItemUpdated(delivery.OrderId);
+            Observers.NotifyListUpdated();
         }
-        // 6. Notify observers (triggers UI refresh)
-        Observers.NotifyItemUpdated(deliveryId);
-        Observers.NotifyListUpdated();
     }
 }

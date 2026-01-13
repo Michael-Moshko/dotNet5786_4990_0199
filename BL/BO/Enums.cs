@@ -27,44 +27,37 @@ public enum VehicleType
 }
 
 /// <summary>
-/// Represents the possible statuses of an order delivery.
+/// Represents the user-facing lifecycle status of an order.
 /// </summary>
 public enum OrderStatus
 {
-    /// <summary>
-    /// Order has been placed but not yet assigned to a courier.
-    /// </summary>
-    Open,  // ✅ Changed from "Ordered"
-    
-    /// <summary>
-    /// Order is currently being delivered by a courier.
-    /// </summary>
-    InTreatment,
-    
-    /// <summary>
-    /// Order was successfully delivered.
-    /// </summary>
-    Delivered,
-    
-    /// <summary>
-    /// Customer could not be located at the delivery address.
-    /// </summary>
-    CustomerUnfound,
-    
-    /// <summary>
-    /// Customer refused to accept the delivery.
-    /// </summary>
-    RefusedByCustomer,
-    
-    /// <summary>
-    /// Delivery attempt failed for other reasons.
-    /// </summary>
-    DeliveryFailed,
-    
-    /// <summary>
-    /// Order was cancelled.
-    /// </summary>
-    Cancelled
+ /// <summary>Order has been placed but not yet assigned to a courier.</summary>
+ Open,
+
+ /// <summary>Order is currently being handled by a courier.</summary>
+ InTreatment,
+
+ /// <summary>Order was cancelled.</summary>
+ Cancelled,
+
+ /// <summary>Order was successfully delivered.</summary>
+ Delivered,
+
+ /// <summary>Customer refused to accept the delivery.</summary>
+ RefusedByCustomer
+}
+
+/// <summary>
+/// Represents end statuses of a delivery attempt.
+/// (DAL supports additional end statuses that do not necessarily close the order.)
+/// </summary>
+public enum DeliveryEndStatus
+{
+ Delivered,
+ Cancelled,
+ CustomerUnfound,
+ RefusedByCustomer,
+ DeliveryFailed
 }
 
 /// <summary>

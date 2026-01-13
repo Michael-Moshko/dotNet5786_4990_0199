@@ -13,6 +13,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using PL.Courier;
 using PL.Order;
+using PL.Helpers; //stage7
 
 namespace PL
 {
@@ -45,6 +46,24 @@ namespace PL
 
         public static readonly DependencyProperty ConfigurationProperty =
             DependencyProperty.Register("Configuration", typeof(BO.Config), typeof(MainWindow));
+
+        public int Interval
+        {
+            get => (int)GetValue(IntervalProperty);
+            set => SetValue(IntervalProperty, value);
+        }
+
+        public static readonly DependencyProperty IntervalProperty =
+            DependencyProperty.Register(nameof(Interval), typeof(int), typeof(MainWindow), new PropertyMetadata(1));
+
+        public bool IsSimulatorRunning
+        {
+            get => (bool)GetValue(IsSimulatorRunningProperty);
+            set => SetValue(IsSimulatorRunningProperty, value);
+        }
+
+        public static readonly DependencyProperty IsSimulatorRunningProperty =
+            DependencyProperty.Register(nameof(IsSimulatorRunning), typeof(bool), typeof(MainWindow), new PropertyMetadata(false));
 
         // Default parameterless constructor (existing behavior)
         public MainWindow()
@@ -83,6 +102,10 @@ namespace PL
             
             // Register Configuration Observer
             s_bl.Admin.AddConfigObserver(ConfigObserver);
+
+            // sensible default for interval textbox
+            if (Interval <=0)
+                Interval =1;
         }
 
         /// <summary>
@@ -91,6 +114,14 @@ namespace PL
         /// </summary>
         private void Window_Closed(object sender, EventArgs e)
         {
+            // Stop simulator if still running (as if Stop was pressed)
+            if (IsSimulatorRunning)
+            {
+                try { s_bl.Admin.StopSimulator(); }
+                catch { /* ignore on close */ }
+                IsSimulatorRunning = false;
+            }
+
             // Remove Clock Observer
             s_bl.Admin.RemoveClockObserver(ClockObserver);
             
@@ -101,20 +132,37 @@ namespace PL
         /// <summary>
         /// Observer method invoked by BL.ObserverManager whenever the system clock value is updated
         /// </summary>
+        private readonly ObserverMutex _clockMutex = new(); //stage7
         private void ClockObserver()
         {
-            // Update UI on the correct thread (required for background thread updates)
-            Dispatcher.Invoke(() => CurrentSystemTime = s_bl.Admin.GetClock());
+            #region Stage7 (for multithreading)
+            if (_clockMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            _ = Dispatcher.BeginInvoke(async () =>
+            {
+                // Update UI on the correct thread (required for background thread updates)
+                CurrentSystemTime = s_bl.Admin.GetClock();
+
+                if (await _clockMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    ClockObserver();
+            });
+            #endregion Stage7 (for multithreading)
         }
 
         /// <summary>
         /// Observer method invoked by BL.ObserverManager whenever configuration variables are updated
         /// </summary>
+        private readonly ObserverMutex _configMutex = new(); //stage7
         private void ConfigObserver()
         {
-            // Update UI on the correct thread
-            Dispatcher.Invoke(() => 
+            #region Stage7 (for multithreading)
+            if (_configMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            _ = Dispatcher.BeginInvoke(async () =>
             {
+                // Update UI on the correct thread
                 Configuration = s_bl.Admin.GetConfig();
 
                 // Only update _managerId from configuration if no explicit requester id was provided
@@ -122,7 +170,11 @@ namespace PL
                 {
                     _managerId = Configuration.ManagerId;
                 }
+
+                if (await _configMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    ConfigObserver();
             });
+            #endregion Stage7 (for multithreading)
         }
 
         /// <summary>
@@ -284,6 +336,33 @@ namespace PL
             catch (Exception ex)
             {
                 UiMessages.Error(ex, "We couldn't reset the clock.", "Reset clock failed");
+            }
+        }
+
+        private void BtnToggleSimulator_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (!IsSimulatorRunning)
+                {
+                    // Start
+                    s_bl.Admin.StartSimulator(Interval);
+                    IsSimulatorRunning = true;
+                }
+                else
+                {
+                    // Stop
+                    s_bl.Admin.StopSimulator();
+                    IsSimulatorRunning = false;
+                }
+            }
+            catch (BO.BlInvalidPerformanceWhileSimulatorRunningException ex)
+            {
+                UiMessages.Warning(ex.Message, "Simulator");
+            }
+            catch (Exception ex)
+            {
+                UiMessages.Error(ex, "We couldn't change simulator state.", "Simulator");
             }
         }
     }

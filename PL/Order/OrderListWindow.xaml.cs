@@ -115,11 +115,11 @@ namespace PL.Order
 
                 OrderStatusFilter = content switch
                 {
+                    "Open" => BO.OrderStatus.Open,
+                    "In Treatment" => BO.OrderStatus.InTreatment,
                     "Delivered" => BO.OrderStatus.Delivered,
                     "Cancelled" => BO.OrderStatus.Cancelled,
-                    "Customer Unfound" => BO.OrderStatus.CustomerUnfound,
                     "Refused By Customer" => BO.OrderStatus.RefusedByCustomer,
-                    "Delivery Failed" => BO.OrderStatus.DeliveryFailed,
                     _ => null
                 };
             }
@@ -191,6 +191,12 @@ namespace PL.Order
             {
                 if (sender is Button button && button.DataContext is BO.OrderInList order)
                 {
+                    if (order.OrderStatus is not (BO.OrderStatus.Open or BO.OrderStatus.InTreatment))
+                    {
+                        UiMessages.Warning("Only orders in 'Open' or 'InTreatment' status can be cancelled.", "Orders");
+                        return;
+                    }
+
                     var result = MessageBox.Show(
                         $"Cancel order #{order.OrderId}?\n\nThis action cannot be undone.",
                         "Cancel order",

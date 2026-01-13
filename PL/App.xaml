@@ -28,8 +28,9 @@
         <local:StatusToVisibilityConverter x:Key="StatusToVisibilityKey"/>
         <local:NullToVisibilityConverter x:Key="NullToVisibilityKey"/>
 
-        <!-- ✅ NEW: BooleanToVisibilityConverter for IsCourierMode binding -->
+        <!-- Existing order status enum collection -->
         <local:OrderStatusCollection x:Key="OrderStatusCollectionKey"/>
+
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
     </Application.Resources>
 </Application>

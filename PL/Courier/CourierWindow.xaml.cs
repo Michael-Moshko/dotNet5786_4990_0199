@@ -111,6 +111,14 @@ namespace PL.Courier
         private bool _isPasswordVisible = false;
         private readonly ObserverMutex _courierObserverMutex = new(); //stage7
 
+        private static readonly BO.DeliveryEndStatus[] s_allowedCourierEndStatuses = new[]
+        {
+            BO.DeliveryEndStatus.Delivered,
+            BO.DeliveryEndStatus.RefusedByCustomer,
+            BO.DeliveryEndStatus.CustomerUnfound,
+            BO.DeliveryEndStatus.DeliveryFailed,
+        };
+
         public CourierWindow() : this(316586785, 316586785, true) // ✅ Default: Courier Mode with Sarah Levi
         {
         }
@@ -135,6 +143,16 @@ namespace PL.Courier
 
             // ✅ Configure UI visibility based on mode
             ConfigureUIForMode();
+
+            if (IsCourierMode)
+            {
+                // Populate finish-delivery possible outcomes (courier cannot cancel)
+                if (cmbDeliveryStatus != null)
+                {
+                    cmbDeliveryStatus.ItemsSource = s_allowedCourierEndStatuses;
+                    cmbDeliveryStatus.SelectedIndex = 0;
+                }
+            }
 
             // Set ButtonText and tooltip based on mode
             if (id == 0)
@@ -484,7 +502,17 @@ namespace PL.Courier
                 return;
             }
 
-            var selectedStatus = (BO.OrderStatus)cmbDeliveryStatus.SelectedItem;
+            if (cmbDeliveryStatus.SelectedItem is not BO.DeliveryEndStatus selectedStatus)
+            {
+                UiMessages.Warning("Please select a valid delivery result.", "Finish delivery");
+                return;
+            }
+
+            if (selectedStatus == BO.DeliveryEndStatus.Cancelled)
+            {
+                UiMessages.Warning("'Cancelled' can only be set by an administrator.", "Finish delivery");
+                return;
+            }
 
             var result = MessageBox.Show(
                 $"Finish this delivery as '{selectedStatus}'?\n\n" +
@@ -500,7 +528,14 @@ namespace PL.Courier
 
             try
             {
-                var doStatus = (DO.OrderStatus)selectedStatus;
+                var doStatus = selectedStatus switch
+                {
+                    BO.DeliveryEndStatus.Delivered => DO.OrderStatus.Delivered,
+                    BO.DeliveryEndStatus.RefusedByCustomer => DO.OrderStatus.RefusedByCustomer,
+                    BO.DeliveryEndStatus.CustomerUnfound => DO.OrderStatus.CustomerUnfound,
+                    BO.DeliveryEndStatus.DeliveryFailed => DO.OrderStatus.DeliveryFailed,
+                    _ => throw new InvalidOperationException($"Unsupported delivery end status: {selectedStatus}")
+                };
 
                 s_bl.Order.FinishDeliveryWithStatus(
                     courierId: CurrentCourier.Id,

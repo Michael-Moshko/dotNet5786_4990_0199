@@ -126,8 +126,8 @@ namespace PL.Order
                     // Disable Cancel Order button if order is closed (cancelled, delivered, etc.)
                     if (btnCancelOrder != null)
                     {
-                        // Enable cancel button only if order is in "Delivered" status (active/open order)
-                        btnCancelOrder.IsEnabled = (CurrentOrder.OrderStatus == BO.OrderStatus.Delivered);
+                        // Enable cancel button only if order is still cancelable
+                        btnCancelOrder.IsEnabled = CurrentOrder.OrderStatus is BO.OrderStatus.Open or BO.OrderStatus.InTreatment;
                     }
 
                     // Register observer
@@ -177,8 +177,8 @@ namespace PL.Order
                 var config = s_bl.Admin.GetConfig();
                 string companyAddress = string.IsNullOrWhiteSpace(config.CompanyAddress) ? "Jerusalem, Israel" : config.CompanyAddress;
 
-                double companyLat = 31.7683;
-                double companyLon = 35.2137;
+                double companyLat =31.7683;
+                double companyLon =35.2137;
                 var companyCoords = await global::Helpers.Tools.GetCoordinatesFromAddressAsync(companyAddress);
                 if (companyCoords.HasValue)
                 {
@@ -209,32 +209,32 @@ namespace PL.Order
         /// Observer method invoked by BL when order changes
         /// </summary>
         private readonly ObserverMutex _orderObserverMutex = new(); //stage7
-        private void OrderObserver()
-        {
-            #region Stage7 (for multithreading)
-            if (_orderObserverMutex.CheckAndSetLoadInProgressOrRestartRequired())
-                return;
+ private void OrderObserver()
+ {
+ #region Stage7 (for multithreading)
+ if (_orderObserverMutex.CheckAndSetLoadInProgressOrRestartRequired())
+ return;
 
-            _ = Dispatcher.BeginInvoke(async () =>
-            {
-                if (CurrentOrder?.OrderId is int id && id != 0)
-                {
-                    try
-                    {
-                        CurrentOrder = s_bl.Order.GetOrderDetails(id, _requesterId);
-                    }
-                    catch (BO.BlDoesNotExistException)
-                    {
-                        UiMessages.Info("This order was deleted.", "Order");
-                        Close();
-                    }
-                }
+ _ = Dispatcher.BeginInvoke(async () =>
+ {
+ if (CurrentOrder?.OrderId is int id && id !=0)
+ {
+ try
+ {
+ CurrentOrder = s_bl.Order.GetOrderDetails(id, _requesterId);
+ }
+ catch (BO.BlDoesNotExistException)
+ {
+ UiMessages.Info("This order was deleted.", "Order");
+ Close();
+ }
+ }
 
-                if (await _orderObserverMutex.UnsetLoadInProgressAndCheckRestartRequested())
-                    OrderObserver();
-            });
-            #endregion Stage7 (for multithreading)
-        }
+ if (await _orderObserverMutex.UnsetLoadInProgressAndCheckRestartRequested())
+ OrderObserver();
+ });
+ #endregion Stage7 (for multithreading)
+ }
 
         /// <summary>
         /// Unregister observer when window closes
@@ -306,6 +306,12 @@ namespace PL.Order
         private void btnCancelOrder_Click(object sender, RoutedEventArgs e)
         {
             if (CurrentOrder == null) return;
+
+            if (CurrentOrder.OrderStatus is not (BO.OrderStatus.Open or BO.OrderStatus.InTreatment))
+            {
+                UiMessages.Warning("Only orders in 'Open' or 'InTreatment' status can be cancelled.", "Order");
+                return;
+            }
 
             var result = MessageBox.Show(
               $"Cancel order #{CurrentOrder.OrderId}?\n\nThis action cannot be undone.",

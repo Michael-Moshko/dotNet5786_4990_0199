@@ -48,11 +48,11 @@
                       MaxDropDownHeight="200"
                       SelectionChanged="cmbStatusFilter_SelectionChanged">
                 <ComboBoxItem Content="All Orders" IsSelected="True"/>
-                <ComboBoxItem Content="Delivered"/>
+                <ComboBoxItem Content="Open"/>
+                <ComboBoxItem Content="In Treatment"/>
                 <ComboBoxItem Content="Cancelled"/>
-                <ComboBoxItem Content="Customer Unfound"/>
+                <ComboBoxItem Content="Delivered"/>
                 <ComboBoxItem Content="Refused By Customer"/>
-                <ComboBoxItem Content="Delivery Failed"/>
             </ComboBox>
 
             <!-- Sort by Label -->
@@ -117,6 +117,19 @@
                                             Background="Transparent"
                                             BorderThickness="0"
                                             Cursor="Hand">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding OrderStatus}" Value="Open">
+                                                        <Setter Property="IsEnabled" Value="True"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding OrderStatus}" Value="InTreatment">
+                                                        <Setter Property="IsEnabled" Value="True"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
                                         <TextBlock Text="❌" 
                                                    FontSize="14" 
                                                    Foreground="#DC3545"
@@ -156,19 +169,19 @@
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding OrderStatus}" Value="Open">
+                                                        <Setter Property="Background" Value="#6C757D"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding OrderStatus}" Value="InTreatment">
+                                                        <Setter Property="Background" Value="#FFC107"/>
+                                                    </DataTrigger>
                                                     <DataTrigger Binding="{Binding OrderStatus}" Value="Delivered">
                                                         <Setter Property="Background" Value="#28A745"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding OrderStatus}" Value="Cancelled">
-                                                        <Setter Property="Background" Value="#6C757D"/>
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding OrderStatus}" Value="CustomerUnfound">
-                                                        <Setter Property="Background" Value="#FFC107"/>
+                                                        <Setter Property="Background" Value="#343A40"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding OrderStatus}" Value="RefusedByCustomer">
-                                                        <Setter Property="Background" Value="#DC3545"/>
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding OrderStatus}" Value="DeliveryFailed">
                                                         <Setter Property="Background" Value="#DC3545"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
