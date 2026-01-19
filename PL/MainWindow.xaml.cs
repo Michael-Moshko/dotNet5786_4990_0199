@@ -18,19 +18,36 @@ using PL.Helpers; //stage7
 namespace PL
 {
     /// <summary>
-    /// Interaction logic for MainWindow.xaml
+    /// Manager main window (configuration + clock/simulator controls).
+    ///
+    /// This code-behind is intentionally "light MVVM":
+    /// - Uses DependencyProperties for binding instead of INotifyPropertyChanged.
+    /// - Uses BL observers (Stage5) to refresh the UI when clock/config/orders change.
+    /// - Uses `ObserverMutex` (Stage7) to throttle repeated observer callbacks.
+    ///
+    /// UI flow:
+    /// - Opened by `LoginWindow` when a manager logs in.
+    /// - Can open sub-windows (couriers list, orders list) while staying on screen.
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Single BL instance for the UI process.
+        // Factory resolves concrete BL implementation.
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
+
+        // The manager ID to send as requesterId for privileged operations.
+        // Initialized from login window (preferred) or from config (fallback).
         private int _managerId;
 
         // Keep only one instance of each manager sub-window open (UX + avoids duplicated observers).
         private CourierListWindow? _courierListWindow;
         private OrderListWindow? _orderListWindow;
 
-        // DependencyProperties are used instead of full MVVM here.
-        // They allow XAML binding without implementing INotifyPropertyChanged.
+        // ----------------- Bindable state (DependencyProperties) -----------------
+
+        /// <summary>
+        /// Current application clock (DAL clock). Updated via BL clock observers.
+        /// </summary>
         public DateTime CurrentSystemTime
         {
             get { return (DateTime)GetValue(CurrentSystemTimeProperty); }
@@ -44,6 +61,10 @@ namespace PL
                 typeof(MainWindow),
                 new PropertyMetadata(DateTime.Now));
 
+        /// <summary>
+        /// Editable configuration snapshot.
+        /// Bound to the right-side config editor form.
+        /// </summary>
         public BO.Config Configuration
         {
             get { return (BO.Config)GetValue(ConfigurationProperty); }
@@ -80,7 +101,9 @@ namespace PL
 
         /// <summary>
         /// Order summary is a fixed-size matrix flattened into an array:
-        ///5(OrderStatus) *3(ScheduleStatus) =15.
+        ///5 (OrderStatus) *3 (ScheduleStatus) =15.
+        ///
+        /// The XAML binds each tile to a specific index (e.g., `[0]`, `[1]`...).
         /// </summary>
         public int[] OrderSummaryData
         {
@@ -91,14 +114,19 @@ namespace PL
         public static readonly DependencyProperty OrderSummaryDataProperty =
             DependencyProperty.Register(nameof(OrderSummaryData), typeof(int[]), typeof(MainWindow), new PropertyMetadata(new int[15]));
 
-        // Default parameterless constructor (existing behavior)
+        // ----------------- Construction / lifetime -----------------
+
+        /// <summary>
+        /// Default constructor (designer/support).
+        /// </summary>
         public MainWindow()
         {
             InitializeComponent();
         }
 
-        // Constructor overload that accepts a requester/manager id.
-        // If an id is provided it will be kept; Window_Loaded only falls back to config when _managerId ==0.
+        /// <summary>
+        /// Preferred constructor - provided by login window.
+        /// </summary>
         public MainWindow(int requesterId)
         {
             _managerId = requesterId;
@@ -106,8 +134,10 @@ namespace PL
         }
 
         /// <summary>
-        /// Event handler for the Window Loaded event.
-        /// Initializes the system clock and configuration, and registers observers.
+        /// WPF Loaded event:
+        /// - reads initial state from BL
+        /// - registers observers
+        /// - populates summary
         /// </summary>
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
@@ -135,8 +165,9 @@ namespace PL
         }
 
         /// <summary>
-        /// Event handler for the Window Closed event.
-        /// Unregisters observers to prevent memory leaks and ensure proper cleanup.
+        /// WPF Closed event:
+        /// - stops simulator if still running
+        /// - unregisters observers to prevent memory leaks
         /// </summary>
         private void Window_Closed(object sender, EventArgs e)
         {

@@ -9,8 +9,20 @@ using PL.Helpers; //stage7
 namespace PL.Courier
 {
     /// <summary>
-    /// Interaction logic for CourierPickOrderWindow.xaml
-    /// Allows a courier to view and select available orders within their delivery range
+    /// Courier "Pick Order" window.
+    ///
+    /// Purpose:
+    /// - Shows a list of currently available open orders the courier can take.
+    /// - Supports filtering (order type) and sorting (distance, urgency, etc.).
+    /// - Allows taking an order via a per-row "Pick" button.
+    ///
+    /// Binding:
+    /// - DataContext is the window itself; code-behind exposes `OpenOrdersList` and `CourierName`.
+    ///
+    /// Refresh:
+    /// - Initial load on `Window_Loaded`.
+    /// - Subscribes to BL order observer (Stage5) to refresh when availability changes.
+    /// - Uses `ObserverMutex` (Stage7) to avoid overlapping refreshes.
     /// </summary>
     public partial class CourierPickOrderWindow : Window
     {

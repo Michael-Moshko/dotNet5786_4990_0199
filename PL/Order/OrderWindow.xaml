@@ -11,7 +11,21 @@
         WindowStartupLocation="CenterScreen"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
+    <!--
+    Order details window.
+
+    Binding:
+    - DataContext is the window itself; code-behind exposes `CurrentOrder`, `IsUpdateMode`, and `ButtonText`.
+
+    Layout:
+    - Left panel: editable form bound to `CurrentOrder`.
+    - Update-only section: order status fields + delivery history list.
+    - Right panel: optional map rendered with WebView2 (Leaflet HTML).
+    -->
+
     <Window.Resources>
+        <!-- Local control styles for this window. -->
+
         <!-- Modern Button Style -->
         <Style x:Key="ModernButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="#FF7601"/>

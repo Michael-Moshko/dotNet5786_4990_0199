@@ -10,7 +10,21 @@ using PL.Helpers; //stage7
 namespace PL.Courier
 {
     /// <summary>
-    /// Interaction logic for CourierListWindow.xaml
+    /// Couriers list window (manager view).
+    ///
+    /// Purpose:
+    /// - Show the list of couriers (`BO.CourierInList`).
+    /// - Allow filtering by active state (All/Active/Inactive).
+    /// - Navigate to courier details (`CourierWindow`) on double-click.
+    /// - Allow adding a new courier.
+    /// - Allow deleting a courier (with confirmation).
+    ///
+    /// Binding strategy:
+    /// - Code-behind driven using DependencyProperties (`CourierFilter`, `CourierList`).
+    ///
+    /// Refresh strategy:
+    /// - Subscribes to BL list observer (Stage5) and reloads list when couriers change.
+    /// - Uses `ObserverMutex` (Stage7) to prevent overlapping reloads if BL sends many updates.
     /// </summary>
     public partial class CourierListWindow : Window
     {
@@ -84,6 +98,10 @@ namespace PL.Courier
             }
         }
 
+        /// <summary>
+        /// Loads couriers from BL according to the selected filter.
+        /// Converts UI filter enum into nullable bool (null=all, true=active, false=inactive).
+        /// </summary>
         private void UpdateCourierList()
         {
             try
@@ -136,6 +154,9 @@ namespace PL.Courier
             #endregion Stage7
         }
 
+        /// <summary>
+        /// Detaches BL observer to prevent memory leaks.
+        /// </summary>
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);
@@ -144,6 +165,9 @@ namespace PL.Courier
             s_bl.Courier.RemoveObserver(CourierListObserver);
         }
 
+        /// <summary>
+        /// Opens courier details window in update mode for the selected row.
+        /// </summary>
         private void CourierListView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (SelectedCourier != null)
@@ -153,12 +177,18 @@ namespace PL.Courier
             }
         }
 
+        /// <summary>
+        /// Opens courier details window in add mode (id=0).
+        /// </summary>
         private void btnAddCourier_Click(object sender, RoutedEventArgs e)
         {
             // Pass requester ID to CourierWindow for Add mode
             new CourierWindow(0, _requesterId).Show();
         }
 
+        /// <summary>
+        /// Deletes the courier represented by the clicked row (with confirmation).
+        /// </summary>
         private void btnDeleteCourier_Click(object sender, RoutedEventArgs e)
         {
             try

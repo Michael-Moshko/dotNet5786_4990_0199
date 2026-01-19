@@ -1,324 +1,332 @@
 ﻿<Window x:Class="PL.MainWindow"
-        
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:PL"
-        mc:Ignorable="d"
-     Title="System Configuration Panel" Height="900" Width="1200"
-        Background="#FCECDD"
-   WindowStartupLocation="CenterScreen"
-        Loaded="Window_Loaded"
-   Closed="Window_Closed"
-   DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+ xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:local="clr-namespace:PL"
+ mc:Ignorable="d"
+ Title="System Configuration Panel" Height="900" Width="1200"
+ Background="#FCECDD"
+ WindowStartupLocation="CenterScreen"
+ Loaded="Window_Loaded"
+ Closed="Window_Closed"
+ DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
-    <Window.Resources>
-        <!-- Modern Button Style -->
-        <Style x:Key="ModernButtonStyle" TargetType="Button">
-     <Setter Property="Background" Value="#FF7601"/>
-<Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-          <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Padding" Value="20,12"/>
-            <Setter Property="Template">
-   <Setter.Value>
-        <ControlTemplate TargetType="Button">
-    <Border Background="{TemplateBinding Background}" 
-     CornerRadius="8" 
-            Padding="{TemplateBinding Padding}">
-   <ContentPresenter HorizontalAlignment="Center" 
-VerticalAlignment="Center"/>
-    </Border>
-      </ControlTemplate>
-     </Setter.Value>
-   </Setter>
-   <Style.Triggers>
-     <Trigger Property="IsMouseOver" Value="True">
-         <Setter Property="Background" Value="#F3A26D"/>
-                </Trigger>
-            </Style.Triggers>
-     </Style>
+ <!--
+ Main (manager) window.
 
-        <!-- Primary Button Style -->
-    <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
-            <Setter Property="Background" Value="#00809D"/>
- <Style.Triggers>
-         <Trigger Property="IsMouseOver" Value="True">
-  <Setter Property="Background" Value="#0099BB"/>
-             <Setter Property="Effect">
-     <Setter.Value>
-         <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
-    </Setter.Value>
-  </Setter>
-         </Trigger>
-            </Style.Triggers>
-        </Style>
+ Composition:
+ - Left panel: system clock controls + simulator start/stop.
+ - Right panel: configuration editor bound to `Configuration` (BO.Config).
+ - Footer: navigation and DB actions (couriers/orders/init/reset).
 
-        <!-- Success Button Style (for Handle Orders) -->
-        <Style x:Key="SuccessButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
- <Setter Property="Background" Value="#28A745"/>
-        <Style.Triggers>
-     <Trigger Property="IsMouseOver" Value="True">
-       <Setter Property="Background" Value="#34C759"/>
-          <Setter Property="Effect">
-         <Setter.Value>
-       <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
-     </Setter.Value>
+ Binding:
+ - DataContext is set to the window itself; code-behind exposes bindable properties
+ like `CurrentSystemTime`, `IsSimulatorRunning`, `Interval`, `OrderSummaryData`, and `Configuration`.
+ -->
+
+ <Window.Resources>
+ <!-- This window defines its own styling and converters locally to keep XAML self-contained. -->
+
+ <!-- Modern Button Style -->
+ <Style x:Key="ModernButtonStyle" TargetType="Button">
+ <Setter Property="Background" Value="#FF7601"/>
+ <Setter Property="Foreground" Value="White"/>
+ <Setter Property="FontSize" Value="14"/>
+ <Setter Property="FontWeight" Value="SemiBold"/>
+ <Setter Property="BorderThickness" Value="0"/>
+ <Setter Property="Cursor" Value="Hand"/>
+ <Setter Property="Padding" Value="20,12"/>
+ <Setter Property="Template">
+ <Setter.Value>
+ <ControlTemplate TargetType="Button">
+ <Border Background="{TemplateBinding Background}"
+ CornerRadius="8"
+ Padding="{TemplateBinding Padding}">
+ <ContentPresenter HorizontalAlignment="Center"
+ VerticalAlignment="Center"/>
+ </Border>
+ </ControlTemplate>
+ </Setter.Value>
  </Setter>
-                </Trigger>
-       </Style.Triggers>
+ <Style.Triggers>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter Property="Background" Value="#F3A26D"/>
+ </Trigger>
+ </Style.Triggers>
  </Style>
 
-        <!-- Initialize Button Style (Bright Warning) -->
-        <Style x:Key="InitializeButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
-    <Setter Property="Background" Value="#FFC107"/>
-     <Style.Triggers>
-     <Trigger Property="IsMouseOver" Value="True">
-   <Setter Property="Background" Value="#FFD54F"/>
-        <Setter Property="Effect">
-      <Setter.Value>
-        <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
-   </Setter.Value>
-   </Setter>
-        </Trigger>
-  </Style.Triggers>
-        </Style>
+ <!-- Primary Button Style -->
+ <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+ <Setter Property="Background" Value="#00809D"/>
+ <Style.Triggers>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter Property="Background" Value="#0099BB"/>
+ <Setter Property="Effect">
+ <Setter.Value>
+ <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
+ </Setter.Value>
+ </Setter>
+ </Trigger>
+ </Style.Triggers>
+ </Style>
 
-        <!-- Danger Button Style -->
-        <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
-  <Setter Property="Background" Value="#FF7601"/>
-            <Style.Triggers>
-             <Trigger Property="IsMouseOver" Value="True">
-         <Setter Property="Background" Value="#D96000"/>
-        <Setter Property="Effect">
-       <Setter.Value>
-      <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
-          </Setter.Value>
-               </Setter>
-     </Trigger>
-            </Style.Triggers>
-        </Style>
+ <!-- Success Button Style (for Handle Orders) -->
+ <Style x:Key="SuccessButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+ <Setter Property="Background" Value="#28A745"/>
+ <Style.Triggers>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter Property="Background" Value="#34C759"/>
+ <Setter Property="Effect">
+ <Setter.Value>
+ <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
+ </Setter.Value>
+ </Setter>
+ </Trigger>
+ </Style.Triggers>
+ </Style>
 
-     <!-- Secondary Button Style (for Back button) -->
-        <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
-     <Setter Property="Background" Value="#00809D"/>
-            <Setter Property="Padding" Value="16,10"/>
-    <Style.Triggers>
-        <Trigger Property="IsMouseOver" Value="True">
-    <Setter Property="Background" Value="#0099BB"/>
-</Trigger>
-   </Style.Triggers>
-  </Style>
+ <!-- Initialize Button Style (Bright Warning) -->
+ <Style x:Key="InitializeButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+ <Setter Property="Background" Value="#FFC107"/>
+ <Style.Triggers>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter Property="Background" Value="#FFD54F"/>
+ <Setter Property="Effect">
+ <Setter.Value>
+ <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
+ </Setter.Value>
+ </Setter>
+ </Trigger>
+ </Style.Triggers>
+ </Style>
 
-  <!-- Modern TextBox Style -->
-        <Style x:Key="ModernTextBoxStyle" TargetType="TextBox">
-       <Setter Property="Padding" Value="12,10"/>
-<Setter Property="FontSize" Value="13"/>
+ <!-- Danger Button Style -->
+ <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+ <Setter Property="Background" Value="#FF7601"/>
+ <Style.Triggers>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter Property="Background" Value="#D96000"/>
+ <Setter Property="Effect">
+ <Setter.Value>
+ <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
+ </Setter.Value>
+ </Setter>
+ </Trigger>
+ </Style.Triggers>
+ </Style>
+
+ <!-- Secondary Button Style (for Back button) -->
+ <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+ <Setter Property="Background" Value="#00809D"/>
+ <Setter Property="Padding" Value="16,10"/>
+ <Style.Triggers>
+ <Trigger Property="IsMouseOver" Value="True">
+ <Setter Property="Background" Value="#0099BB"/>
+ </Trigger>
+ </Style.Triggers>
+ </Style>
+
+ <!-- Modern TextBox Style -->
+ <Style x:Key="ModernTextBoxStyle" TargetType="TextBox">
+ <Setter Property="Padding" Value="12,10"/>
+ <Setter Property="FontSize" Value="13"/>
  <Setter Property="BorderBrush" Value="#00809D"/>
-    <Setter Property="BorderThickness" Value="1.5"/>
-      <Setter Property="Background" Value="White"/>
-      <Setter Property="Template">
-    <Setter.Value>
-        <ControlTemplate TargetType="TextBox">
-           <Border Background="{TemplateBinding Background}" 
-      BorderBrush="{TemplateBinding BorderBrush}" 
-BorderThickness="{TemplateBinding BorderThickness}" 
-               CornerRadius="6">
-         <ScrollViewer x:Name="PART_ContentHost" 
-              Margin="2" 
-   VerticalScrollBarVisibility="Hidden"/>
-         </Border>
-    </ControlTemplate>
-        </Setter.Value>
-            </Setter>
-        </Style>
+ <Setter Property="BorderThickness" Value="1.5"/>
+ <Setter Property="Background" Value="White"/>
+ <Setter Property="Template">
+ <Setter.Value>
+ <ControlTemplate TargetType="TextBox">
+ <Border Background="{TemplateBinding Background}"
+ BorderBrush="{TemplateBinding BorderBrush}"
+ BorderThickness="{TemplateBinding BorderThickness}"
+ CornerRadius="6">
+ <ScrollViewer x:Name="PART_ContentHost"
+ Margin="2"
+ VerticalScrollBarVisibility="Hidden"/>
+ </Border>
+ </ControlTemplate>
+ </Setter.Value>
+ </Setter>
+ </Style>
 
-        <!-- Label Style -->
-        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="13"/>
-      <Setter Property="Foreground" Value="#00809D"/>
-       <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="Margin" Value="0,0,0,6"/>
-      </Style>
+ <!-- Label Style -->
+ <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+ <Setter Property="FontSize" Value="13"/>
+ <Setter Property="Foreground" Value="#00809D"/>
+ <Setter Property="FontWeight" Value="Medium"/>
+ <Setter Property="Margin" Value="0,0,0,6"/>
+ </Style>
 
-        <!-- Converter for Boolean to Start/Stop Text -->
-        <local:BoolToStartStopTextConverter x:Key="BoolToStartStopTextConverter" />
+ <!-- Converter for Boolean to Start/Stop Text -->
+ <local:BoolToStartStopTextConverter x:Key="BoolToStartStopTextConverter" />
 
-        <!-- Inverse Boolean Converter -->
-        <local:InverseBooleanConverter x:Key="InverseBooleanConverter" />
-    </Window.Resources>
+ <!-- Inverse Boolean Converter -->
+ <local:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+ </Window.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-<RowDefinition Height="80"/>
-        <RowDefinition Height="*"/>
-      <RowDefinition Height="90"/>
-  </Grid.RowDefinitions>
-
-<!-- Header Section -->
-        <Border Grid.Row="0" Background="#00809D" CornerRadius="0,0,15,15">
-     <Border.Effect>
-        <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="3" Opacity="0.2"/>
-            </Border.Effect>
-       <Grid>
-     <TextBlock Text="System Configuration &amp; Clock Management" 
-         FontSize="28" 
-             FontWeight="Bold" 
-            Foreground="White" 
-            VerticalAlignment="Center"
-         HorizontalAlignment="Center"/>
-            </Grid>
-        </Border>
-
-      <!-- Main Content Area -->
-    <Grid Grid.Row="1" Margin="25,20,25,15">
-     <Grid.ColumnDefinitions>
-    <ColumnDefinition Width="1.2*"/>
-      <ColumnDefinition Width="20"/>
-     <ColumnDefinition Width="2*"/>
-            </Grid.ColumnDefinitions>
-
-    <!-- Left Panel - System Clock Area -->
-  <Border Grid.Column="0" 
-                  Background="White" 
-      CornerRadius="12" 
-        Padding="25"
-      BorderBrush="#00809D"
-    BorderThickness="2">
-        <Border.Effect>
-  <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="2" Opacity="0.1"/>
-     </Border.Effect>
  <Grid>
-        <Grid.RowDefinitions>
-       <RowDefinition Height="Auto"/>
-          <RowDefinition Height="20"/>
-        <RowDefinition Height="Auto"/>
-            <RowDefinition Height="25"/>
-     <RowDefinition Height="*"/>
-       </Grid.RowDefinitions>
+ <Grid.RowDefinitions>
+ <RowDefinition Height="80"/>
+ <RowDefinition Height="*"/>
+ <RowDefinition Height="90"/>
+ </Grid.RowDefinitions>
 
-          <!-- System Clock Header -->
-               <TextBlock Grid.Row="0" 
-          Text="⏰ System Clock" 
-   FontSize="22" 
-      FontWeight="Bold" 
-             Foreground="#00809D"/>
-
-          <!-- Current Time Display - Bound to ViewModel -->
-     <Border Grid.Row="2" 
-        Background="#F3A26D" 
-      CornerRadius="10" 
-            Padding="20,18">
-          <Border.Effect>
-   <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="2" Opacity="0.15"/>
+ <!-- Header Section -->
+ <Border Grid.Row="0" Background="#00809D" CornerRadius="0,0,15,15">
+ <Border.Effect>
+ <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="3" Opacity="0.2"/>
  </Border.Effect>
-         <TextBlock Text="{Binding CurrentSystemTime, StringFormat='yyyy-MM-dd HH:mm:ss'}" 
-       FontSize="20" 
-           FontWeight="Bold" 
-              Foreground="White" 
-         HorizontalAlignment="Center"
-         TextAlignment="Center"/>
-           </Border>
+ <Grid>
+ <TextBlock Text="System Configuration &amp; Clock Management"
+ FontSize="28"
+ FontWeight="Bold"
+ Foreground="White"
+ VerticalAlignment="Center"
+ HorizontalAlignment="Center"/>
+ </Grid>
+ </Border>
 
-  <!-- Clock Advance Buttons -->
-     <StackPanel Grid.Row="4" VerticalAlignment="Center" Margin="0,10,0,0">
-       
-             <!-- Simulator Section -->
-         <StackPanel Margin="0,0,0,14">
-        <TextBlock Text="Simulator" FontSize="15" FontWeight="Bold" Foreground="#FF7601" Margin="0,0,0,8"/>
+ <!-- Main Content Area -->
+ <Grid Grid.Row="1" Margin="25,20,25,15">
+ <Grid.ColumnDefinitions>
+ <ColumnDefinition Width="1.2*"/>
+ <ColumnDefinition Width="20"/>
+ <ColumnDefinition Width="2*"/>
+ </Grid.ColumnDefinitions>
 
-         <TextBlock Text="Clock interval (minutes per second):" Style="{StaticResource FieldLabelStyle}"/>
-          <TextBox Text="{Binding Interval, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-           Style="{StaticResource ModernTextBoxStyle}"
-  Margin="0,0,0,10"
-     IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}" />
-
-     <Button Height="48"
-             Margin="0,0,0,6"
-             Style="{StaticResource PrimaryButtonStyle}"
-              Content="{Binding IsSimulatorRunning, Converter={StaticResource BoolToStartStopTextConverter}}"
- Click="BtnToggleSimulator_Click" />
-                </StackPanel>
-
-      <!-- Button: Advance by 1 minute -->
-      <Button Content="⏱ + 1 Minute" 
-          Height="48" 
-             Margin="0,6"
-    Style="{StaticResource ModernButtonStyle}"
-    Click="BtnAdvanceMinute_Click"
-     IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
-
-   <!-- Button: Advance by 1 hour -->
-    <Button Content="🕐 + 1 Hour" 
-    Height="48" 
-        Margin="0,6"
-       Style="{StaticResource ModernButtonStyle}"
-      Click="BtnAdvanceHour_Click"
-             IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
-
-    <!-- Button: Advance by 1 day -->
-      <Button Content="📅 + 1 Day" 
-                 Height="48" 
-         Margin="0,6"
- Style="{StaticResource ModernButtonStyle}"
-   Click="BtnAdvanceDay_Click"
-            IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
-
-          <!-- Button: Advance by 1 year -->
-        <Button Content="🗓 + 1 Year" 
-    Height="48" 
-   Margin="0,6"
-        Style="{StaticResource ModernButtonStyle}"
-   Click="BtnAdvanceYear_Click"
-        IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
-
-            <!-- Button: Reset Clock to current real time -->
-            <Button Content="🔄 Reset Clock" 
-          Height="48" 
-     Margin="0,12,0,0"
-  Style="{StaticResource PrimaryButtonStyle}"
-    Click="BtnResetClock_Click"
-       IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
-   </StackPanel>
-                </Grid>
-      </Border>
-
-     <!-- Right Panel - Configuration Variables Area -->
-      <Border Grid.Column="2" 
- Background="White" 
-         CornerRadius="12" 
-        Padding="25"
-        BorderBrush="#00809D"
-           BorderThickness="2">
-     <Border.Effect>
-        <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="2" Opacity="0.1"/>
-         </Border.Effect>
-                <Grid>
-             <Grid.RowDefinitions>
-        <RowDefinition Height="Auto"/>
-        <RowDefinition Height="20"/>
-          <RowDefinition Height="*"/>
-   <RowDefinition Height="15"/>
+ <!-- Left Panel - System Clock Area -->
+ <Border Grid.Column="0"
+ Background="White"
+ CornerRadius="12"
+ Padding="25"
+ BorderBrush="#00809D"
+ BorderThickness="2">
+ <Border.Effect>
+ <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="2" Opacity="0.1"/>
+ </Border.Effect>
+ <Grid>
+ <Grid.RowDefinitions>
  <RowDefinition Height="Auto"/>
-         </Grid.RowDefinitions>
+ <RowDefinition Height="20"/>
+ <RowDefinition Height="Auto"/>
+ <RowDefinition Height="25"/>
+ <RowDefinition Height="*"/>
+ </Grid.RowDefinitions>
 
- <!-- Configuration Header -->
-      <TextBlock Grid.Row="0" 
-      Text="⚙ Configuration Variables" 
-     FontSize="22" 
-       FontWeight="Bold" 
-            Foreground="#00809D"/>
+ <TextBlock Grid.Row="0"
+ Text="⏰ System Clock"
+ FontSize="22"
+ FontWeight="Bold"
+ Foreground="#00809D"/>
 
- <!-- Configuration Fields in ScrollViewer -->
-           <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-        <StackPanel>
-       
-          <!-- Order Summary (OrderStatus x ScheduleStatus) -->
-          <Border Background="#FCECDD" CornerRadius="10" Padding="15" Margin="0,0,0,18" BorderBrush="#00809D" BorderThickness="1.5">
- <Border.Resources>
+ <!-- Current Time Display - Bound to a DateTime property (code-behind) -->
+ <Border Grid.Row="2"
+ Background="#F3A26D"
+ CornerRadius="10"
+ Padding="20,18">
+ <Border.Effect>
+ <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="2" Opacity="0.15"/>
+ </Border.Effect>
+ <TextBlock Text="{Binding CurrentSystemTime, StringFormat='yyyy-MM-dd HH:mm:ss'}"
+ FontSize="20"
+ FontWeight="Bold"
+ Foreground="White"
+ HorizontalAlignment="Center"
+ TextAlignment="Center"/>
+ </Border>
+
+ <!-- Clock Advance Buttons / Simulator -->
+ <StackPanel Grid.Row="4" VerticalAlignment="Center" Margin="0,10,0,0">
+
+ <!-- Simulator Section -->
+ <StackPanel Margin="0,0,0,14">
+ <TextBlock Text="Simulator" FontSize="15" FontWeight="Bold" Foreground="#FF7601" Margin="0,0,0,8"/>
+
+ <TextBlock Text="Clock interval (minutes per second):" Style="{StaticResource FieldLabelStyle}"/>
+ <TextBox Text="{Binding Interval, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+ Style="{StaticResource ModernTextBoxStyle}"
+ Margin="0,0,0,10"
+ IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}" />
+
+ <Button Height="48"
+ Margin="0,0,0,6"
+ Style="{StaticResource PrimaryButtonStyle}"
+ Content="{Binding IsSimulatorRunning, Converter={StaticResource BoolToStartStopTextConverter}}"
+ Click="BtnToggleSimulator_Click" />
+ </StackPanel>
+
+ <Button Content="⏱ +1 Minute"
+ Height="48"
+ Margin="0,6"
+ Style="{StaticResource ModernButtonStyle}"
+ Click="BtnAdvanceMinute_Click"
+ IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
+
+ <Button Content="🕐 +1 Hour"
+ Height="48"
+ Margin="0,6"
+ Style="{StaticResource ModernButtonStyle}"
+ Click="BtnAdvanceHour_Click"
+ IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
+
+ <Button Content="📅 +1 Day"
+ Height="48"
+ Margin="0,6"
+ Style="{StaticResource ModernButtonStyle}"
+ Click="BtnAdvanceDay_Click"
+ IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
+
+ <Button Content="🗓 +1 Year"
+ Height="48"
+ Margin="0,6"
+ Style="{StaticResource ModernButtonStyle}"
+ Click="BtnAdvanceYear_Click"
+ IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
+
+ <Button Content="🔄 Reset Clock"
+ Height="48"
+ Margin="0,12,0,0"
+ Style="{StaticResource PrimaryButtonStyle}"
+ Click="BtnResetClock_Click"
+ IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}"/>
+ </StackPanel>
+ </Grid>
+ </Border>
+
+ <!-- Right Panel - Configuration Variables Area -->
+ <Border Grid.Column="2"
+ Background="White"
+ CornerRadius="12"
+ Padding="25"
+ BorderBrush="#00809D"
+ BorderThickness="2">
+ <Border.Effect>
+ <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="2" Opacity="0.1"/>
+ </Border.Effect>
+ <Grid>
+ <Grid.RowDefinitions>
+ <RowDefinition Height="Auto"/>
+ <RowDefinition Height="20"/>
+ <RowDefinition Height="*"/>
+ <RowDefinition Height="15"/>
+ <RowDefinition Height="Auto"/>
+ </Grid.RowDefinitions>
+
+ <TextBlock Grid.Row="0"
+ Text="⚙ Configuration Variables"
+ FontSize="22"
+ FontWeight="Bold"
+ Foreground="#00809D"/>
+
+ <!-- Configuration Fields in ScrollViewer (bound to `Configuration`) -->
+ <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+ <StackPanel>
+
+   <!-- Order Summary (OrderStatus x ScheduleStatus) -->
+        <!-- Clicking a tile uses Tag="row,col" to filter the orders list in code-behind. -->
+    <Border Background="#FCECDD" CornerRadius="10" Padding="15" Margin="0,0,0,18" BorderBrush="#00809D" BorderThickness="1.5">
+        <Border.Resources>
  <!-- Summary number tile button: lighter, separated tiles -->
  <Style x:Key="SummaryTileButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
  <Setter Property="Background" Value="#EAF6F9"/>
@@ -521,64 +529,60 @@ Margin="0,5,0,10"/>
      </StackPanel>
       </ScrollViewer>
 
-   <!-- Update Configuration Button -->
-<Button Grid.Row="4" 
-          Content="💾 Update Configuration" 
-                Height="50" 
-          Style="{StaticResource PrimaryButtonStyle}"
-          Click="BtnUpdateConfiguration_Click"
-       IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}" />
-                </Grid>
-            </Border>
+     <!-- Update Configuration Button -->
+<Button Grid.Row="4"
+  Content="💾 Update Configuration"
+   Height="50"
+       Style="{StaticResource PrimaryButtonStyle}"
+       Click="BtnUpdateConfiguration_Click"
+    IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}" />
       </Grid>
-
-        <!-- Footer Section - Action Buttons -->
-<Border Grid.Row="2" Background="White" Padding="25,0" CornerRadius="15,15,0,0">
-       <Border.Effect>
-         <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="-2" Opacity="0.15"/>
-   </Border.Effect>
-    <Grid VerticalAlignment="Center">
-          <Grid.ColumnDefinitions>
-    <ColumnDefinition Width="*"/>
-          <ColumnDefinition Width="12"/>
-           <ColumnDefinition Width="*"/>
-         <ColumnDefinition Width="12"/>
-         <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="12"/>
-          <ColumnDefinition Width="*"/>
-         </Grid.ColumnDefinitions>
-
-    <!-- Button: Opens the courier list window -->
-        <Button Grid.Column="0" 
-          Content="👥 Handle Couriers" 
-   Height="52" 
-     Style="{StaticResource PrimaryButtonStyle}"
-  Click="BtnOpenListDisplay_Click"/>
-
-              <!-- Button: Opens the order list window -->
-       <Button Grid.Column="2" 
-               Content="📦 Handle Orders" 
-       Height="52" 
-       Style="{StaticResource SuccessButtonStyle}"
-              Click="BtnHandleOrders_Click"/>
-
-           <!-- Button: Initializes the database with sample data -->
-      <Button Grid.Column="4" 
-         Content="🔧 Initialize Database" 
-           Height="52" 
-      Style="{StaticResource InitializeButtonStyle}"
-          Click="BtnInitializeDatabase_Click"
-   IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}" />
-
-       <!-- Button: Resets the database to its initial state -->
-    <Button Grid.Column="6" 
-       Content="⚠ Reset Database" 
-                   Height="52" 
-    Style="{StaticResource DangerButtonStyle}"
- Click="BtnResetDatabase_Click"
-      IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}" />
+   </Border>
   </Grid>
-      </Border>
-    </Grid>
+
+ <!-- Footer Section - Action Buttons -->
+ <Border Grid.Row="2" Background="White" Padding="25,0" CornerRadius="15,15,0,0">
+ <Border.Effect>
+ <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="-2" Opacity="0.15"/>
+ </Border.Effect>
+ <Grid VerticalAlignment="Center">
+ <Grid.ColumnDefinitions>
+ <ColumnDefinition Width="*"/>
+ <ColumnDefinition Width="12"/>
+ <ColumnDefinition Width="*"/>
+ <ColumnDefinition Width="12"/>
+ <ColumnDefinition Width="*"/>
+ <ColumnDefinition Width="12"/>
+ <ColumnDefinition Width="*"/>
+ </Grid.ColumnDefinitions>
+
+ <Button Grid.Column="0"
+ Content="👥 Handle Couriers"
+ Height="52"
+ Style="{StaticResource PrimaryButtonStyle}"
+ Click="BtnOpenListDisplay_Click"/>
+
+ <Button Grid.Column="2"
+ Content="📦 Handle Orders"
+ Height="52"
+ Style="{StaticResource SuccessButtonStyle}"
+ Click="BtnHandleOrders_Click"/>
+
+ <Button Grid.Column="4"
+ Content="🔧 Initialize Database"
+ Height="52"
+ Style="{StaticResource InitializeButtonStyle}"
+ Click="BtnInitializeDatabase_Click"
+ IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}" />
+
+ <Button Grid.Column="6"
+ Content="⚠ Reset Database"
+ Height="52"
+ Style="{StaticResource DangerButtonStyle}"
+ Click="BtnResetDatabase_Click"
+ IsEnabled="{Binding IsSimulatorRunning, Converter={StaticResource InverseBooleanConverter}}" />
+ </Grid>
+ </Border>
+ </Grid>
 </Window>
 

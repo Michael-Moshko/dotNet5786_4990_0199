@@ -9,6 +9,20 @@
         Background="#FCECDD"
         WindowStartupLocation="CenterScreen"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
+
+    <!--
+    Couriers list window.
+
+    Binding:
+    - DataContext is the window itself; code-behind exposes `CourierFilter`, `CourierList`, `SelectedCourier`.
+
+    UI:
+    - Top: filter ComboBox (All/Active/Inactive)
+    - Middle: ListView containing courier list rows; double click opens `CourierWindow`.
+    - Inline delete button per row.
+    - Bottom: Add New Courier
+    -->
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -29,6 +43,8 @@
                    Foreground="#00809D"
                    FontWeight="SemiBold"
                    FontSize="14"/>
+
+            <!-- ItemsSource comes from App-level enum collection resource (CouriersCollectionKey). -->
             <ComboBox Grid.Column="1"
                       ItemsSource="{Binding Source={StaticResource CouriersCollectionKey}}"
                       SelectedItem="{Binding Path=CourierFilter, Mode=TwoWay}"
@@ -40,8 +56,7 @@
                       FontSize="14"
                       ScrollViewer.VerticalScrollBarVisibility="Auto"
                       MaxDropDownHeight="200"
-                      SelectionChanged="CourierFilterByChange">
-            </ComboBox>
+                      SelectionChanged="CourierFilterByChange" />
         </Grid>
 
         <!-- Courier List -->
@@ -49,13 +64,16 @@
                       Margin="10,5"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Auto">
-            <ListView x:Name="CourierListView" 
+
+            <!-- ItemsSource binds to code-behind loaded list; SelectedItem binds to `SelectedCourier`. -->
+            <ListView x:Name="CourierListView"
                       ItemsSource="{Binding CourierList}"
                       SelectedItem="{Binding SelectedCourier, Mode=TwoWay}"
                       MouseDoubleClick="CourierListView_MouseDoubleClick"
                       Background="White"
                       BorderBrush="#00809D"
                       BorderThickness="2">
+
                 <ListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem">
                         <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -184,32 +202,9 @@
                     Foreground="White"
                     BorderThickness="0"
                     Cursor="Hand">
-                <Button.Style>
-                    <Style TargetType="Button">
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="Button">
-                                    <Border Background="{TemplateBinding Background}" 
-                                            CornerRadius="8" 
-                                            Padding="20,12">
-                                        <ContentPresenter HorizontalAlignment="Center" 
-                                                          VerticalAlignment="Center"/>
-                                    </Border>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                        <Style.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#0099BB"/>
-                                <Setter Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
-                                    </Setter.Value>
-                                </Setter>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
+
+                <!-- ...existing button style... -->
+
             </Button>
         </Grid>
     </Grid>

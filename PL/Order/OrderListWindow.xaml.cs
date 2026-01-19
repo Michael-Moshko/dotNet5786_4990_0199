@@ -9,7 +9,21 @@ using PL.Helpers; //stage7
 namespace PL.Order
 {
     /// <summary>
-    /// Interaction logic for OrderListWindow.xaml
+    /// Orders list window.
+    ///
+    /// Purpose:
+    /// - Show a read-only list of orders (`BO.OrderInList`) for managers.
+    /// - Provide quick filters (status) and sorting.
+    /// - Allow double-click navigation to `OrderWindow` (details).
+    /// - Allow creating a new order.
+    ///
+    /// Binding strategy:
+    /// - This is code-behind driven (no full MVVM framework).
+    /// - Uses DependencyProperties (`OrderList`, `OrderStatusFilter`, `ScheduleStatusFilter`, `OrderSortBy`) so XAML can bind.
+    ///
+    /// Refresh:
+    /// - Subscribes to BL order list observer (Stage5).
+    /// - Uses `ObserverMutex` (Stage7) to avoid overlapping list reloads.
     /// </summary>
     public partial class OrderListWindow : Window
     {
@@ -216,12 +230,19 @@ namespace PL.Order
             #endregion Stage7 (for multithreading)
         }
 
+        /// <summary>
+        /// Called when the window is closed to detach BL observers.
+        /// Prevents memory leaks when windows are opened/closed repeatedly.
+        /// </summary>
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);
             s_bl.Order.RemoveObserver(OrderListObserver);
         }
 
+        /// <summary>
+        /// Double click handler: open `OrderWindow` for selected row.
+        /// </summary>
         private void dgOrders_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (SelectedOrder != null)
@@ -239,6 +260,9 @@ namespace PL.Order
             }
         }
 
+        /// <summary>
+        /// Opens `OrderWindow` in "Add" mode (orderId=0).
+        /// </summary>
         private void btnAdd_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -253,6 +277,10 @@ namespace PL.Order
             }
         }
 
+        /// <summary>
+        /// Cancels the order represented by the clicked row.
+        /// Only allowed for orders in Open/InTreatment.
+        /// </summary>
         private void btnCancel_Click(object sender, RoutedEventArgs e)
         {
             try

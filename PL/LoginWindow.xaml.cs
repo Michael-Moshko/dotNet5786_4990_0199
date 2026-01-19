@@ -8,15 +8,45 @@ using PL.Courier;
 namespace PL
 {
     /// <summary>
-    /// Interaction logic for LoginWindow.xaml
+    /// Login window (always available).
+    ///
+    /// Responsibilities:
+    /// - Collect UserId + Password
+    /// - Delegate authentication to BL (`Courier.TryToEnterTheSystem`)
+    /// - Route to the correct UI based on returned user type:
+    /// - "Manager" -> open one `MainWindow` (single instance)
+    /// - "Courier" -> open a `CourierWindow` (multiple allowed)
+    ///
+    /// Implementation notes:
+    /// - This window uses a simple code-behind binding approach (no MVVM framework).
+    /// - Password visibility toggle swaps between a `PasswordBox` (masked) and a `TextBox` (plain text).
     /// </summary>
     public partial class LoginWindow : Window
     {
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
-        // Basic binding properties (no MVVM framework needed)
+        // ----------------- Bindable state -----------------
+
+        /// <summary>
+        /// Bound to the UserId TextBox. Stored as string and validated/parses on connect.
+        /// </summary>
         public string UserIdText { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Holds current password text.
+        /// When masked (`PasswordBox`) is active, we sync this in `PwdBox_PasswordChanged`.
+        /// </summary>
         public string PasswordText { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Controls which password input control is visible.
+        /// Masked input is the default.
+        /// </summary>
+        public Visibility PasswordBoxVisibility
+        {
+            get => (Visibility)GetValue(PasswordBoxVisibilityProperty);
+            set => SetValue(PasswordBoxVisibilityProperty, value);
+        }
 
         public static readonly DependencyProperty PasswordBoxVisibilityProperty =
             DependencyProperty.Register(
@@ -25,10 +55,13 @@ namespace PL
                 typeof(LoginWindow),
                 new PropertyMetadata(Visibility.Visible));
 
-        public Visibility PasswordBoxVisibility
+        /// <summary>
+        /// Controls visibility of the plain-text password TextBox.
+        /// </summary>
+        public Visibility PasswordTextBoxVisibility
         {
-            get => (Visibility)GetValue(PasswordBoxVisibilityProperty);
-            set => SetValue(PasswordBoxVisibilityProperty, value);
+            get => (Visibility)GetValue(PasswordTextBoxVisibilityProperty);
+            set => SetValue(PasswordTextBoxVisibilityProperty, value);
         }
 
         public static readonly DependencyProperty PasswordTextBoxVisibilityProperty =
@@ -38,12 +71,7 @@ namespace PL
                 typeof(LoginWindow),
                 new PropertyMetadata(Visibility.Collapsed));
 
-        public Visibility PasswordTextBoxVisibility
-        {
-            get => (Visibility)GetValue(PasswordTextBoxVisibilityProperty);
-            set => SetValue(PasswordTextBoxVisibilityProperty, value);
-        }
-
+        // Current mode of the password viewport.
         private bool _isPasswordVisible;
 
         // Requirement: at most one manager window open at a time.

@@ -11,6 +11,20 @@
         WindowStartupLocation="CenterScreen"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
+    <!--
+    Courier details window.
+
+    Binding:
+    - DataContext is the window itself; code-behind exposes `CurrentCourier`, `ButtonText`, `IsCourierMode`, and password visibility properties.
+
+    Modes:
+    - Admin mode: used for adding/updating courier details.
+    - Courier mode: shows operational buttons (History/Pick) and order-in-progress + finish-delivery section.
+
+    Note:
+    - A few read-only/edit-disable behaviors are controlled by app-level converters (e.g., `StatusToReadOnlyKey`) based on `ButtonText`.
+    -->
+
     <Window.Resources>
         <!-- Modern Button Style -->
         <Style x:Key="ModernButtonStyle" TargetType="Button">
@@ -249,6 +263,7 @@
                              BorderThickness="1.5"
                              Margin="0,0,0,15"
                              ToolTip="{Binding IdTooltip}">
+                        <!-- TextBox style overridden to use the modern style -->
                         <TextBox.Style>
                             <Style TargetType="TextBox">
                                 <Setter Property="Template">

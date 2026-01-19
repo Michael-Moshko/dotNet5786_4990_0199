@@ -7,10 +7,23 @@ using PL.Helpers; //stage7
 
 namespace PL.Order
 {
-    /// <summary>
-    /// Interaction logic for OrderWindow.xaml
-    /// </summary>
-    public partial class OrderWindow : Window
+    /// <summary>
+    /// Order details window (Add / Update).
+    ///
+    /// Modes:
+    /// - Add mode (`orderId==0`): user enters order fields; BL performs validation + geocoding on save.
+    /// - Update mode (`orderId>0`): loads order details from BL; shows additional read-only status/history fields;
+    /// registers an item observer so the UI refreshes if the order is changed elsewhere.
+    ///
+    /// Map:
+    /// - Uses WebView2 to render a small Leaflet map (HTML generated in BL helper `Helpers.Tools.GenerateMapHtml`).
+    /// - WebView2 runtime may be missing; in that case the window remains functional without the map.
+    ///
+    /// Concurrency:
+    /// - BL observers may fire from background threads.
+    /// - Uses Dispatcher + `ObserverMutex` (Stage7) to avoid overlapping refreshes.
+    /// </summary>
+    public partial class OrderWindow : Window
     {
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
@@ -48,6 +61,10 @@ namespace PL.Order
             set { SetValue(CurrentOrderProperty, value); }
         }
 
+        /// <summary>
+        /// Called when the bound `CurrentOrder` changes.
+        /// When the map is available, we regenerate the HTML and update the map.
+        /// </summary>
         private static void OnCurrentOrderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is OrderWindow window && window._isWebViewInitialized)
@@ -146,6 +163,10 @@ namespace PL.Order
             }
         }
 
+        /// <summary>
+        /// Initializes the WebView2 control.
+        /// If the runtime is missing, disables map functionality (the rest of the window still works).
+        /// </summary>
         private async void InitializeWebView()
         {
             try
@@ -172,6 +193,10 @@ namespace PL.Order
             }
         }
 
+        /// <summary>
+        /// Produces and navigates WebView2 to a dynamic HTML document containing a Leaflet map.
+        /// This call may geocode the company address (best-effort) for better centering.
+        /// </summary>
         private async void LoadMap()
         {
             if (!_isWebViewInitialized || CurrentOrder == null)
@@ -217,6 +242,8 @@ namespace PL.Order
 
         /// <summary>
         /// Observer method invoked by BL when order changes
+        ///
+        /// In update mode this keeps the status/history in sync while the simulator runs or other actions occur.
         /// </summary>
         private readonly ObserverMutex _orderObserverMutex = new(); //stage7
  private void OrderObserver()
@@ -248,7 +275,7 @@ namespace PL.Order
  }
 
         /// <summary>
-        /// Unregister observer when window closes
+        /// Detaches order observer when the window closes.
         /// </summary>
         protected override void OnClosed(EventArgs e)
         {
@@ -260,7 +287,10 @@ namespace PL.Order
         }
 
         /// <summary>
-        /// Event handler for Add/Update button - BL handles ALL logic
+        /// Save button:
+        /// - Add => `AddOrderAsync`
+        /// - Update => `UpdateOrderDetailsAsync`
+        /// BL is responsible for validation, geocoding, and persisting to DAL.
         /// </summary>
         private async void btnAddUpdate_Click(object sender, RoutedEventArgs e)
         {
@@ -313,7 +343,8 @@ namespace PL.Order
         }
 
         /// <summary>
-        /// Event handler for Cancel Order button
+        /// Cancels the current order (manager-only; BL enforces rules).
+        /// Only allowed for orders in Open/InTreatment.
         /// </summary>
         private void btnCancelOrder_Click(object sender, RoutedEventArgs e)
         {
@@ -347,7 +378,7 @@ namespace PL.Order
         }
 
         /// <summary>
-        /// Event handler for Back button
+        /// Close the window and return to the caller.
         /// </summary>
         private void btnBack_Click(object sender, RoutedEventArgs e)
         {

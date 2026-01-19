@@ -13,6 +13,18 @@
         Loaded="Window_Loaded"
         Closed="Window_Closed">
 
+    <!--
+        Courier delivery history window.
+
+        Binding:
+        - DataContext is the window itself; code-behind exposes `DeliveriesList` and `CourierName`.
+
+        UI:
+        - Header shows the courier name.
+        - Filter row allows filtering by order type and sorting.
+        - DataGrid shows closed deliveries.
+    -->
+
     <Window.Resources>
         <!-- Modern Button Style -->
         <Style x:Key="ModernButtonStyle" TargetType="Button">

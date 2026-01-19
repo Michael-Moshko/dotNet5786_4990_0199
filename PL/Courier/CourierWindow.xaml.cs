@@ -16,7 +16,22 @@ using PL.Helpers; //stage7
 namespace PL.Courier
 {
     /// <summary>
-    /// Interaction logic for CourierWindow.xaml
+    /// Courier details window.
+    ///
+    /// Modes:
+    /// - Admin mode (`IsCourierMode == false`): manager can add/update courier fields.
+    /// - Courier mode (`IsCourierMode == true`): courier views their own profile and can:
+    /// - open delivery history
+    /// - pick a new order (if none in progress)
+    /// - finish an active delivery with a restricted set of end statuses
+    ///
+    /// Binding strategy:
+    /// - Code-behind driven with DependencyProperties (`CurrentCourier`, `ButtonText`, etc.).
+    /// - Password reveal is implemented by toggling visibility between `PasswordBox` and `TextBox`.
+    ///
+    /// Refresh:
+    /// - In update mode, registers an item observer on the courier id (Stage5).
+    /// - Uses `ObserverMutex` (Stage7) to avoid overlapping refreshes.
     /// </summary>
     public partial class CourierWindow : Window
     {
@@ -222,7 +237,8 @@ namespace PL.Courier
         }
 
         /// <summary>
-        /// Configures the UI elements visibility and behavior based on whether this is Admin or Courier mode
+        /// Configures visibility of courier-operational buttons based on `IsCourierMode`.
+        /// Admins do not see operational buttons, couriers do.
         /// </summary>
         private void ConfigureUIForMode()
         {
@@ -244,8 +260,7 @@ namespace PL.Courier
         }
 
         /// <summary>
-        /// Observer method invoked by BL when the displayed courier is updated elsewhere.
-        /// Refreshes the UI by re-fetching the courier data from BL.
+        /// BL item observer callback: reload courier details from BL and refresh UI.
         /// </summary>
         private void CourierObserver()
         {
@@ -293,8 +308,7 @@ namespace PL.Courier
         }
 
         /// <summary>
-        /// Event handler called when the window is closed.
-        /// Unregisters the observer to prevent memory leaks.
+        /// Detaches BL observer on close to avoid memory leaks.
         /// </summary>
         protected override void OnClosed(EventArgs e)
         {
@@ -308,8 +322,7 @@ namespace PL.Courier
         }
 
         /// <summary>
-        /// Event handler for PasswordBox password changes
-        /// Updates the CurrentCourier.Password property when user types
+        /// Keeps `CurrentCourier.Password` in sync with the masked `PasswordBox`.
         /// </summary>
         private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
         {
@@ -322,7 +335,7 @@ namespace PL.Courier
         }
 
         /// <summary>
-        /// Toggle password visibility between PasswordBox (masked) and TextBox (visible)
+        /// Toggle password visibility (masked/unmasked).
         /// </summary>
         private void BtnTogglePasswordVisibility_Click(object sender, RoutedEventArgs e)
         {
@@ -350,8 +363,10 @@ namespace PL.Courier
         }
 
         /// <summary>
-        /// Event handler for Add/Update button click.
-        /// Performs add or update operation based on ButtonText value.
+        /// Main save action:
+        /// - Add => `s_bl.Courier.AddCourier`
+        /// - Update => `s_bl.Courier.UpdateCourier`
+        /// BL handles validation and persistence.
         /// </summary>
         private void btnAddUpdate_Click(object sender, RoutedEventArgs e)
         {
@@ -496,8 +511,8 @@ namespace PL.Courier
         }
 
         /// <summary>
-        /// Event handler for Finish Delivery button click.
-        /// Completes the current delivery with the selected end status.
+        /// Finishes active delivery for courier (courier mode).
+        /// Uses WO/BO enum for UI and maps to DO.OrderStatus for BL call.
         /// </summary>
         private void btnFinishDelivery_Click(object sender, RoutedEventArgs e)
         {

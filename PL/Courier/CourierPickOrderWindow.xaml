@@ -13,6 +13,18 @@
         Loaded="Window_Loaded"
         Closed="Window_Closed">
 
+    <!--
+        Courier "Pick Order" window.
+
+        Binding:
+        - DataContext is the window itself; code-behind exposes `OpenOrdersList` and `CourierName`.
+
+        UI:
+        - Top header shows the courier name.
+        - Filter row allows filtering by order type and sorting.
+        - DataGrid lists open orders with a per-row "Pick" action button.
+    -->
+
     <Window.Resources>
         <!-- Modern Button Style -->
         <Style x:Key="ModernButtonStyle" TargetType="Button">

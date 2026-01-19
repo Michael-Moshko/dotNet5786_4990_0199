@@ -16,6 +16,16 @@
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
         KeyDown="Window_KeyDown">
 
+    <!--
+    Login window.
+
+    DataContext:
+        - Set to the window itself (code-behind exposes bindable properties like `UserIdText`, `PasswordText`).
+
+    UX:
+        - Password can be toggled between hidden (`PasswordBox`) and visible (`TextBox`) using the eye button.
+    -->
+
     <Window.Resources>
         <!-- Modern Button Style (matching your windows) -->
         <Style x:Key="ModernButtonStyle" TargetType="Button">

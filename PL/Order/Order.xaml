@@ -6,7 +6,16 @@
         xmlns:local="clr-namespace:PL.Order"
         mc:Ignorable="d"
         Title="Order" Height="450" Width="800">
+
+    <!--
+        Legacy/placeholder window.
+
+        The main order UI in this project is implemented in:
+        - `OrderListWindow` (list)
+        - `OrderWindow` (add/update/details)
+    -->
+
     <Grid>
-        
+        <!-- intentionally empty -->
     </Grid>
 </Window>

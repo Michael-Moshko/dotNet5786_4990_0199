@@ -9,7 +9,19 @@ using PL.Helpers; //stage7
 namespace PL.Courier
 {
     /// <summary>
-    /// Interaction logic for CourierHistoryWindow.xaml
+    /// Courier delivery history window.
+    ///
+    /// Purpose:
+    /// - Display the courier's closed deliveries (`BO.ClosedDeliveryInList`) in a DataGrid.
+    /// - Support filtering by order type and sorting by several columns.
+    ///
+    /// Binding:
+    /// - DataContext is the window itself; code-behind exposes `DeliveriesList` and `CourierName`.
+    ///
+    /// Refresh:
+    /// - Initial load on `Window_Loaded`.
+    /// - Subscribes to BL order observer (Stage5) and refreshes automatically.
+    /// - Uses `ObserverMutex` (Stage7) to avoid overlapping refreshes.
     /// </summary>
     public partial class CourierHistoryWindow : Window
     {

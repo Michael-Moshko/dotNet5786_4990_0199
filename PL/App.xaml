@@ -4,33 +4,51 @@
              xmlns:local="clr-namespace:PL"
              StartupUri="LoginWindow.xaml">
     <Application.Resources>
-        <!-- VehicleType Enum Collection for ComboBox binding -->
-        <local:VehicleTypeCollection x:Key="VehicleTypeCollectionKey"/>
+        <!--
+   Global application resources.
 
-        <!-- CourierFilterBy Enum Collection for ComboBox binding -->
-        <local:CouriersCollection x:Key="CouriersCollectionKey"/>
+    Purpose:
+   - Provide shared `ObjectDataProvider`-like collections for Enum ComboBox bindings.
+        - Provide shared converters used across multiple windows.
 
-        <!-- OrderInListSortBy Enum Collection for ComboBox binding -->
-        <local:OrderInListSortByCollection x:Key="OrderInListSortByCollectionKey"/>
+    These are declared once at app scope so all windows can reference them via `{StaticResource ...}`.
+   -->
 
-        <!-- OrderType Enum Collection for ComboBox binding -->
-        <local:OrderTypeCollection x:Key="OrderTypeCollectionKey"/>
+   <!-- VehicleType Enum Collection for ComboBox binding -->
+  <local:VehicleTypeCollection x:Key="VehicleTypeCollectionKey"/>
 
-        <!-- Converters for dynamic UI behavior -->
-        <local:StatusToReadOnlyConverter x:Key="StatusToReadOnlyKey"/>
+    <!-- CourierFilterBy Enum Collection for ComboBox binding -->
+  <local:CouriersCollection x:Key="CouriersCollectionKey"/>
+
+   <!-- Order list sort enum collection for ComboBox binding -->
+    <local:OrderInListSortByCollection x:Key="OrderInListSortByCollectionKey"/>
+
+    <!-- OrderType Enum Collection for ComboBox binding -->
+   <local:OrderTypeCollection x:Key="OrderTypeCollectionKey"/>
+
+   <!--
+    Converters for dynamic UI behavior.
+    Used by data bindings to translate BO status values into UI properties like:
+    - IsEnabled/ReadOnly
+    - Visibility
+   - Foreground/Background
+        - Cursor
+  -->
+  <local:StatusToReadOnlyConverter x:Key="StatusToReadOnlyKey"/>
         <local:StatusToBackgroundConverter x:Key="StatusToBackgroundKey"/>
-        <local:StatusToForegroundConverter x:Key="StatusToForegroundKey"/>
-        <local:StatusToCursorConverter x:Key="StatusToCursorKey"/>
-        <local:StatusToIsEnabledConverter x:Key="StatusToIsEnabledKey"/>
+  <local:StatusToForegroundConverter x:Key="StatusToForegroundKey"/>
+    <local:StatusToCursorConverter x:Key="StatusToCursorKey"/>
+  <local:StatusToIsEnabledConverter x:Key="StatusToIsEnabledKey"/>
 
         <!-- Boolean to Visibility Converter -->
-        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
-        <local:StatusToVisibilityConverter x:Key="StatusToVisibilityKey"/>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+   <local:StatusToVisibilityConverter x:Key="StatusToVisibilityKey"/>
         <local:NullToVisibilityConverter x:Key="NullToVisibilityKey"/>
 
         <!-- Existing order status enum collection -->
-        <local:OrderStatusCollection x:Key="OrderStatusCollectionKey"/>
+   <local:OrderStatusCollection x:Key="OrderStatusCollectionKey"/>
 
-        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+   <!-- Alias used by some windows -->
+   <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
     </Application.Resources>
 </Application>
