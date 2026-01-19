@@ -16,6 +16,8 @@ namespace PL.Order
 
         private int _orderId;
         private int _requesterId;
+
+        // WebView2 is optional (runtime might be missing). This flag prevents calling into it when unavailable.
         private bool _isWebViewInitialized;
 
         // Dependency Property for ButtonText
@@ -50,6 +52,7 @@ namespace PL.Order
         {
             if (d is OrderWindow window && window._isWebViewInitialized)
             {
+                // Refresh the map whenever the order details change.
                 window.LoadMap();
             }
         }
@@ -147,12 +150,14 @@ namespace PL.Order
         {
             try
             {
+                // Ensure WebView2 runtime exists and initialize it.
                 await mapWebView.EnsureCoreWebView2Async(null);
                 _isWebViewInitialized = true;
                 LoadMap();
             }
             catch (FileNotFoundException)
             {
+                // WebView2 runtime isn't installed: map is optional.
                 UiMessages.Warning(
                   "The map component isn't available on this computer (WebView2 Runtime is missing).\n\nYou can continue without the map.",
                   "Map");
@@ -174,11 +179,15 @@ namespace PL.Order
 
             try
             {
+                // Use configured company address; fall back to Jerusalem if missing.
                 var config = s_bl.Admin.GetConfig();
                 string companyAddress = string.IsNullOrWhiteSpace(config.CompanyAddress) ? "Jerusalem, Israel" : config.CompanyAddress;
 
+                // Default company coords (used if company address cannot be geocoded).
                 double companyLat =31.7683;
                 double companyLon =35.2137;
+
+                // Geocode company location (optional; failures fall back to defaults).
                 var companyCoords = await global::Helpers.Tools.GetCoordinatesFromAddressAsync(companyAddress);
                 if (companyCoords.HasValue)
                 {
@@ -186,11 +195,12 @@ namespace PL.Order
                     companyLon = companyCoords.Value.Longitude;
                 }
 
-                // Order location is by lat/lon (fallback to company if missing)
-                double orderLat = CurrentOrder.Latitude != 0 ? CurrentOrder.Latitude : companyLat;
-                double orderLon = CurrentOrder.Longitude != 0 ? CurrentOrder.Longitude : companyLon;
+                // Order location is by lat/lon; if not available yet, fall back to company.
+                double orderLat = CurrentOrder.Latitude !=0 ? CurrentOrder.Latitude : companyLat;
+                double orderLon = CurrentOrder.Longitude !=0 ? CurrentOrder.Longitude : companyLon;
                 string orderAddress = string.IsNullOrWhiteSpace(CurrentOrder.Address) ? "(No order address)" : CurrentOrder.Address;
 
+                // Generate local HTML with Leaflet map (offline rendering in WebView).
                 string html = global::Helpers.Tools.GenerateMapHtml(
                   companyLat, companyLon, companyAddress,
                   orderLat, orderLon, orderAddress);
@@ -212,6 +222,7 @@ namespace PL.Order
  private void OrderObserver()
  {
  #region Stage7 (for multithreading)
+ // Throttle repeated observer callbacks and avoid overlapping refreshes.
  if (_orderObserverMutex.CheckAndSetLoadInProgressOrRestartRequired())
  return;
 
@@ -259,21 +270,17 @@ namespace PL.Order
             {
                 if (ButtonText.Contains("Add"))
                 {
-                    // BL will validate, calculate coordinates from address using API, and save
+                    // BL validates, geocodes address, caches route distances, and stores the order.
                     await s_bl.Order.AddOrderAsync(CurrentOrder, _requesterId);
                     UiMessages.Info("The order was added.", "Order");
+                    Close(); // Close window after successful add
                 }
                 else
                 {
-                    // BL will validate, detect address changes, recalculate coordinates if needed, and update
+                    // BL validates, geocodes if address changed, and updates the order.
                     await s_bl.Order.UpdateOrderDetailsAsync(CurrentOrder, _requesterId);
                     UiMessages.Info("The order was updated.", "Order");
-                }
-
-                // Reload from BL to show updated calculated values in UI
-                if (CurrentOrder.OrderId > 0)
-                {
-                    CurrentOrder = s_bl.Order.GetOrderDetails(CurrentOrder.OrderId, _requesterId);
+                    Close(); // Close window after successful update
                 }
             }
             catch (BO.BlBadAddress ex)
@@ -291,6 +298,11 @@ namespace PL.Order
             catch (BO.BlInvalidEntityException ex)
             {
                 UiMessages.Warning(UiMessages.ToUserMessage(ex), "Check your details");
+            }
+            catch (BO.BlInvalidPerformanceWhileSimulatorRunningException ex)
+            {
+                // BL blocks writes while simulator is running (Stage7).
+                UiMessages.Warning(ex.Message, "Simulator Running");
             }
             catch (Exception ex)
             {
@@ -313,26 +325,24 @@ namespace PL.Order
                 return;
             }
 
-            var result = MessageBox.Show(
+            var confirm = UiMessages.Confirm(
               $"Cancel order #{CurrentOrder.OrderId}?\n\nThis action cannot be undone.",
-              "Cancel order",
-              MessageBoxButton.YesNo,
-              MessageBoxImage.Warning);
+              "Cancel order");
 
-            if (result == MessageBoxResult.Yes)
+            if (!confirm)
+                return;
+
+            try
             {
-                try
-                {
-                    s_bl.Order.CancelOrder(CurrentOrder.OrderId, _requesterId);
-                    UiMessages.Info("The order was cancelled.", "Order");
-                    Close();
-                }
-                catch (Exception ex)
-                {
-                    UiMessages.Error(ex,
-                      "We couldn't cancel the order. Please try again.",
-                      "Order");
-                }
+                s_bl.Order.CancelOrder(CurrentOrder.OrderId, _requesterId);
+                UiMessages.Info("The order was cancelled.", "Order");
+                Close();
+            }
+            catch (Exception ex)
+            {
+                UiMessages.Error(ex,
+                  "We couldn't cancel the order. Please try again.",
+                  "Order");
             }
         }
 

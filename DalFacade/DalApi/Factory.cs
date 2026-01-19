@@ -1,4 +1,12 @@
 ﻿namespace DalApi;
+
+/// <summary>
+/// DAL factory.
+///
+/// Resolves the concrete DAL implementation using `DalConfig` (loaded from `..\xml\dal-config.xml`).
+/// The selected implementation is loaded via reflection and must expose a public static `Instance`
+/// property returning an `IDal` singleton.
+/// </summary>
 public static class Factory
 {
     public static IDal Get

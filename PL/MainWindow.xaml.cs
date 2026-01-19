@@ -25,10 +25,12 @@ namespace PL
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
         private int _managerId;
 
-        // Only one instance of each manager sub-window at a time
+        // Keep only one instance of each manager sub-window open (UX + avoids duplicated observers).
         private CourierListWindow? _courierListWindow;
         private OrderListWindow? _orderListWindow;
 
+        // DependencyProperties are used instead of full MVVM here.
+        // They allow XAML binding without implementing INotifyPropertyChanged.
         public DateTime CurrentSystemTime
         {
             get { return (DateTime)GetValue(CurrentSystemTimeProperty); }
@@ -36,7 +38,11 @@ namespace PL
         }
 
         public static readonly DependencyProperty CurrentSystemTimeProperty =
-            DependencyProperty.Register("CurrentSystemTime", typeof(DateTime), typeof(MainWindow), new PropertyMetadata(DateTime.Now));
+            DependencyProperty.Register(
+                "CurrentSystemTime",
+                typeof(DateTime),
+                typeof(MainWindow),
+                new PropertyMetadata(DateTime.Now));
 
         public BO.Config Configuration
         {
@@ -47,6 +53,10 @@ namespace PL
         public static readonly DependencyProperty ConfigurationProperty =
             DependencyProperty.Register("Configuration", typeof(BO.Config), typeof(MainWindow));
 
+        /// <summary>
+        /// Simulator interval in minutes.
+        /// BL simulator ticks once per second and advances clock by this many minutes per tick.
+        /// </summary>
         public int Interval
         {
             get => (int)GetValue(IntervalProperty);
@@ -56,6 +66,9 @@ namespace PL
         public static readonly DependencyProperty IntervalProperty =
             DependencyProperty.Register(nameof(Interval), typeof(int), typeof(MainWindow), new PropertyMetadata(1));
 
+        /// <summary>
+        /// Bound to UI so buttons/labels can reflect simulator state.
+        /// </summary>
         public bool IsSimulatorRunning
         {
             get => (bool)GetValue(IsSimulatorRunningProperty);
@@ -65,14 +78,27 @@ namespace PL
         public static readonly DependencyProperty IsSimulatorRunningProperty =
             DependencyProperty.Register(nameof(IsSimulatorRunning), typeof(bool), typeof(MainWindow), new PropertyMetadata(false));
 
+        /// <summary>
+        /// Order summary is a fixed-size matrix flattened into an array:
+        ///5(OrderStatus) *3(ScheduleStatus) =15.
+        /// </summary>
+        public int[] OrderSummaryData
+        {
+            get => (int[])GetValue(OrderSummaryDataProperty);
+            set => SetValue(OrderSummaryDataProperty, value);
+        }
+
+        public static readonly DependencyProperty OrderSummaryDataProperty =
+            DependencyProperty.Register(nameof(OrderSummaryData), typeof(int[]), typeof(MainWindow), new PropertyMetadata(new int[15]));
+
         // Default parameterless constructor (existing behavior)
         public MainWindow()
         {
             InitializeComponent();
         }
 
-        // NEW: constructor overload that accepts a requester/manager id.
-        // If an id is provided it will be kept; Window_Loaded only falls back to config when _managerId == 0.
+        // Constructor overload that accepts a requester/manager id.
+        // If an id is provided it will be kept; Window_Loaded only falls back to config when _managerId ==0.
         public MainWindow(int requesterId)
         {
             _managerId = requesterId;
@@ -85,25 +111,25 @@ namespace PL
         /// </summary>
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // Initialize Clock
+            // UI reads clock/config from BL (which wraps DAL Config).
             CurrentSystemTime = s_bl.Admin.GetClock();
-            
-            // Initialize Configuration
             Configuration = s_bl.Admin.GetConfig();
 
-            // Only override _managerId from configuration when no id was supplied to the constructor.
-            if (_managerId == 0)
+            // If the login window passed a manager id, keep it.
+            // Otherwise fall back to the configured ManagerId.
+            if (_managerId ==0)
             {
                 _managerId = Configuration.ManagerId;
             }
-            
-            // Register Clock Observer
-            s_bl.Admin.AddClockObserver(ClockObserver);
-            
-            // Register Configuration Observer
-            s_bl.Admin.AddConfigObserver(ConfigObserver);
 
-            // sensible default for interval textbox
+            // Observers (Stage5): BL pushes notifications, UI refreshes without polling.
+            s_bl.Admin.AddClockObserver(ClockObserver);
+            s_bl.Admin.AddConfigObserver(ConfigObserver);
+            s_bl.Order.AddObserver(OrderSummaryObserver);
+
+            LoadOrderSummary();
+
+            // Defensive: interval should never be <=0.
             if (Interval <=0)
                 Interval =1;
         }
@@ -114,7 +140,8 @@ namespace PL
         /// </summary>
         private void Window_Closed(object sender, EventArgs e)
         {
-            // Stop simulator if still running (as if Stop was pressed)
+            // Stop simulator if still running.
+            // Wrapped in try/catch so close never crashes the UI.
             if (IsSimulatorRunning)
             {
                 try { s_bl.Admin.StopSimulator(); }
@@ -122,16 +149,13 @@ namespace PL
                 IsSimulatorRunning = false;
             }
 
-            // Remove Clock Observer
+            // Remove observers to prevent memory leaks (window may be reopened).
             s_bl.Admin.RemoveClockObserver(ClockObserver);
-            
-            // Remove Configuration Observer
             s_bl.Admin.RemoveConfigObserver(ConfigObserver);
+            s_bl.Order.RemoveObserver(OrderSummaryObserver);
         }
 
-        /// <summary>
-        /// Observer method invoked by BL.ObserverManager whenever the system clock value is updated
-        /// </summary>
+        // ObserverMutex throttles repeated observer callbacks so UI doesn't overload itself.
         private readonly ObserverMutex _clockMutex = new(); //stage7
         private void ClockObserver()
         {
@@ -141,32 +165,28 @@ namespace PL
 
             _ = Dispatcher.BeginInvoke(async () =>
             {
-                // Update UI on the correct thread (required for background thread updates)
+                // BL observers may fire on background threads; Dispatcher marshals back to UI thread.
                 CurrentSystemTime = s_bl.Admin.GetClock();
 
                 if (await _clockMutex.UnsetLoadInProgressAndCheckRestartRequested())
                     ClockObserver();
             });
-            #endregion Stage7 (for multithreading)
+            #endregion Stage7
         }
 
-        /// <summary>
-        /// Observer method invoked by BL.ObserverManager whenever configuration variables are updated
-        /// </summary>
         private readonly ObserverMutex _configMutex = new(); //stage7
         private void ConfigObserver()
         {
-            #region Stage7 (for multithreading)
+            #region Stage7
             if (_configMutex.CheckAndSetLoadInProgressOrRestartRequired())
                 return;
 
             _ = Dispatcher.BeginInvoke(async () =>
             {
-                // Update UI on the correct thread
                 Configuration = s_bl.Admin.GetConfig();
 
-                // Only update _managerId from configuration if no explicit requester id was provided
-                if (_managerId == 0)
+                // Only update manager id from config if no explicit requester id was provided.
+                if (_managerId ==0)
                 {
                     _managerId = Configuration.ManagerId;
                 }
@@ -174,7 +194,38 @@ namespace PL
                 if (await _configMutex.UnsetLoadInProgressAndCheckRestartRequested())
                     ConfigObserver();
             });
-            #endregion Stage7 (for multithreading)
+            #endregion Stage7
+        }
+
+        private readonly ObserverMutex _orderSummaryMutex = new(); //stage7
+        private void OrderSummaryObserver()
+        {
+            #region Stage7
+            if (_orderSummaryMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            _ = Dispatcher.BeginInvoke(async () =>
+            {
+                LoadOrderSummary();
+
+                if (await _orderSummaryMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    OrderSummaryObserver();
+            });
+            #endregion Stage7
+        }
+
+        private void LoadOrderSummary()
+        {
+            try
+            {
+                // Summary is computed in BL from DAL data.
+                OrderSummaryData = s_bl.Order.GetOrderSummary(_managerId);
+            }
+            catch
+            {
+                // Keep UI stable even if summary calculation fails.
+                OrderSummaryData = new int[15];
+            }
         }
 
         /// <summary>
@@ -184,6 +235,7 @@ namespace PL
         /// </summary>
         private void BtnOpenListDisplay_Click(object sender, RoutedEventArgs e)
         {
+            // Ensure only one Couriers window is open.
             if (_courierListWindow is not null)
             {
                 UiMessages.Info(
@@ -206,6 +258,7 @@ namespace PL
         /// </summary>
         private void BtnHandleOrders_Click(object sender, RoutedEventArgs e)
         {
+            // Ensure only one Orders window is open.
             if (_orderListWindow is not null)
             {
                 UiMessages.Info(
@@ -223,6 +276,7 @@ namespace PL
 
         private static void BringToFront(Window window)
         {
+            // UX helper: restore minimized window and bring it to foreground.
             if (window.WindowState == WindowState.Minimized)
                 window.WindowState = WindowState.Normal;
 
@@ -234,6 +288,7 @@ namespace PL
 
         private void BtnAdvanceMinute_Click(object sender, RoutedEventArgs e)
         {
+            // Advance the system clock (DAL clock) by one minute.
             s_bl.Admin.ForwardClock(BO.TimeUnit.MINUTE);
         }
 
@@ -254,6 +309,7 @@ namespace PL
 
         private void BtnUpdateConfiguration_Click(object sender, RoutedEventArgs e)
         {
+            // Persist config edits to BL/DAL.
             s_bl.Admin.SetConfig(Configuration);
         }
 
@@ -264,13 +320,11 @@ namespace PL
         private void BtnInitializeDatabase_Click(object sender, RoutedEventArgs e)
         {
             // User Confirmation
-            MessageBoxResult result = MessageBox.Show(
+            var confirm = UiMessages.Confirm(
                 "This will create sample data for the system.\n\nDo you want to continue?",
-                "Initialize database",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
+                "Initialize database");
 
-            if (result != MessageBoxResult.Yes)
+            if (!confirm)
                 return;
 
             try
@@ -299,13 +353,11 @@ namespace PL
         private void BtnResetDatabase_Click(object sender, RoutedEventArgs e)
         {
             // User Confirmation
-            MessageBoxResult result = MessageBox.Show(
+            var confirm = UiMessages.Confirm(
                 "This will delete all current data.\n\nDo you want to continue?",
-                "Reset database",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
+                "Reset database");
 
-            if (result != MessageBoxResult.Yes)
+            if (!confirm)
                 return;
 
             try
@@ -331,6 +383,7 @@ namespace PL
         {
             try
             {
+                // Reset clock to DateTime.Now (in DAL) and notify observers.
                 s_bl.Admin.ResetClock();
             }
             catch (Exception ex)
@@ -345,25 +398,61 @@ namespace PL
             {
                 if (!IsSimulatorRunning)
                 {
-                    // Start
+                    // Start simulator: advances clock in the background.
                     s_bl.Admin.StartSimulator(Interval);
                     IsSimulatorRunning = true;
                 }
                 else
                 {
-                    // Stop
+                    // Stop simulator.
                     s_bl.Admin.StopSimulator();
                     IsSimulatorRunning = false;
                 }
             }
             catch (BO.BlInvalidPerformanceWhileSimulatorRunningException ex)
             {
+                // BL rejects certain operations while simulator is running.
                 UiMessages.Warning(ex.Message, "Simulator");
             }
             catch (Exception ex)
             {
                 UiMessages.Error(ex, "We couldn't change simulator state.", "Simulator");
             }
+        }
+
+        private void BtnOrderSummary_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button btn)
+                return;
+
+            if (btn.Tag is not string tag)
+                return;
+
+            var parts = tag.Split(',');
+            if (parts.Length !=2)
+                return;
+
+            if (!int.TryParse(parts[0], out int orderStatusIndex) ||
+                !int.TryParse(parts[1], out int scheduleStatusIndex))
+                return;
+
+            var orderStatus = (BO.OrderStatus)orderStatusIndex;
+            var scheduleStatus = (BO.ScheduleStatus)scheduleStatusIndex;
+
+            // Open orders handler and apply filter
+            if (_orderListWindow is null)
+            {
+                _orderListWindow = new OrderListWindow(_managerId);
+                _orderListWindow.Closed += (_, _) => _orderListWindow = null;
+                _orderListWindow.Show();
+            }
+            else
+            {
+                BringToFront(_orderListWindow);
+            }
+
+            // Apply filter (no new window required)
+            _orderListWindow.ApplySummaryFilters(orderStatus, scheduleStatus);
         }
     }
 }

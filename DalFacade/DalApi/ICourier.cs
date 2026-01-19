@@ -1,3 +1,8 @@
 ﻿namespace DalApi;
 using DO;
-public interface ICourier : ICrud<Courier> {}
+
+/// <summary>
+/// DAL repository for `DO.Courier` entities.
+/// Inherits standard CRUD operations from `ICrud{T}`.
+/// </summary>
+public interface ICourier : ICrud<Courier> { }

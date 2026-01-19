@@ -14,14 +14,17 @@ namespace PL.Courier
     /// </summary>
     public partial class CourierPickOrderWindow : Window
     {
-        // Static BL instance
+        // Static BL instance (shared per window type).
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
-        // Private field to store current courier
+        // Courier whose context we are operating under (used for distance/range rules).
         private readonly BO.Courier _currentCourier;
+
+        // Requester id controls permission checks in BL.
+        // In courier self-mode, it equals courier id.
         private int _requesterId;
 
-        // Dependency Property for OpenOrdersList
+        // DependencyProperty used for binding the results list.
         public static readonly DependencyProperty OpenOrdersListProperty =
             DependencyProperty.Register(
                 nameof(OpenOrdersList),
@@ -35,7 +38,7 @@ namespace PL.Courier
             set { SetValue(OpenOrdersListProperty, value); }
         }
 
-        // Dependency Property for Courier Name
+        // DependencyProperty used for displaying the current courier name in the UI.
         public static readonly DependencyProperty CourierNameProperty =
             DependencyProperty.Register(
                 nameof(CourierName),
@@ -49,7 +52,8 @@ namespace PL.Courier
             set { SetValue(CourierNameProperty, value); }
         }
 
-        private readonly ObserverMutex _orderListMutex = new(); //stage7
+        // Stage7: used to avoid overlapping refreshes when BL fires rapid observer callbacks.
+        private readonly ObserverMutex _orderListMutex = new();
 
         /// <summary>
         /// Constructor for CourierPickOrderWindow
@@ -63,7 +67,7 @@ namespace PL.Courier
 
             InitializeComponent();
 
-            // Set courier name for display
+            // Shown in window header for better UX.
             CourierName = _currentCourier.Name ?? $"Courier #{_currentCourier.Id}";
         }
 
@@ -74,9 +78,10 @@ namespace PL.Courier
         {
             try
             {
+                // Initial load.
                 await RefreshListAsync();
 
-                // Register observer for automatic updates when orders change
+                // Subscribe to order-list changes so the window stays updated.
                 s_bl.Order.AddObserver(OrderListObserver);
             }
             catch (Exception ex)
@@ -94,7 +99,7 @@ namespace PL.Courier
         /// </summary>
         private void Window_Closed(object sender, EventArgs e)
         {
-            // Unregister observer to prevent memory leaks
+            // Always unsubscribe observers on close to avoid memory leaks.
             s_bl.Order.RemoveObserver(OrderListObserver);
         }
 
@@ -104,6 +109,7 @@ namespace PL.Courier
         private void OrderListObserver()
         {
             #region Stage7 (for multithreading)
+            // Avoid overlapping refreshes; if another event comes while refreshing, rerun once.
             if (_orderListMutex.CheckAndSetLoadInProgressOrRestartRequired())
                 return;
 
@@ -130,7 +136,8 @@ namespace PL.Courier
                 BO.OrderType? filterByType = GetSelectedOrderType();
                 BO.OpenOrderInListSortBy? sortBy = GetSelectedSortBy();
 
-                // currently BL API is sync for this query (no network call). Run it on background thread to keep UI responsive.
+                // BL call is synchronous but can be heavy (LINQ + DAL reads).
+                // Run on the thread pool to keep UI responsive.
                 var list = await Task.Run(() => s_bl.Order.GetOpenOrdersForCourierSelection(
                     requesterId: _requesterId,
                     courierId: _currentCourier.Id,
@@ -261,18 +268,16 @@ namespace PL.Courier
                     ? order.ActualTimeEstimate.Value.ToString(@"hh\:mm")
                     : "Not available";
 
-                var result = MessageBox.Show(
+                var confirm = UiMessages.Confirm(
                     $"Do you want to take this order?\n\n" +
                     $"Order: {order.OrderId}\n" +
                     $"Type: {order.OrderType}\n" +
                     $"Address: {order.DeliveryAddress}\n" +
                     $"Distance: {distanceText}\n" +
                     $"Estimated travel time: {etaText}",
-                    "Confirm order",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question);
+                    "Confirm order");
 
-                if (result != MessageBoxResult.Yes)
+                if (!confirm)
                     return;
 
                 s_bl.Order.ChooseOrderForTreatment(

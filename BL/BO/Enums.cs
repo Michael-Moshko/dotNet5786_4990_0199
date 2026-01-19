@@ -116,72 +116,111 @@ public enum ScheduleStatus
     /// </summary>
     Late
 }
-public enum TimeUnit { MINUTE, HOUR, DAY, MONTH, YEAR }
 
+public enum TimeUnit
+{
+ /// <summary>Advance clock by one minute.</summary>
+ MINUTE,
+ /// <summary>Advance clock by one hour.</summary>
+ HOUR,
+ /// <summary>Advance clock by one day.</summary>
+ DAY,
+ /// <summary>Advance clock by one month.</summary>
+ MONTH,
+ /// <summary>Advance clock by one year.</summary>
+ YEAR
+}
+
+/// <summary>
+/// Filter keys supported by the order list screen.
+/// Each key expects a different `filterValue` type in `GetOrdersList`.
+/// </summary>
 public enum OrderInListFilterBy
 {
-    OrderId,
-    DeliveryId,
-    OrderType,
-    OrderStatus,
-    ScheduleStatus,   
+ OrderId,
+ DeliveryId,
+ OrderType,
+ OrderStatus,
+ ScheduleStatus,
 }
+
+/// <summary>
+/// Sort keys supported by the order list screen.
+/// </summary>
 public enum OrderInListSortBy
 {
-    OrderId,
-    DeliveryId,
-    OrderType,
-    AirDistance,
-    OrderStatus,
-    ScheduleStatus,
-    TimeLeft,
+ OrderId,
+ DeliveryId,
+ OrderType,
+ AirDistance,
+ OrderStatus,
+ ScheduleStatus,
+ TimeLeft,
 }
 
+/// <summary>
+/// Sort keys supported by courier list screen.
+/// </summary>
 public enum CourierInListSortBy
-{ 
-    CourierId,
-    CourierName,
-    VehicleType,
-    IsActive,
-    TotalOrdersDeliveredInTime,
-    TotalOrdersDeliveredLate,
-    IdOfOrderInDelivery
+{
+ CourierId,
+ CourierName,
+ VehicleType,
+ IsActive,
+ TotalOrdersDeliveredInTime,
+ TotalOrdersDeliveredLate,
+ IdOfOrderInDelivery
 }
+
+/// <summary>
+/// Sort keys for closed deliveries (courier history) screen.
+/// </summary>
 public enum ClosedDeliveryInListSortBy
 {
-    DeliveryId,
-    OrderId,
-    OrderType,
-    CourierType,
-    DeliveryDistanceByCourier,
-    DeliveryTotalTime,
-    OrderEndStatus
+ DeliveryId,
+ OrderId,
+ OrderType,
+ CourierType,
+ DeliveryDistanceByCourier,
+ DeliveryTotalTime,
+ OrderEndStatus
 }
+
+/// <summary>
+/// Sort keys for open orders selection screen (courier pick order).
+/// </summary>
 public enum OpenOrderInListSortBy
 {
-    CourierId,
-    OrderId,
-    OrderType,
-    ActualDistance,
-    AirDistance,
-    IsBreakable,
-    ScheduleStatusNow,
-    ActualTimeEstimate
+ CourierId,
+ OrderId,
+ OrderType,
+ ActualDistance,
+ AirDistance,
+ IsBreakable,
+ ScheduleStatusNow,
+ ActualTimeEstimate
 }
 
+/// <summary>
+/// Courier-facing lifecycle state of an order.
+/// (This is a simplified status used in courier view models.)
+/// </summary>
 public enum HowTheOrderIsDone
 {
-    Opened,
-    InProgress,
-    Delivered,
-    RefusedToTake,
-    Cancelled
+ Opened,
+ InProgress,
+ Delivered,
+ RefusedToTake,
+ Cancelled
 }
 
+/// <summary>
+/// Filters used by courier list to show all/active/inactive.
+/// </summary>
 public enum CourierFilterBy
 {
-    AllCouriers,
-    ActiveCouriers,
-    InactiveCouriers
+ AllCouriers,
+ ActiveCouriers,
+ InactiveCouriers
 }
 

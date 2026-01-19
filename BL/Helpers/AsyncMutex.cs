@@ -1,5 +1,16 @@
 ﻿namespace Helpers;
 
+/// <summary>
+/// Minimal non-blocking mutex used to prevent overlapping async/background operations.
+///
+/// Pattern:
+/// - Caller checks `CheckAndSetInProgress()`.
+/// - If it returns true => another execution is already running; caller should exit early.
+/// - Otherwise caller runs the work and MUST call `UnsetInProgress()` in a finally block.
+///
+/// Implementation detail:
+/// Uses `Interlocked` with an int flag (0/1) for atomic state transitions.
+/// </summary>
 internal class AsyncMutex
 {
     // Interlocked works with int, not bool. 

@@ -2,29 +2,46 @@
 using Helpers;
 using BO;
 
+/// <summary>
+/// BL facade implementation for administrative operations.
+///
+/// This class is the concrete implementation of `BlApi.IAdmin`.
+/// It delegates all state-changing operations to `AdminManager` so that:
+/// - simulator rules are enforced (Stage7)
+/// - observers are notified (Stage5)
+/// - DAL clock/config are used consistently
+/// </summary>
 internal class AdminImplementation : IAdmin
 {
     private readonly static DalApi.IDal s_dal = DalApi.Factory.Get;
 
     public void ResetDB()
     {
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        // Block writes while simulator is running (Stage7).
+        AdminManager.ThrowOnSimulatorIsRunning();
+
         // Must go through AdminManager so observers (clock/config) are notified.
         AdminManager.ResetDB();
     }
 
     public void InitializeDB()
     {
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        AdminManager.ThrowOnSimulatorIsRunning();
+
         // Must go through AdminManager so observers (clock/config) are notified.
         AdminManager.InitializeDB();
     }
 
+    /// <summary>
+    /// Returns the current application clock (DAL clock; may be simulated).
+    /// </summary>
     public DateTime GetClock() => AdminManager.Now;
 
     public void ForwardClock(TimeUnit unit)
     {
+        // Clock changes affect many derived UI values, so we route through AdminManager.UpdateClock.
         AdminManager.ThrowOnSimulatorIsRunning();
+
         DateTime newClock = unit switch
         {
             TimeUnit.MINUTE => s_dal.Config.Clock.AddMinutes(1),
@@ -40,7 +57,8 @@ internal class AdminImplementation : IAdmin
 
     public void ResetClock()
     {
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        AdminManager.ThrowOnSimulatorIsRunning();
+
         // Set clock to current real time and notify all clock observers.
         AdminManager.UpdateClock(DateTime.Now);
     }
@@ -49,11 +67,12 @@ internal class AdminImplementation : IAdmin
 
     public void SetConfig(BO.Config configuration)
     {
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        AdminManager.ThrowOnSimulatorIsRunning();
         AdminManager.SetConfig(configuration);
     }
 
-    #region Stage5
+    #region Stage5 Observers
+    // Expose AdminManager events through public BL API.
     public void AddClockObserver(Action clockObserver) =>
     AdminManager.ClockUpdatedObservers += clockObserver;
     public void RemoveClockObserver(Action clockObserver) =>
@@ -62,16 +81,18 @@ internal class AdminImplementation : IAdmin
     AdminManager.ConfigUpdatedObservers += configObserver;
     public void RemoveConfigObserver(Action configObserver) =>
     AdminManager.ConfigUpdatedObservers -= configObserver;
-    #endregion Stage5
-    public void StartSimulator(int interval)  //stage 7
+    #endregion
+
+    public void StartSimulator(int interval)
     {
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
-        AdminManager.Start(interval); //stage 7
+        // Simulator start is a state change => block if already running.
+        AdminManager.ThrowOnSimulatorIsRunning();
+        AdminManager.Start(interval);
     }
 
-    public void StopSimulator()  //stage 7
+    public void StopSimulator()
     {
-        AdminManager.Stop(); //stage 7
+        // Stop is allowed while running; AdminManager handles thread interruption.
+        AdminManager.Stop();
     }
-
 }

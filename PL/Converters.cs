@@ -172,7 +172,7 @@ public class BoolToStartStopTextConverter : IValueConverter
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         var running = value is bool b && b;
-        return running ? "? Stop Simulator" : "? Start Simulator";
+        return running ? "Stop Simulator" : "Start Simulator";
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

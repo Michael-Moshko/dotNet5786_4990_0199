@@ -20,10 +20,10 @@ namespace PL.Courier
     /// </summary>
     public partial class CourierWindow : Window
     {
-        // Static BL instance (following MainWindow pattern)
+        // Static BL instance (shared per window type).
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
-        // Dependency Property for ButtonText
+        // DP used for binding the main action button caption.
         public static readonly DependencyProperty ButtonTextProperty =
             DependencyProperty.Register(
                 nameof(ButtonText),
@@ -37,7 +37,7 @@ namespace PL.Courier
             set { SetValue(ButtonTextProperty, value); }
         }
 
-        // Dependency Property for CurrentCourier
+        // DP used for binding the courier details form.
         public static readonly DependencyProperty CurrentCourierProperty =
             DependencyProperty.Register(
                 nameof(CurrentCourier),
@@ -51,7 +51,7 @@ namespace PL.Courier
             set { SetValue(CurrentCourierProperty, value); }
         }
 
-        // Dependency Property for ID Tooltip
+        // Tooltip for the ID field (changes between Add/Update mode).
         public static readonly DependencyProperty IdTooltipProperty =
             DependencyProperty.Register(
                 nameof(IdTooltip),
@@ -65,7 +65,7 @@ namespace PL.Courier
             set { SetValue(IdTooltipProperty, value); }
         }
 
-        // Dependency Properties for Password Visibility Toggle
+        // Password reveal is implemented by toggling between PasswordBox and TextBox.
         public static readonly DependencyProperty PasswordBoxVisibilityProperty =
             DependencyProperty.Register(
                 nameof(PasswordBoxVisibility),
@@ -92,7 +92,9 @@ namespace PL.Courier
             set { SetValue(PasswordTextBoxVisibilityProperty, value); }
         }
 
-        // ✅ Dependency Property for Courier Mode flag
+        // Flag that controls UI behavior:
+        // - Courier mode: can pick/finish deliveries
+        // - Admin mode: can edit administrative fields
         public static readonly DependencyProperty IsCourierModeProperty =
             DependencyProperty.Register(
                 nameof(IsCourierMode),
@@ -107,10 +109,18 @@ namespace PL.Courier
         }
 
         private int _courierId;
-        private int _requesterId; // The user performing the operation (from session/login)
-        private bool _isPasswordVisible = false;
-        private readonly ObserverMutex _courierObserverMutex = new(); //stage7
 
+        // Requester/session id used by BL for permissions:
+        // - Manager can manage any courier
+        // - Courier can manage only themselves
+        private int _requesterId;
+
+        private bool _isPasswordVisible = false;
+
+        // Stage7: throttle observer-driven refreshes.
+        private readonly ObserverMutex _courierObserverMutex = new();
+
+        // Courier is not allowed to finish delivery with Cancelled (manager-only).
         private static readonly BO.DeliveryEndStatus[] s_allowedCourierEndStatuses = new[]
         {
             BO.DeliveryEndStatus.Delivered,
@@ -119,7 +129,7 @@ namespace PL.Courier
             BO.DeliveryEndStatus.DeliveryFailed,
         };
 
-        public CourierWindow() : this(316586785, 316586785, true) // ✅ Default: Courier Mode with Sarah Levi
+        public CourierWindow() : this(316586785,316586785,true) // default demo courier
         {
         }
 
@@ -129,41 +139,40 @@ namespace PL.Courier
         /// <param name="id">Courier ID (0 for Add mode, non-zero for Update mode)</param>
         /// <param name="requesterId">ID of the user making the request (0 = auto-determine)</param>
         /// <param name="isCourierMode">True if courier is accessing their own profile, False if admin is managing</param>
-        public CourierWindow(int id = 0, int requesterId = 0, bool isCourierMode = false)
+        public CourierWindow(int id =0, int requesterId =0, bool isCourierMode = false)
         {
             _courierId = id;
 
-            // ✅ Auto-determine requesterId: if Update mode and no requesterId provided, use courier's own ID
-            _requesterId = (id != 0 && requesterId == 0) ? id : requesterId;
+            // Auto-determine requester id: if opening self in update mode and requesterId not provided, default to courier id.
+            _requesterId = (id !=0 && requesterId ==0) ? id : requesterId;
 
-            // ✅ Set courier mode flag
             IsCourierMode = isCourierMode;
 
             InitializeComponent();
 
-            // ✅ Configure UI visibility based on mode
+            // Toggle visibility of courier-only buttons based on mode.
             ConfigureUIForMode();
 
             if (IsCourierMode)
             {
-                // Populate finish-delivery possible outcomes (courier cannot cancel)
+                // Populate finish delivery outcomes (no Cancelled).
                 if (cmbDeliveryStatus != null)
                 {
                     cmbDeliveryStatus.ItemsSource = s_allowedCourierEndStatuses;
-                    cmbDeliveryStatus.SelectedIndex = 0;
+                    cmbDeliveryStatus.SelectedIndex =0;
                 }
             }
 
-            // Set ButtonText and tooltip based on mode
-            if (id == 0)
+            if (id ==0)
             {
                 // Add Mode
                 ButtonText = "✓ Add Courier";
                 IdTooltip = "Enter a unique ID for the courier";
 
+                // Create minimal object for binding. BL performs validation on save.
                 CurrentCourier = new BO.Courier
                 {
-                    Id = 0,
+                    Id =0,
                     IsActive = true,
                     StartWorkTime = s_bl.Admin.GetClock(),
                     VehicleType = BO.VehicleType.Bike
@@ -175,9 +184,9 @@ namespace PL.Courier
                 ButtonText = "✓ Update Courier";
                 IdTooltip = "ID cannot be changed";
 
-                // Update Mode - Get courier from BL
                 try
                 {
+                    // BL returns BO.Courier with decoded password for UI editing.
                     CurrentCourier = s_bl.Courier.RequestCourier(_requesterId, id);
                     if (CurrentCourier == null)
                     {
@@ -188,9 +197,11 @@ namespace PL.Courier
                         return;
                     }
 
+                    // Sync password fields for reveal/hide toggle.
                     passwordBox.Password = CurrentCourier.Password ?? string.Empty;
                     passwordTextBox.Text = CurrentCourier.Password ?? string.Empty;
 
+                    // Subscribe to item observer so this window refreshes when courier changes.
                     s_bl.Courier.AddObserver(CurrentCourier.Id, CourierObserver);
                 }
                 catch (BO.BlDoesNotExistException ex)
@@ -514,16 +525,14 @@ namespace PL.Courier
                 return;
             }
 
-            var result = MessageBox.Show(
+            var result = UiMessages.Confirm(
                 $"Finish this delivery as '{selectedStatus}'?\n\n" +
                 $"Order: {CurrentCourier.CourierOrderInProgress.OrderId}\n" +
                 $"Delivery: {CurrentCourier.CourierOrderInProgress.DeliveryId}\n" +
                 $"Address: {CurrentCourier.CourierOrderInProgress.OrderAddress}",
-                "Finish delivery",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
+                "Finish delivery");
 
-            if (result != MessageBoxResult.Yes)
+            if (!result)
                 return;
 
             try

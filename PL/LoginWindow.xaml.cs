@@ -54,6 +54,26 @@ namespace PL
             InitializeComponent();
         }
 
+        private void Window_KeyDown(object sender, KeyEventArgs e)
+        {
+            // Global Enter handler for the entire window
+            if (e.Key == Key.Enter)
+            {
+                BtnConnect_Click(sender, e);
+                e.Handled = true;
+            }
+        }
+
+        private void Input_KeyDown(object sender, KeyEventArgs e)
+        {
+            // Enter key in input fields triggers login
+            if (e.Key == Key.Enter)
+            {
+                BtnConnect_Click(sender, e);
+                e.Handled = true;
+            }
+        }
+
         private void UserId_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             // Only digits for ID

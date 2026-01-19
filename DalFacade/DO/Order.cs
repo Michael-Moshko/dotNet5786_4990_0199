@@ -1,21 +1,27 @@
 ﻿namespace DO
 {
     /// <summary>
-    /// Represents an order in the system with its associated details.
+    /// Order entity stored in DAL.
+    ///
+    /// Notes:
+    /// - `Id` is typically assigned by the DAL implementation (use 0 when creating new orders).
+    /// - `Latitude`/`Longitude` are persisted coordinates for the delivery address.
+    /// - `WalkDistanceKm`/`DriveDistanceKm` are optional cached route distances (computed by BL on Add/Update)
+    /// so later list/details computations can remain offline.
     /// </summary>
-    /// <param name="Id">The unique identifier for the order.</param>
-    /// <param name="OrderTime">The date and time when the order was placed.</param>
-    /// <param name="Latitude">The geographical latitude of the delivery location.</param>
-    /// <param name="Longitude">The geographical longitude of the delivery location.</param>
-    /// <param name="Address">The delivery address for the order.</param>
-    /// <param name="Description">Optional description or additional notes for the order.</param>
-    /// <param name="OrderType">The type of the order.</param>
-    /// <param name="CustomerPhone">The contact phone number of the customer.</param>
-    /// <param name="CustomerName">The name of the customer placing the order.</param>
-    /// <param name="IsBreakable">Indicates whether the order contains breakable items.</param>
-    /// <param name="Weight">The weight of the order.</param>
-    /// <param name="WalkDistanceKm">Cached walking route distance (km) from company to delivery address; nullable if not computed.</param>
-    /// <param name="DriveDistanceKm">Cached driving route distance (km) from company to delivery address; nullable if not computed.</param>
+    /// <param name="Id">Unique identifier for the order. Use 0 for DAL auto-generation on create.</param>
+    /// <param name="OrderTime">Timestamp when the order was placed.</param>
+    /// <param name="Latitude">Latitude of the order delivery address.</param>
+    /// <param name="Longitude">Longitude of the order delivery address.</param>
+    /// <param name="Address">Delivery address (free text).</param>
+    /// <param name="Description">Optional description/notes (documentation/instructions).</param>
+    /// <param name="OrderType">Product category for the order.</param>
+    /// <param name="CustomerPhone">Customer contact phone number.</param>
+    /// <param name="CustomerName">Customer display name.</param>
+    /// <param name="IsBreakable">Whether the order contains fragile items.</param>
+    /// <param name="Weight">Order weight (kg).</param>
+    /// <param name="WalkDistanceKm">Cached walking route distance (km); null if unknown.</param>
+    /// <param name="DriveDistanceKm">Cached driving route distance (km); null if unknown.</param>
     public record Order
     (
         int Id,
@@ -33,7 +39,11 @@
         double? DriveDistanceKm
     )
     {
+        /// <summary>
+        /// Parameterless ctor for serializers.
+        /// Initializes with placeholder values.
+        /// </summary>
         public Order() : this(0, DateTime.Now, 0.0, 0.0, "", null, OrderType.Pots, "", "", false, 0.0, null, null)
-        {}
+        { }
     }
 }

@@ -1,33 +1,50 @@
 ﻿using DalApi;
 namespace Helpers;
 
+/// <summary>
+/// Internal BL manager for courier-related business logic.
+///
+/// Responsibilities:
+/// - Authentication for courier/manager logins (supports legacy plain-text and new RSA-encrypted passwords)
+/// - Building BO view models (`CourierInList`, detailed `Courier`, `OrderInProgress`)
+/// - Validation + DAL mapping for add/update/delete courier operations
+/// - Periodic maintenance (auto-deactivate inactive couriers)
+/// - Simulator routine (Stage7) that randomly assigns/completes deliveries
+///
+/// Concurrency:
+/// - Uses `AdminManager.BlMutex` to serialize DAL access while simulator is running.
+/// - Uses lightweight `AsyncMutex` flags to avoid running periodic/simulation routines concurrently.
+/// </summary>
 internal static class CourierManager
 {
-    internal static ObserverManager Observers = new(); //stage5 
+    internal static ObserverManager Observers = new(); //stage5
     private static IDal s_dal = Factory.Get; //stage4
 
-    private static readonly AsyncMutex s_periodicMutex = new(); //stage7
-    private static readonly Random s_rand = new(); //stage7
-    private static readonly AsyncMutex s_simulationMutex = new(); //stage7
+    // Stage7: lightweight mutexes to avoid overlapping periodic/simulation work.
+    private static readonly AsyncMutex s_periodicMutex = new();
+    private static readonly Random s_rand = new();
+    private static readonly AsyncMutex s_simulationMutex = new();
 
+    /// <summary>
+    /// Authentication entry point used by PL login.
+    /// Returns logical user type string ("Courier"/"Manager") on success.
+    /// </summary>
     internal static string GetUserType(int userId, string? userPassword)
     {
-        // Validate input
+        // BL supports both old plain-text passwords and new RSA-encrypted(Base64) passwords.
         if (string.IsNullOrEmpty(userPassword))
             throw new BO.BlInvalidValueException("Password is required");
 
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7: prevent clashes with simulator and other writes
         {
-            // Get all couriers from DAL
+            // Read all couriers once and query in-memory (DAL List/XML implementations).
             var allCouriers = s_dal.Courier.ReadAll();
 
-            // Check if the user is a courier
+            //1) Courier login: match ID in courier list.
             var courier = allCouriers.FirstOrDefault(c => c.Id == userId);
-
             if (courier != null)
             {
-                // Decode the stored password and compare
-                // Decode stored password (supports both RSA-encrypted Base64 and plain text)
+                // Decode stored password and compare to the typed one.
                 var decodedPassword = DecodePassword(courier.Password);
                 if (decodedPassword != userPassword)
                     throw new BO.BlInvalidValueException("Invalid credentials");
@@ -35,10 +52,9 @@ internal static class CourierManager
                 return "Courier";
             }
 
-            // Check if the user is a manager
+            //2) Manager login: compare against Config manager credentials.
             if (s_dal.Config.ManagerId == userId)
             {
-                // Decode the stored manager password and compare
                 var decodedManagerPassword = DecodePassword(s_dal.Config.ManagerPassword);
                 if (decodedManagerPassword != userPassword)
                     throw new BO.BlInvalidValueException("Invalid credentials");
@@ -46,44 +62,50 @@ internal static class CourierManager
                 return "Manager";
             }
 
-            // Default case - not found
+            // Not a courier and not the manager.
             throw new BO.BlDoesNotExistException("User not found or invalid credentials");
         }
     }
 
+    /// <summary>
+    /// Returns count of delivered-on-time vs delivered-late for a courier.
+    /// Used to populate performance columns in courier list/details screens.
+    /// </summary>
     internal static (int onTime, int late) GetDeliveryStats(int courierId)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
+            // Stats are derived from historical deliveries (read-only computed values).
             var allDeliveries = s_dal.Delivery.ReadAll();
             var maxSupplyRange = s_dal.Config.MaxSupplyRange;
 
+            // Only Delivered deliveries count to performance stats.
             var courierDeliveries = allDeliveries
-                .Where(d => d.CourierId == courierId &&
-                           d.Status == DO.OrderStatus.Delivered);
+                .Where(d => d.CourierId == courierId && d.Status == DO.OrderStatus.Delivered);
 
-            int deliveredOnTime = 0;
-            int deliveredLate = 0;
+            int deliveredOnTime =0;
+            int deliveredLate =0;
 
+            // NOTE: foreach used here because we accumulate two counters (could be LINQ too).
             foreach (var delivery in courierDeliveries)
             {
                 var duration = Tools.GetDeliveryDuration(delivery);
-
                 if (duration <= maxSupplyRange)
-                {
                     deliveredOnTime++;
-                }
                 else
-                {
                     deliveredLate++;
-                }
             }
+
             return (deliveredOnTime, deliveredLate);
         }
     }
+
+    /// <summary>
+    /// Projects a DAL courier into a list-row BO model (`CourierInList`).
+    /// </summary>
     internal static BO.CourierInList CreateCourierInList(DO.Courier courier)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
             var (onTime, late) = GetDeliveryStats(courier.Id);
 
@@ -96,6 +118,8 @@ internal static class CourierManager
                 StartWorkTime = courier.StartWorkTime,
                 TotalOrdersDeliveredInTime = onTime,
                 TotalOrdersDeliveredLate = late,
+
+                // Find active delivery, if any, and expose the current OrderId for UI.
                 IdOfOrderInDelivery = s_dal.Delivery.ReadAll()
                                         .Where(d => d.CourierId == courier.Id && d.EndDeliveryTime == null)
                                         .Select(d => (int?)d.OrderId)
@@ -104,28 +128,34 @@ internal static class CourierManager
         }
     }
 
+    /// <summary>
+    /// Returns an enumerable of couriers for list views.
+    /// Note: materialization of the underlying DAL list may occur.
+    /// </summary>
     internal static IEnumerable<BO.CourierInList> CreateEnumerableForCourierInList()
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
+            // Materialize courier list from DAL then project into BO.CourierInList.
             var allCouriers = s_dal.Courier.ReadAll();
             return allCouriers.Select(c => CreateCourierInList(c));
         }
     }
 
+    /// <summary>
+    /// Returns full courier details for courier details view.
+    /// Password is decoded for display/editing; DAL stores encoded value.
+    /// </summary>
     internal static BO.Courier CreateCourier(int CourierId)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
-            var courier = s_dal.Courier.ReadAll()
-            .FirstOrDefault(d => d.Id == CourierId);
-
+            // Detailed courier view (BO.Courier) used in courier details window.
+            var courier = s_dal.Courier.ReadAll().FirstOrDefault(d => d.Id == CourierId);
             if (courier == null)
-            {
                 throw new BO.BlDoesNotExistException($"Courier with ID {CourierId} does not exist");
-            }
 
-            // Decrypt password for presentation layer (keeps backward compatibility)
+            // Password is decoded only for UI display/editing; DAL stores encoded value.
             string decodedPassword = Tools.DecryptFromBase64(courier.Password);
 
             return new BO.Courier
@@ -146,18 +176,31 @@ internal static class CourierManager
         }
     }
 
+    /// <summary>
+    /// Returns the current order in progress for a courier (active delivery without end time).
+    /// Returns null if the courier has no active delivery.
+    /// </summary>
     internal static BO.OrderInProgress? GetOrderInProgress(int courierId)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
+            // An order is "in progress" if there is a delivery with no EndDeliveryTime.
             var deliveryInProgress = s_dal.Delivery.ReadAll()
             .FirstOrDefault(d => d.CourierId == courierId && d.EndDeliveryTime == null);
+
             if (deliveryInProgress == null)
             {
                 return null;
             }
+
             var order = s_dal.Order.Read(deliveryInProgress.OrderId);
-            var deliveryAirDistance = Tools.CalculateAirDistance(order.Latitude, order.Longitude, s_dal.Config.Latitude, s_dal.Config.Longitude);
+
+            // Air distance is used for display and for ETA when cached route distance is not available.
+            var deliveryAirDistance = Tools.CalculateAirDistance(
+                order.Latitude,
+                order.Longitude,
+                s_dal.Config.Latitude,
+                s_dal.Config.Longitude);
 
             return new BO.OrderInProgress
             {
@@ -168,17 +211,28 @@ internal static class CourierManager
                 OrderAddress = order.Address,
                 OrderWeight = order.Weight,
                 IsOrderBreakable = order.IsBreakable,
+
+                // Kept as-is: duplicated distance call.
                 DeliveryAirDistance = Tools.CalculateAirDistance(order.Latitude, order.Longitude, s_dal.Config.Latitude, s_dal.Config.Longitude),
-                DeliveryDistanceByCourier = deliveryInProgress.DelvieryDistance ?? 0.0,
+
+                // If DAL did not store distance, treat as0 for UI.
+                DeliveryDistanceByCourier = deliveryInProgress.DelvieryDistance ??0.0,
+
                 DeliverName = order.CustomerName,
                 DeliverPhone = order.CustomerPhone,
                 OrderOpenTime = order.OrderTime,
                 StartDeliverTime = deliveryInProgress.StartDeliveryTime,
+
+                // ETA = startTime + (distance/speed). Uses airDistance as an approximation.
                 EstimatedDeliveryTime = CalculateEstimatedDeliveryTime(
                     deliveryInProgress.StartDeliveryTime,
                     (BO.VehicleType)deliveryInProgress.shippingType,
                     deliveryAirDistance),
+
+                // Latest allowed end time = start + MaxSupplyRange.
                 LongestDeliveryTime = deliveryInProgress.StartDeliveryTime + s_dal.Config.MaxSupplyRange,
+
+                // Derived current statuses.
                 OrderStatusNow = CalculateOrderStatus(deliveryInProgress.OrderId),
                 ScheduleStatusNow = CalculateScheduleStatus(deliveryInProgress.StartDeliveryTime),
                 HowManyTimeStays = CalculateTimeRemaining(deliveryInProgress.StartDeliveryTime)
@@ -186,10 +240,15 @@ internal static class CourierManager
         }
     }
 
+    /// <summary>
+    /// Estimates delivery end time based on configured average speed and given (air) distance.
+    /// Used mostly for courier UI.
+    /// </summary>
     internal static DateTime CalculateEstimatedDeliveryTime(DateTime startTime, BO.VehicleType vehicleType, double airDistance)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
+            // Convert vehicle type to configured average speed.
             var averageSpeedKmh = vehicleType switch
             {
                 BO.VehicleType.Bike => s_dal.Config.BicycleAverageSpeedKmh,
@@ -199,125 +258,94 @@ internal static class CourierManager
                 _ => throw new BO.BlWrongEnumException($"Unknown vehicle type: {vehicleType}")
             };
 
-            if (averageSpeedKmh <= 0)
-            {
+            if (averageSpeedKmh <=0)
                 throw new BO.BlInvalidValueException($"Invalid average speed configured for {vehicleType}");
-            }
 
             var travelTimeHours = airDistance / averageSpeedKmh;
             var travelTime = TimeSpan.FromHours(travelTimeHours);
-
             return startTime.Add(travelTime);
         }
     }
+
+    /// <summary>
+    /// Remaining time until delivery deadline (start + MaxSupplyRange) relative to system clock.
+    /// </summary>
     internal static TimeSpan CalculateTimeRemaining(DateTime startDeliveryTime)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
             var currentTime = s_dal.Config.Clock;
-            var maxSupplyRange = s_dal.Config.MaxSupplyRange;
-            var deadline = startDeliveryTime.Add(maxSupplyRange);
-
+            var deadline = startDeliveryTime.Add(s_dal.Config.MaxSupplyRange);
             return deadline - currentTime;
         }
     }
+
+    /// <summary>
+    /// Schedule status for an active delivery based on elapsed time and RiskRange.
+    /// </summary>
     internal static BO.ScheduleStatus CalculateScheduleStatus(DateTime startDeliveryTime)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
             var currentTime = s_dal.Config.Clock;
             var maxSupplyRange = s_dal.Config.MaxSupplyRange;
             var riskRange = s_dal.Config.RiskRange;
 
-            // Calculate elapsed time since delivery started
             var timeElapsed = currentTime - startDeliveryTime;
-
-            // Late: Exceeded maximum allowed delivery time
             if (timeElapsed > maxSupplyRange)
-            {
                 return BO.ScheduleStatus.Late;
-            }
 
-            // Calculate time remaining until deadline
             var timeRemaining = maxSupplyRange - timeElapsed;
-
-            // InRisk: Within risk window before deadline
-            if (timeRemaining <= riskRange)
-            {
-                return BO.ScheduleStatus.InRisk;
-            }
-
-            // OnTime: Still have comfortable time remaining
-            return BO.ScheduleStatus.OnTime;
+            return timeRemaining <= riskRange ? BO.ScheduleStatus.InRisk : BO.ScheduleStatus.OnTime;
         }
     }
 
+    /// <summary>
+    /// Schedule status calculation that supports both active and closed deliveries.
+    /// Null delivery => OnTime.
+    /// </summary>
     internal static BO.ScheduleStatus CalculateScheduleStatusForDelivery(DO.Delivery? delivery)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
-            // Handle null delivery - treat as opened order with no delivery status yet
+            // Null => order has no deliveries yet; treat as OnTime by default.
             if (delivery == null)
-            {
-                return BO.ScheduleStatus.OnTime; // Default for orders without deliveries
-            }
+                return BO.ScheduleStatus.OnTime;
 
             var maxSupplyRange = s_dal.Config.MaxSupplyRange;
             var riskRange = s_dal.Config.RiskRange;
 
-            // For open deliveries (EndDeliveryTime is null)
             if (!delivery.EndDeliveryTime.HasValue)
             {
+                // Active delivery: compute based on elapsed time.
                 var currentTime = s_dal.Config.Clock;
                 var timeElapsed = currentTime - delivery.StartDeliveryTime;
-
-                // Late: Exceeded maximum allowed delivery time
                 if (timeElapsed > maxSupplyRange)
-                {
                     return BO.ScheduleStatus.Late;
-                }
 
-                // Calculate time remaining until deadline
                 var timeRemaining = maxSupplyRange - timeElapsed;
-
-                // InRisk: Within risk window before deadline
-                if (timeRemaining <= riskRange)
-                {
-                    return BO.ScheduleStatus.InRisk;
-                }
-
-                // OnTime: Still have comfortable time remaining
-                return BO.ScheduleStatus.OnTime;
+                return timeRemaining <= riskRange ? BO.ScheduleStatus.InRisk : BO.ScheduleStatus.OnTime;
             }
 
-            // For closed deliveries (EndDeliveryTime has value)
+            // Closed delivery: compare actual duration to max allowed duration.
             var actualDuration = delivery.EndDeliveryTime.Value - delivery.StartDeliveryTime;
-
-            // Check if delivered late
-            if (actualDuration > maxSupplyRange)
-            {
-                return BO.ScheduleStatus.Late;
-            }
-
-            // Delivered on time with comfortable margin
-            return BO.ScheduleStatus.OnTime;
+            return actualDuration > maxSupplyRange ? BO.ScheduleStatus.Late : BO.ScheduleStatus.OnTime;
         }
     }
+
+    /// <summary>
+    /// Derived view of the order lifecycle for the courier UI.
+    /// NOTE: this uses FirstOrDefault; if multiple deliveries exist, it may not pick the most recent.
+    /// Kept as-is to avoid behavior changes.
+    /// </summary>
     internal static BO.HowTheOrderIsDone CalculateOrderStatus(int orderId)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
-            // Get the delivery record for this order
-            var delivery = s_dal.Delivery.ReadAll()
-            .FirstOrDefault(d => d.OrderId == orderId);
-
-            // If no delivery exists, order is still opened (not assigned to any courier)
+            var delivery = s_dal.Delivery.ReadAll().FirstOrDefault(d => d.OrderId == orderId);
             if (delivery == null)
-            {
                 return BO.HowTheOrderIsDone.Opened;
-            }
 
-            // If delivery has ended (EndDeliveryTime has value), check the final status
             if (delivery.EndDeliveryTime.HasValue)
             {
                 return delivery.Status switch
@@ -331,10 +359,13 @@ internal static class CourierManager
                 };
             }
 
-            // If delivery exists but hasn't ended (courier is actively delivering)
             return BO.HowTheOrderIsDone.InProgress;
         }
     }
+
+    /// <summary>
+    /// Deletes a courier if no deliveries are assigned (past or in progress).
+    /// </summary>
     internal static void DeleteCourier(int courierId)
     {
         lock (AdminManager.BlMutex) //stage 7
@@ -367,6 +398,9 @@ internal static class CourierManager
         Observers.NotifyListUpdated(); //stage 5
     }
 
+    /// <summary>
+    /// Adds a new courier after validating fields and encoding the password.
+    /// </summary>
     internal static void AddNewCourier(BO.Courier courier)
     {
         lock (AdminManager.BlMutex) //stage 7
@@ -456,6 +490,11 @@ internal static class CourierManager
         Observers.NotifyListUpdated(); //stage5
     }
 
+    /// <summary>
+    /// Updates an existing courier's details.
+    /// Manager and the courier themselves can update details, except IsActive status which is manager-only.
+    /// Password can be updated separately via UpdatePassword method.
+    /// </summary>
     internal static void UpdateCourier(int requesterId, int courierId, BO.Courier courier)
     {
         lock (AdminManager.BlMutex) //stage 7
@@ -563,6 +602,10 @@ internal static class CourierManager
         Observers.NotifyItemUpdated(courierId); //stage5
     }
 
+    /// <summary>
+    /// Updates the password for a courier.
+    /// Existing password is not required for update.
+    /// </summary>
     internal static void UpdatePassword(int courierId, string password)
     {
         // Validate password input
@@ -624,6 +667,11 @@ internal static class CourierManager
         Observers.NotifyItemUpdated(courierId); //stage5
     }
 
+    /// <summary>
+    /// Periodic maintenance job: deactivates couriers that have no open deliveries and were inactive
+    /// for longer than `Config.InactivityRange`.
+    /// Uses `s_periodicMutex` to prevent overlap.
+    /// </summary>
     internal static void DeactivateInactiveCouriers()
     {
         // If the previous periodic update is still in progress, exit immediately
@@ -727,66 +775,10 @@ internal static class CourierManager
             Observers.NotifyListUpdated(); //stage5
     }
 
-    internal static bool IsPasswordSecure(string password)
-    {
-        if (string.IsNullOrWhiteSpace(password))
-        {
-            return false;
-        }
-
-        // Minimum length requirement
-        if (password.Length < 8)
-        {
-            return false;
-        }
-
-        // Check for at least one uppercase letter
-        if (!password.Any(char.IsUpper))
-        {
-            return false;
-        }
-
-        // Check for at least one lowercase letter
-        if (!password.Any(char.IsLower))
-        {
-            return false;
-        }
-
-        // Check for at least one digit
-        if (!password.Any(char.IsDigit))
-        {
-            return false;
-        }
-
-        // Check for at least one special character
-        if (!password.Any(c => !char.IsLetterOrDigit(c)))
-        {
-            return false;
-        }
-
-        return true;
-    }
-    internal static string EncodePassword(string password)
-    {
-        if (string.IsNullOrEmpty(password))
-        {
-            throw new BO.BlInvalidValueException("Password cannot be null or empty");
-        }
-
-        // Reversible encryption for storage
-        return Tools.EncryptToBase64(password);
-    }
-
-    internal static string DecodePassword(string encodedPassword)
-    {
-        if (string.IsNullOrEmpty(encodedPassword))
-        {
-            throw new BO.BlInvalidValueException("Encoded password cannot be null or empty");
-        }
-
-        return Tools.DecryptFromBase64(encodedPassword);
-    }
-
+    /// <summary>
+    /// Simulator job (Stage7): randomly assigns orders to couriers and completes/cancels deliveries.
+    /// Uses `s_simulationMutex` to prevent overlap.
+    /// </summary>
     internal static async Task SimulateCourierRoutineAsync() //stage7
     {
         // If the previous simulation is still in progress, exit immediately
@@ -917,6 +909,77 @@ internal static class CourierManager
             Observers.NotifyListUpdated();
     }
 
-    // NOTE: IsBase64() is implemented inside Tools.
+    /// <summary>
+    /// Validates password strength:
+    /// - At least 8 characters
+    /// - Contains upper and lower case letters, digits, and special character
+    /// </summary>
+    internal static bool IsPasswordSecure(string password)
+    {
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            return false;
+        }
+
+        // Minimum length requirement
+        if (password.Length < 8)
+        {
+            return false;
+        }
+
+        // Check for at least one uppercase letter
+        if (!password.Any(char.IsUpper))
+        {
+            return false;
+        }
+
+        // Check for at least one lowercase letter
+        if (!password.Any(char.IsLower))
+        {
+            return false;
+        }
+
+        // Check for at least one digit
+        if (!password.Any(char.IsDigit))
+        {
+            return false;
+        }
+
+        // Check for at least one special character
+        if (!password.Any(c => !char.IsLetterOrDigit(c)))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Encodes a password using reversible encryption for storage.
+    /// </summary>
+    internal static string EncodePassword(string password)
+    {
+        if (string.IsNullOrEmpty(password))
+        {
+            throw new BO.BlInvalidValueException("Password cannot be null or empty");
+        }
+
+        return Tools.EncryptToBase64(password);
+    }
+
+    /// <summary>
+    /// Decodes a previously encoded password.
+    /// </summary>
+    internal static string DecodePassword(string encodedPassword)
+    {
+        if (string.IsNullOrEmpty(encodedPassword))
+        {
+            throw new BO.BlInvalidValueException("Encoded password cannot be null or empty");
+        }
+
+        return Tools.DecryptFromBase64(encodedPassword);
+    }
+
+    // NOTE: the simulation routine is implemented once above (Stage7). Avoid duplicate definitions.
 
 }

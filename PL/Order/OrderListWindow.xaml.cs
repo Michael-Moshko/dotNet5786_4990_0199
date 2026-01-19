@@ -45,6 +45,16 @@ namespace PL.Order
             DependencyProperty.Register("OrderStatusFilter", typeof(BO.OrderStatus?), typeof(OrderListWindow),
                 new PropertyMetadata(null, OnOrderFilterChanged));
 
+        public BO.ScheduleStatus? ScheduleStatusFilter
+        {
+            get { return (BO.ScheduleStatus?)GetValue(ScheduleStatusFilterProperty); }
+            set { SetValue(ScheduleStatusFilterProperty, value); }
+        }
+
+        public static readonly DependencyProperty ScheduleStatusFilterProperty =
+            DependencyProperty.Register(nameof(ScheduleStatusFilter), typeof(BO.ScheduleStatus?), typeof(OrderListWindow),
+                new PropertyMetadata(null, OnOrderFilterChanged));
+
         private static void OnOrderFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is OrderListWindow window)
@@ -65,7 +75,7 @@ namespace PL.Order
 
         private static void OnOrderSortByChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is OrderListWindow window)
+        if (d is OrderListWindow window)
             {
                 window.UpdateOrderList();
             }
@@ -80,31 +90,86 @@ namespace PL.Order
         public static readonly DependencyProperty OrderListProperty =
             DependencyProperty.Register("OrderList", typeof(IEnumerable<BO.OrderInList>), typeof(OrderListWindow), new PropertyMetadata(null));
 
+        /// <summary>
+        /// Allows a caller (MainWindow summary) to apply a pre-filtered view.
+        /// Keeps existing UI behavior intact.
+        /// </summary>
+        public void ApplySummaryFilters(BO.OrderStatus orderStatus, BO.ScheduleStatus scheduleStatus)
+        {
+            OrderStatusFilter = orderStatus;
+            ScheduleStatusFilter = scheduleStatus;
+
+            // keep ComboBox in sync (best effort)
+            if (cmbStatusFilter != null)
+            {
+                var statusText = orderStatus switch
+                {
+                    BO.OrderStatus.Open => "Open",
+                    BO.OrderStatus.InTreatment => "In Treatment",
+                    BO.OrderStatus.Cancelled => "Cancelled",
+                    BO.OrderStatus.Delivered => "Delivered",
+                    BO.OrderStatus.RefusedByCustomer => "Refused By Customer",
+                    _ => "All Orders"
+                };
+
+                foreach (var item in cmbStatusFilter.Items.OfType<ComboBoxItem>())
+                {
+                    if (string.Equals(item.Content?.ToString(), statusText, StringComparison.OrdinalIgnoreCase))
+                    {
+                        cmbStatusFilter.SelectedItem = item;
+                        break;
+                    }
+                }
+            }
+        }
+
         private void UpdateOrderList()
         {
             try
             {
+                // BL supports a single filter; we fetch by one and (if needed) apply the second locally.
+                BO.OrderInListFilterBy? filterBy = null;
+                object? filterValue = null;
+
+                if (OrderStatusFilter.HasValue)
+                {
+                    filterBy = BO.OrderInListFilterBy.OrderStatus;
+                    filterValue = OrderStatusFilter.Value;
+                }
+                else if (ScheduleStatusFilter.HasValue)
+                {
+                    filterBy = BO.OrderInListFilterBy.ScheduleStatus;
+                    filterValue = ScheduleStatusFilter.Value;
+                }
+
                 var orders = s_bl.Order.GetOrdersList(
-                    requesterId: _requesterId,
-                    filterBy: OrderStatusFilter.HasValue ? BO.OrderInListFilterBy.OrderStatus : null,
-                    filterValue: OrderStatusFilter,
-                    sortBy: OrderSortBy);
+   requesterId: _requesterId,
+            filterBy: filterBy,
+    filterValue: filterValue,
+   sortBy: OrderSortBy);
+
+                if (OrderStatusFilter.HasValue && ScheduleStatusFilter.HasValue)
+                {
+                    orders = orders.Where(o =>
+                        o.OrderStatus == OrderStatusFilter.Value &&
+                        o.ScheduleStatus == ScheduleStatusFilter.Value);
+                }
 
                 OrderList = orders;
             }
             catch (BO.BlInvalidActionException ex)
             {
                 UiMessages.Error(ex,
-                    "You don't have permission to view orders.",
-                    "Orders");
-                Close();
-            }
-            catch (Exception ex)
-            {
-                UiMessages.Error(ex,
-                    "We couldn't load the orders list. Please try again.",
-                    "Orders");
-            }
+        "You don't have permission to view orders.",
+    "Orders");
+     Close();
+      }
+    catch (Exception ex)
+       {
+    UiMessages.Error(ex,
+      "We couldn't load the orders list. Please try again.",
+         "Orders");
+      }
         }
 
         private void cmbStatusFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -112,6 +177,9 @@ namespace PL.Order
             if (sender is ComboBox comboBox && comboBox.SelectedItem is ComboBoxItem selectedItem)
             {
                 string content = selectedItem.Content.ToString() ?? string.Empty;
+
+                // NOTE: schedule filter is not exposed in the UI yet, so clear it on manual (ComboBox) changes.
+                ScheduleStatusFilter = null;
 
                 OrderStatusFilter = content switch
                 {
@@ -197,13 +265,11 @@ namespace PL.Order
                         return;
                     }
 
-                    var result = MessageBox.Show(
+                    var confirm = UiMessages.Confirm(
                         $"Cancel order #{order.OrderId}?\n\nThis action cannot be undone.",
-                        "Cancel order",
-                        MessageBoxButton.YesNo,
-                        MessageBoxImage.Warning);
+                        "Cancel order");
 
-                    if (result != MessageBoxResult.Yes)
+                    if (!confirm)
                         return;
 
                     try

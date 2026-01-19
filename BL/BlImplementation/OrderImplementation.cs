@@ -4,6 +4,15 @@ using Helpers;
 
 namespace BlImplementation;
 
+/// <summary>
+/// BL facade implementation for order-related operations.
+///
+/// Responsibilities:
+/// - Expose `OrderManager` logic via `BlApi.IOrder`
+/// - Apply list-level filtering/sorting for PL queries
+/// - Enforce simulator restriction on write operations (Stage7)
+/// - Expose observer registration (Stage5)
+/// </summary>
 internal class OrderImplementation : IOrder
 {
     public int[] GetOrderSummary(int requesterId)
@@ -15,10 +24,10 @@ internal class OrderImplementation : IOrder
         object? filterValue,
         OrderInListSortBy? sortBy)
     {
-        // Get all orders from OrderManager using the correct method
+        // Base query (read-only): bring list from BL manager.
         var orders = OrderManager.GetAllOrdersList();
 
-        // Apply filter if specified
+        // Apply filter if specified.
         if (filterBy.HasValue && filterValue != null)
         {
             orders = filterBy.Value switch
@@ -32,7 +41,7 @@ internal class OrderImplementation : IOrder
             };
         }
 
-        // Apply sort - default to OrderStatus if not specified
+        // Apply sort - default to OrderStatus if not specified.
         var sortByValue = sortBy ?? OrderInListSortBy.OrderStatus;
 
         orders = sortByValue switch
@@ -54,36 +63,37 @@ internal class OrderImplementation : IOrder
         => OrderManager.GetOrderDetails(orderId, requesterId);
 
     public void UpdateOrderDetails(Order order, int requesterId) {
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        // Write operation => forbidden while simulator is running.
+        AdminManager.ThrowOnSimulatorIsRunning();
         OrderManager.UpdateOrderDetails(order, requesterId);
         }
 
     public void CancelOrder(int orderId, int requesterId)
     {
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        AdminManager.ThrowOnSimulatorIsRunning();
         OrderManager.CancelOrder(orderId, requesterId);
     }
 
     public void DeleteOrder(int orderId, int requesterId)
-    { AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+    { AdminManager.ThrowOnSimulatorIsRunning();
         OrderManager.DeleteOrder(orderId, requesterId);
     }
 
     public void AddOrder(Order order, int requesterId)
     {
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        AdminManager.ThrowOnSimulatorIsRunning();
         OrderManager.AddOrder(order, requesterId);
     }
 
     public void CompleteOrderHandling(int requesterId, int courierId, int deliveryId)
     {
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        AdminManager.ThrowOnSimulatorIsRunning();
         OrderManager.CompleteDelivery(courierId, deliveryId);
     }
 
     public void ChooseOrderForTreatment(int requesterId, int courierId, int orderId)
     {
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        AdminManager.ThrowOnSimulatorIsRunning();
         OrderManager.ChooseOrderForTreatment(requesterId, courierId, orderId);
     }
 
@@ -93,18 +103,15 @@ internal class OrderImplementation : IOrder
         OrderType? filterByType,
         ClosedDeliveryInListSortBy? sortBy)
     {
-        // Get all closed deliveries for the courier from OrderManager
+        // BL manager returns closed deliveries for courier; facade applies UI filtering/sorting.
         var closedDeliveries = OrderManager.GetClosedDeliveriesForCourier(courierId);
 
-        // Apply filter if specified
         if (filterByType.HasValue)
         {
             closedDeliveries = closedDeliveries.Where(d => d.OrderType == filterByType.Value);
         }
 
-        // Apply sort - default to OrderEndStatus if not specified
         var sortByValue = sortBy ?? ClosedDeliveryInListSortBy.OrderEndStatus;
-
         closedDeliveries = sortByValue switch
         {
             ClosedDeliveryInListSortBy.DeliveryId => closedDeliveries.OrderBy(d => d.DeliveryId),
@@ -126,18 +133,15 @@ internal class OrderImplementation : IOrder
         OrderType? orderTypeToFilterBy,
         OpenOrderInListSortBy? sortBy)
     {
-        // Get all open orders from OrderManager
+        // BL manager computes which open orders are pickable for a courier.
         var openOrders = OrderManager.GetOpenOrdersForCourierSelection(courierId, true);
 
-        // Apply filter if specified
         if (orderTypeToFilterBy.HasValue)
         {
             openOrders = openOrders.Where(o => o.OrderType == orderTypeToFilterBy.Value);
         }
 
-        // Apply sort - default to ScheduleStatusNow if not specified
         var sortByValue = sortBy ?? OpenOrderInListSortBy.ScheduleStatusNow;
-
         openOrders = sortByValue switch
         {
             OpenOrderInListSortBy.CourierId => openOrders.OrderBy(o => o.CourierId),
@@ -156,30 +160,31 @@ internal class OrderImplementation : IOrder
 
     public void FinishDeliveryWithStatus(int courierId, int deliveryId, DO.OrderStatus status)
     {
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        AdminManager.ThrowOnSimulatorIsRunning();
         OrderManager.FinishDeliveryWithStatus(courierId, deliveryId, status);
     }
 
-    #region Stage 5
+    #region Stage5 Observers
     public void AddObserver(Action listObserver) =>
-        OrderManager.Observers.AddListObserver(listObserver); //stage 5
+        OrderManager.Observers.AddListObserver(listObserver);
     public void AddObserver(int id, Action observer) =>
-        OrderManager.Observers.AddObserver(id, observer); //stage 5
+        OrderManager.Observers.AddObserver(id, observer);
     public void RemoveObserver(Action listObserver) =>
-        OrderManager.Observers.RemoveListObserver(listObserver); //stage 5
+        OrderManager.Observers.RemoveListObserver(listObserver);
     public void RemoveObserver(int id, Action observer) =>
-        OrderManager.Observers.RemoveObserver(id, observer); //stage 5
-    #endregion Stage 5
+        OrderManager.Observers.RemoveObserver(id, observer);
+    #endregion
 
     public async Task AddOrderAsync(Order order, int requesterId)
-    { AdminManager.ThrowOnSimulatorIsRunning();  //stage 7}
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+    {
+        // Async write path (still prohibits simulator running).
+        AdminManager.ThrowOnSimulatorIsRunning();
         await OrderManager.AddOrderAsync(order, requesterId);
     }
 
     public async Task UpdateOrderDetailsAsync(Order order, int requesterId)
     {
-        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        AdminManager.ThrowOnSimulatorIsRunning();
         await OrderManager.UpdateOrderDetailsAsync(order, requesterId);
     }
 }

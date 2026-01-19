@@ -17,6 +17,7 @@ namespace PL.Courier
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
         private int _requesterId;
 
+        // Bound to the selected item in the UI (used for opening details windows).
         public BO.CourierInList? SelectedCourier { get; set; }
 
         /// <summary>
@@ -25,14 +26,17 @@ namespace PL.Courier
         /// <param name="requesterId">ID of the user (manager or courier) requesting access</param>
         public CourierListWindow(int requesterId)
         {
+            // Requester id is used by BL for permission checks.
             _requesterId = requesterId;
 
             InitializeComponent();
             UpdateCourierList();
 
+            // Subscribe to BL list observer so UI refreshes when couriers change.
             s_bl.Courier.AddObserver(CourierListObserver);
         }
 
+        // DependencyProperty is used for ComboBox binding (no MVVM framework).
         public BO.CourierFilterBy CourierFilter
         {
             get { return (BO.CourierFilterBy)GetValue(CourierFilterProperty); }
@@ -40,13 +44,17 @@ namespace PL.Courier
         }
 
         public static readonly DependencyProperty CourierFilterProperty =
-            DependencyProperty.Register("CourierFilter", typeof(BO.CourierFilterBy), typeof(CourierListWindow),
+            DependencyProperty.Register(
+                "CourierFilter",
+                typeof(BO.CourierFilterBy),
+                typeof(CourierListWindow),
                 new PropertyMetadata(BO.CourierFilterBy.AllCouriers, OnCourierFilterChanged));
 
         private static void OnCourierFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is CourierListWindow window)
             {
+                // Refresh list whenever filter changes.
                 window.UpdateCourierList();
             }
         }
@@ -58,10 +66,15 @@ namespace PL.Courier
         }
 
         public static readonly DependencyProperty CourierListProperty =
-            DependencyProperty.Register("CourierList", typeof(IEnumerable<BO.CourierInList>), typeof(CourierListWindow), new PropertyMetadata(null));
+            DependencyProperty.Register(
+                "CourierList",
+                typeof(IEnumerable<BO.CourierInList>),
+                typeof(CourierListWindow),
+                new PropertyMetadata(null));
 
         private void CourierFilterByChange(object sender, SelectionChangedEventArgs e)
         {
+            // ComboBox selection is parsed into the enum and written into DP.
             if (sender is ComboBox comboBox && comboBox.SelectedItem != null)
             {
                 if (Enum.TryParse<BO.CourierFilterBy>(comboBox.SelectedItem.ToString(), out var filterValue))
@@ -75,6 +88,8 @@ namespace PL.Courier
         {
             try
             {
+                // Translate UI enum into a nullable bool for BL filtering (
+                // null => all, true => active, false => inactive).
                 bool? isActive = CourierFilter switch
                 {
                     BO.CourierFilterBy.ActiveCouriers => true,
@@ -87,6 +102,7 @@ namespace PL.Courier
             }
             catch (BO.BlInvalidActionException ex)
             {
+                // Permission failure: close the window (manager-only screen).
                 UiMessages.Error(ex,
                     "You don't have permission to view the couriers list.",
                     "Couriers");
@@ -105,6 +121,7 @@ namespace PL.Courier
         private void CourierListObserver()
         {
             #region Stage7 (for multithreading)
+            // Throttle rapid incoming observer callbacks and avoid overlapping loads.
             if (_courierListMutex.CheckAndSetLoadInProgressOrRestartRequired())
                 return;
 
@@ -112,15 +129,18 @@ namespace PL.Courier
             {
                 UpdateCourierList();
 
+                // If changes were requested while we were loading, rerun once.
                 if (await _courierListMutex.UnsetLoadInProgressAndCheckRestartRequested())
                     CourierListObserver();
             });
-            #endregion Stage7 (for multithreading)
+            #endregion Stage7
         }
 
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);
+
+            // Unsubscribe to prevent memory leaks when window closes.
             s_bl.Courier.RemoveObserver(CourierListObserver);
         }
 
@@ -145,13 +165,11 @@ namespace PL.Courier
             {
                 if (sender is Button button && button.DataContext is BO.CourierInList courier)
                 {
-                    var result = MessageBox.Show(
+                    var confirm = UiMessages.Confirm(
                         $"Delete courier '{courier.CourierName}' (ID: {courier.CourierID})?\n\nThis action cannot be undone.",
-                        "Delete courier",
-                        MessageBoxButton.YesNo,
-                        MessageBoxImage.Warning);
+                        "Delete courier");
 
-                    if (result != MessageBoxResult.Yes)
+                    if (!confirm)
                         return;
 
                     try

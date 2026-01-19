@@ -2,81 +2,58 @@
 namespace Helpers;
 
 /// <summary>
-/// This class is a helper class allowing to manage observers for different logical entities
-/// in the Business Logic (BL) layer.
-/// It offers infrastructure to support observers as follows:
-/// <list type="bullet">
-/// <item>an event delegate for list observers - wherever there may be a change in the
-/// presentation of the list of entities</item>
-/// <item>a hash table of delegates for individual entity observers - indexed by appropriate entity ID</item>
-/// </list>
+/// Observer infrastructure for BL entities.
+///
+/// Supports two observation scopes:
+/// - List observers: update list screens when any change may affect list presentation.
+/// - Item observers: update a single entity screen (keyed by entity ID).
+///
+/// Notes:
+/// - Uses delegates/events; PL must unsubscribe to avoid memory leaks.
+/// - Item observers are stored only for IDs that actually have subscribers.
 /// </summary>
-class ObserverManager //stage 5
+class ObserverManager //stage5
 {
-    /// <summary>
-    /// event delegate for list observers - it's called whenever there may be need to update the presentation
-    /// of the list of entities
-    /// </summary>
+    // List-level observers (e.g., list windows).
     private event Action? _listObservers;
-    /// <summary>
-    /// Hash table (Dictionary) of individual entity delegates.<br/>
-    /// The index (key) is the ID of an entity.<br/>
-    /// If there are no observers for a specific entity instance - there will not be entry in the hash
-    /// table for it, thus providing memory effective storage for these observers
-    /// </summary>
+
+    // Item-level observers keyed by entity ID.
+    // The value is a multicast delegate (may contain multiple subscribers).
     private readonly Dictionary<int, Action?> _specificObservers = new();
 
-    /// <summary>
-    /// Add an observer on change in list of entities that may effect the list presentation
-    /// </summary>
-    /// <param name="observer">Observer method (usually from Presentation Layer) to be added</param>
     internal void AddListObserver(Action observer) => _listObservers += observer;
-    /// <summary>
-    /// Remove an observer on change in list of entities that may effect the list presentation
-    /// </summary>
-    /// <param name="observer">Observer method (usually from Presentation Layer) to be removed</param>
     internal void RemoveListObserver(Action observer) => _listObservers -= observer;
 
-    /// <summary>
-    /// Add an observer on change in an instance of entity that may effect the entity instance presentation
-    /// </summary>
-    /// <param name="id">the ID value for the entity instance to be observed</param>
-    /// <param name="observer">Observer method (usually from Presentation Layer) to be added</param>
     internal void AddObserver(int id, Action observer)
     {
-        if (_specificObservers.ContainsKey(id)) // if there are already observers for the ID
-            _specificObservers[id] += observer; // add the given observer
-        else // there is the first observer for the ID
-            _specificObservers[id] = observer; // create hash table entry for the ID with the given observer
+        // If there are already observers for this ID, add to the multicast delegate.
+        if (_specificObservers.ContainsKey(id))
+            _specificObservers[id] += observer;
+        else
+            _specificObservers[id] = observer;
     }
 
-    /// <summary>
-    /// Remove an observer on change in an instance of entity that may effect the entity instance presentation
-    /// </summary>
-    /// <param name="id">the ID value for the observed entity instance</param>
-    /// <param name="observer">Observer method (usually from Presentation Layer) to be removed</param>
     internal void RemoveObserver(int id, Action observer)
     {
-        // First, lets check that there are any observers for the ID
+        // Remove observer from the multicast delegate.
+        // If no delegates remain, remove the dictionary entry to keep memory usage low.
         if (_specificObservers.ContainsKey(id) && _specificObservers[id] is not null)
         {
-            Action? specificObserver = _specificObservers[id]; // Reference to the delegate element for the ID
-            specificObserver -= observer; // Remove the given observer from the delegate
-            if (specificObserver?.GetInvocationList().Length == 0) // if there are no more observers for the ID
-                _specificObservers.Remove(id); // then remove the hash table entry for the ID
+            Action? specificObserver = _specificObservers[id];
+            specificObserver -= observer;
+            if (specificObserver?.GetInvocationList().Length == 0)
+                _specificObservers.Remove(id);
         }
     }
 
     /// <summary>
-    /// Notify all the observers that there is a change for one or more entities in the list
-    /// that may affect the whole list presentation
+    /// Notify all list observers (used when any change could affect list content or ordering).
     /// </summary>
     internal void NotifyListUpdated() => _listObservers?.Invoke();
 
     /// <summary>
-    /// Notify observers of an e specific entity  that there was some change in the entity
+    /// Notify observers for a specific entity ID (used to refresh details windows).
     /// </summary>
-    /// <param name="id">a specific entity ID</param>
     internal void NotifyItemUpdated(int id)
     {
         if (_specificObservers.ContainsKey(id))

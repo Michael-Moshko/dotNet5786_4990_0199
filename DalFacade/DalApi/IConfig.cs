@@ -2,7 +2,13 @@
 using DO;
 
 /// <summary>
-/// Interface for managing system-wide configuration settings and dynamic parameters
+/// DAL configuration interface.
+///
+/// Acts as the DAL single source of truth for:
+/// - application clock (may be simulated)
+/// - manager credentials
+/// - company location and operational parameters
+/// - RSA key material persisted for BL reversible encryption
 /// </summary>
 public interface IConfig
 {
@@ -87,7 +93,7 @@ public interface IConfig
     string? RsaPublicKeyPem { get; set; }
 
     /// <summary>
-    /// Resets all configuration settings to their default values
+    /// Resets all configuration settings to their default values.
     /// </summary>
     void Reset();
 }

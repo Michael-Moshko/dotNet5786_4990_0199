@@ -8,20 +8,36 @@ public static class Initialization
     private static IDal? s_dal;
     private static readonly Random s_rand = new();
 
+    // Israeli IDs are9 digits; these limits are used only to generate random unique values.
     private const int MIN_ID = 200_000_000;
     private const int MAX_ID = 400_000_000;
 
+    // Seeded shop/company reference point used for generating plausible distances.
     private static double ShopLatitude = 31.7761;
     private static double ShopLongitude = 35.2110;
 
     // How many entities to generate (tweak as needed)
     private const int OrdersToGenerate = 60;
 
+    // Deterministic "check courier" for manual testing (always created on InitializeDB).
+    private const int CheckCourierId =123456789;
+    private const string CheckCourierPassword = "Courier1!";
+
+    /// <summary>
+    /// Resets DAL and fills it with sample data.
+    ///
+    /// Notes:
+    /// - This is a *test seeding* utility (not production code).
+    /// - It avoids external API calls to keep initialization deterministic and offline.
+    /// </summary>
     public static void Do()
     {
         s_dal = DalApi.Factory.Get;
+
+        // Wipe all data and reset config counters.
         s_dal.ResetDB();
 
+        // Create entities in dependency order: Couriers -> Orders -> Deliveries.
         createCouriers();
         createOrders();
         createDeliveries();
@@ -29,8 +45,10 @@ public static class Initialization
 
     private static void createOrders()
     {
-        int id = 0; //0 => auto-id in DAL
+        int id = 0; //0 => auto-id in DAL (ID is assigned by DAL Config.NextOrderId)
 
+        // Each string encodes "ProductType:Quantity".
+        // These values drive derived fields like Weight/IsBreakable and help create a diverse dataset.
         string[] descriptions = new[]
         {
             "Pots:5",          // Delivery: Car
@@ -181,6 +199,8 @@ public static class Initialization
             "Shenkar Street 9, Kiryat Ono, Israel"
         };
 
+        // Predefined coordinates list aligned with addresses by index.
+        // (We keep fixed arrays so seeding does not depend on geocoding APIs.)
         double[] latitudes = new[]
        {
             31.7761, 31.7780, 31.7815, 31.7840, 31.7872, 31.7885, 31.7890, 31.7901, 31.7915, 31.7930,
@@ -204,8 +224,16 @@ public static class Initialization
         // Generate a fixed amount of orders with randomized fields.
         // OrderTime is randomized around the current DAL clock to create diverse scheduling states.
         DateTime now = s_dal!.Config.Clock;
-        DateTime windowStart = now.AddDays(-10);
-        DateTime windowEnd = now.AddDays(2);
+
+        // Keep most orders "fresh" so that OPEN orders will usually have non-zero TimeLeft.
+        // We bias the generation window to be within MaxSupplyRange back from now.
+        var maxSupply = s_dal.Config.MaxSupplyRange;
+        DateTime windowStart = now - maxSupply + TimeSpan.FromHours(1); // mostly not late yet
+        DateTime windowEnd = now.AddHours(2);
+
+        // Company coordinates snapshot.
+        var companyLat = s_dal.Config.Latitude;
+        var companyLon = s_dal.Config.Longitude;
 
         for (int i = 0; i < OrdersToGenerate; i++)
         {
@@ -214,19 +242,37 @@ public static class Initialization
             int nIdx = s_rand.Next(fullNames.Length);
             int aIdx = s_rand.Next(addresses.Length);
 
-            // Calculate derived order fields from our description encoding
+            // Derived order fields from our description encoding.
             double weight = CalculateWeight(descriptions[dIdx]);
             bool isBreakable = IsFragile(descriptions[dIdx]);
             OrderType orderType = GetOrderType(descriptions[dIdx]);
 
-            // Randomize order time within a window near "now"
+            // Randomize order time within a window near "now".
             DateTime orderTime = RandomDateTime(windowStart, windowEnd);
+
+            double lat = latitudes[aIdx % latitudes.Length];
+            double lon = longitudes[aIdx % longitudes.Length];
+
+            // Precompute cached distances (walk/drive) so BL can calculate risk without external calls.
+            double? walkKm = null;
+            double? driveKm = null;
+
+            if (companyLat.HasValue && companyLon.HasValue)
+            {
+                // Use air distance as a stable, deterministic fallback at init time.
+                var airKm = HaversineDistance(companyLat.Value, companyLon.Value, lat, lon) /1000.0;
+
+                // Approximation: actual routes are longer than air distance.
+                // Keep it simple and deterministic.
+                walkKm = airKm *1.25;
+                driveKm = airKm *1.10;
+            }
 
             var order = new Order(
                 Id: id,
                 OrderTime: orderTime,
-                Latitude: latitudes[aIdx % latitudes.Length],
-                Longitude: longitudes[aIdx % longitudes.Length],
+                Latitude: lat,
+                Longitude: lon,
                 Address: addresses[aIdx],
                 Description: descriptions[dIdx],
                 OrderType: orderType,
@@ -234,8 +280,8 @@ public static class Initialization
                 CustomerName: fullNames[nIdx],
                 IsBreakable: isBreakable,
                 Weight: weight,
-                WalkDistanceKm: null,
-                DriveDistanceKm: null
+                WalkDistanceKm: walkKm,
+                DriveDistanceKm: driveKm
             );
 
             s_dal!.Order.Create(order);
@@ -244,6 +290,10 @@ public static class Initialization
 
     private static void createCouriers()
     {
+        // Always create (or overwrite) the deterministic check courier first.
+        // This ensures instructors/testers can always log in with a known account.
+        CreateOrResetCheckCourier();
+
         string[] fullNames = new[]
         {
             "David Cohen","Sarah Levi","Michael Mizrahi","Rachel Biton","Daniel Peretz",
@@ -301,6 +351,8 @@ public static class Initialization
             "052-2020202"
         };
 
+        // These are plain passwords in seed data.
+        // BL login supports both plain and encrypted values.
         string[] passwords = new[]
         {
             "V7r!p9Kz2LmQ",
@@ -326,16 +378,19 @@ public static class Initialization
         };
 
         // Create a small fixed set of couriers (IDs are randomized but unique)
-        for (int i = 0; i < fullNames.Length; i++)
+        for (int i =0; i < fullNames.Length; i++)
         {
             int id;
             do
                 id = s_rand.Next(MIN_ID, MAX_ID);
             while (s_dal!.Courier!.Read(id) != null);
 
-            bool isActive = s_rand.NextDouble() < 0.75; // mostly active
+            // Mostly active to keep dataset usable.
+            bool isActive = s_rand.NextDouble() < 0.75;
 
             VehicleType vehicleType = (VehicleType)s_rand.Next(0, 4);
+
+            // MaxDistance is chosen by vehicle type to create realistic constraints.
             double? maxDistance = vehicleType switch
             {
                 VehicleType.Bike => 10.0,
@@ -345,6 +400,7 @@ public static class Initialization
                 _ => 40.0
             };
 
+            // Randomize start time so inactivity logic can be tested.
             DateTime startWork = RandomDateTime(s_dal!.Config.Clock.AddYears(-5), s_dal.Config.Clock.AddDays(-3));
 
             var courier = new Courier(
@@ -364,65 +420,140 @@ public static class Initialization
 
     private static void createDeliveries()
     {
+        // Snapshot entities from DAL.
         var allOrders = s_dal!.Order.ReadAll().ToList();
         var allCouriers = s_dal!.Courier.ReadAll().ToList();
 
         DateTime now = s_dal!.Config.Clock;
 
-        foreach (var order in allOrders)
+        for (int i = 0; i < allOrders.Count; i++)
         {
-            // pick a courier that can reach (fallback to any)
-            double distanceToShopKm = HaversineDistance(ShopLatitude, ShopLongitude, order.Latitude, order.Longitude) / 1000.0;
-            var possible = allCouriers.Where(c => c.IsActive && (c.MaxDistance ?? 0) >= distanceToShopKm).ToList();
-            var assigned = possible.Count > 0 ? possible[s_rand.Next(possible.Count)] : allCouriers[s_rand.Next(allCouriers.Count)];
+            var order = allOrders[i];
 
-            // Delivery starts at some point after order time, but within a reasonable range.
+            // Random roll controls lifecycle distribution:
+            // -30%: open (no delivery)
+            // -15%: in treatment (delivery started, not finished)
+            // -55%: closed (delivery finished with status)
+            double roll = s_rand.NextDouble();
+
+            //30% chance: Order stays OPEN (no delivery created at all)
+            if (roll < 0.30)
+            {
+                // No delivery => order remains open and pickable.
+                continue;
+            }
+
+            // Pick a courier that can reach (fallback to any).
+            double distanceToShopKm = HaversineDistance(ShopLatitude, ShopLongitude, order.Latitude, order.Longitude) /1000.0;
+            var possible = allCouriers.Where(c => c.IsActive && (c.MaxDistance ??0) >= distanceToShopKm).ToList();
+            var assigned = possible.Count >0 ? possible[s_rand.Next(possible.Count)] : allCouriers[s_rand.Next(allCouriers.Count)];
+
+            // Delivery starts at some point after order time.
             DateTime startDeliveryTime = RandomDateTime(order.OrderTime, Max(order.OrderTime, now));
 
-            // Randomize end status with sensible distribution.
-            var status = RandomDeliveryStatus();
+            // Approx distance stored on delivery (km).
+            double? actualDistance = distanceToShopKm;
 
+            //15% of total: Order IN TREATMENT (delivery exists but not completed).
+            if (roll < 0.45) //0.30 +0.15
+            {
+                var inProgressDelivery = new Delivery(
+                    Id:0, // auto-id
+                    OrderId: order.Id,
+                    CourierId: assigned.Id,
+                    shippingType: assigned.CourierType,
+                    StartDeliveryTime: startDeliveryTime,
+                    EndDeliveryTime: null, // still in progress
+                    DelvieryDistance: actualDistance,
+                    Status: null // no end status until finished
+                );
+
+                s_dal!.Delivery!.Create(inProgressDelivery);
+                continue;
+            }
+
+            // Remaining55%: Orders with CLOSED deliveries (various end statuses).
+            var status = RandomDeliveryStatusRealistic();
+
+            // EndDeliveryTime depends on status, so reports look plausible.
             DateTime? endDeliveryTime = status switch
             {
-                OrderStatus.Delivered => startDeliveryTime.AddMinutes(s_rand.Next(10, 240)),
-                OrderStatus.Cancelled => startDeliveryTime, // immediate cancel
-                OrderStatus.CustomerUnfound => startDeliveryTime.AddMinutes(s_rand.Next(10, 120)),
-                OrderStatus.RefusedByCustomer => startDeliveryTime.AddMinutes(s_rand.Next(10, 120)),
-                OrderStatus.DeliveryFailed => startDeliveryTime.AddMinutes(s_rand.Next(10, 120)),
+                OrderStatus.Delivered => startDeliveryTime.AddMinutes(s_rand.Next(10,240)),
+                OrderStatus.Cancelled => startDeliveryTime.AddMinutes(s_rand.Next(1,30)),
+                OrderStatus.CustomerUnfound => startDeliveryTime.AddMinutes(s_rand.Next(10,120)),
+                OrderStatus.RefusedByCustomer => startDeliveryTime.AddMinutes(s_rand.Next(10,120)),
+                OrderStatus.DeliveryFailed => startDeliveryTime.AddMinutes(s_rand.Next(10,120)),
                 _ => startDeliveryTime.AddMinutes(30)
             };
 
-            // Sometimes keep delivery open (EndDeliveryTime = null) so BL can compute InProgress.
-            bool keepOpen = s_rand.NextDouble() < 0.20;
-            if (keepOpen)
-                endDeliveryTime = null;
-
-            // Approx distance stored on delivery
-            double? actualDistance = distanceToShopKm;
-
             var delivery = new Delivery(
-                Id: 0,
+                Id:0,
                 OrderId: order.Id,
                 CourierId: assigned.Id,
                 shippingType: assigned.CourierType,
                 StartDeliveryTime: startDeliveryTime,
                 EndDeliveryTime: endDeliveryTime,
                 DelvieryDistance: actualDistance,
-                Status: keepOpen ? null : status);
+                Status: status);
 
             s_dal!.Delivery!.Create(delivery);
+        }
+    }
 
-            // If order was completed/cancelled successfully, optionally remove from open orders list
-            // (keeps variability; do NOT delete orders always)
-            if (!keepOpen && (status == OrderStatus.Delivered || status == OrderStatus.Cancelled || status == OrderStatus.RefusedByCustomer))
+    private static void CreateOrResetCheckCourier()
+    {
+        // If a courier with this ID already exists (shouldn't after ResetDB, but keep it robust), delete and recreate.
+        try
+        {
+            var existing = s_dal!.Courier!.Read(CheckCourierId);
+            if (existing is not null)
             {
-                if (s_rand.NextDouble() < 0.30)
-                {
-                    try { s_dal!.Order.Delete(order.Id); }
-                    catch { /* ignore */ }
-                }
+                s_dal.Courier.Delete(CheckCourierId);
             }
         }
+        catch
+        {
+            // Ignore delete failures in init; we'll try creating anyway.
+        }
+
+        // Keep the fields simple and valid for all validations.
+        var courier = new Courier(
+            CheckCourierId,
+            CheckCourierPassword,
+            FullName: "Check Courier",
+            PhoneNumber: "050-1234567",
+            Email: "check.courier@example.com",
+            CourierType: VehicleType.Bike,
+            StartWorkTime: s_dal!.Config.Clock.AddDays(-1),
+            MaxDistance:10.0,
+            IsActive: true);
+
+        try
+        {
+            s_dal!.Courier.Create(courier);
+        }
+        catch
+        {
+            // If create fails because it already exists (race/implementation detail), ignore.
+        }
+    }
+
+    private static OrderStatus RandomDeliveryStatusRealistic()
+    {
+        // For CLOSED deliveries only (called after open/in-treatment already handled)
+        // Distribution of the remaining 55% of orders:
+        // 40% Delivered (40/55 ≈ 73%)
+        // 5% Cancelled (5/55 ≈ 9%)
+      // 5% CustomerUnfound (5/55 ≈ 9%)
+   // 3% RefusedByCustomer (3/55 ≈ 5.5%)
+        // 2% DeliveryFailed (2/55 ≈ 3.5%)
+        
+        int v = s_rand.Next(0, 55);
+        if (v < 40) return OrderStatus.Delivered;
+        if (v < 45) return OrderStatus.Cancelled;
+    if (v < 50) return OrderStatus.CustomerUnfound;
+        if (v < 53) return OrderStatus.RefusedByCustomer;
+        return OrderStatus.DeliveryFailed;
     }
 
     private static OrderStatus RandomDeliveryStatus()

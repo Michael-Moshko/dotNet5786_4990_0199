@@ -4,54 +4,71 @@ using System.Runtime.CompilerServices;
 namespace Helpers;
 
 /// <summary>
-/// Internal BL manager for all Application's Configuration Variables and Clock logic policies
+/// Internal BL manager for application-wide configuration and clock policies.
+//
+/// Responsibilities:
+/// - Exposes the application clock (`Now`) which is stored in DAL config (may be simulated)
+/// - Reads/writes configuration values (manager credentials, company location, speed/range parameters)
+/// - Raises observer events so PL can refresh UI without polling (Stage5)
+/// - Hosts the simulator thread that periodically advances the clock (Stage7)
+///
+/// Concurrency:
+/// - `BlMutex` protects DAL operations that must not overlap with simulator ticks.
+/// - Some operations additionally use MethodImplOptions.Synchronized for simplicity.
 /// </summary>
-internal static class AdminManager //stage 4
+internal static class AdminManager //stage4
 {
-    #region Stage 4-7
-    private static readonly DalApi.IDal s_dal = DalApi.Factory.Get; //stage 4
+    #region Stage4-7
+    private static readonly DalApi.IDal s_dal = DalApi.Factory.Get; //stage4
 
     /// <summary>
-    /// Property for providing current application's clock value for any BL class that may need it
+    /// Current system time used throughout the application.
+    /// IMPORTANT: this is the DAL clock, which can be simulated (not DateTime.Now).
     /// </summary>
-    internal static DateTime Now { get => s_dal.Config.Clock; } //stage 4
+    internal static DateTime Now { get => s_dal.Config.Clock; } //stage4
 
-    internal static event Action? ConfigUpdatedObservers; //stage 5 - for config update observers
-    internal static event Action? ClockUpdatedObservers; //stage 5 - for clock update observers
+    // Stage5 observer events: PL subscribes to these to refresh live UI.
+    internal static event Action? ConfigUpdatedObservers; //stage5
+    internal static event Action? ClockUpdatedObservers; //stage5
 
-    private static Task? _periodicTask = null; //stage 7
+    // Placeholder for periodic tasks that may be scheduled on clock updates (Stage7).
+    // (Kept for stage structure/backward compatibility.)
+    private static Task? _periodicTask = null; //stage7
 
     /// <summary>
-    /// Method to update application's clock from any BL class as may be required
+    /// Updates the application's clock.
+    ///
+    /// Side effects:
+    /// - Kicks periodic jobs (e.g., auto-deactivate inactive couriers)
+    /// - Notifies order list observers so time-based fields refresh (TimeLeft, ScheduleStatus, etc.)
+    /// - Notifies clock observers (PL labels, dashboards)
+    ///
+    /// Note: this method does not take the global mutex; callers advancing clock from simulator already
+    /// serialize via the simulator loop and BL layers use `BlMutex` on state-changing operations.
     /// </summary>
-    /// <param name="newClock">updated clock value</param>
-    internal static void UpdateClock(DateTime newClock) //stage 4-7
+    /// <param name="newClock">New clock value to set in DAL.</param>
+    internal static void UpdateClock(DateTime newClock) //stage4-7
     {
-        var oldClock = s_dal.Config.Clock; //stage 4
-        s_dal.Config.Clock = newClock; //stage 4
+        var oldClock = s_dal.Config.Clock; //stage4 (kept for potential future logic)
+        s_dal.Config.Clock = newClock; //stage4
 
-        //Add calls here to any logic method that should be called periodically,
-        //after each clock update
-        //for example, Periodic students' updates:
-        // - Go through all students to update properties that are affected by the clock update
-        // - (students become not active after 5 years etc.)
-
-        //TO_DO: //stage 4
-        //CourierManager.DeactivateInactiveCouriers(); //stage 4. to be removed in stage 7 and replaced as below
-
-        //TO_DO: //stage 7
+        // Periodic/time-based business rule updates:
+        // Run off-thread to avoid blocking the simulator tick / UI thread.
         _ = Task.Run(() => CourierManager.DeactivateInactiveCouriers());
 
+        // Orders include time-based derived fields; notify list observers on every clock change.
+        OrderManager.Observers.NotifyListUpdated();
 
-        //Calling all the observers of clock update
-        ClockUpdatedObservers?.Invoke(); //prepared for stage 5
+        // Notify all UI observers that the clock changed.
+        ClockUpdatedObservers?.Invoke();
     }
 
     /// <summary>
-    /// Method for providing current configuration variables values for any BL class that may need it
+    /// Returns a snapshot of current configuration values.
+    /// The method is synchronized to keep a consistent view while simulator may update values.
     /// </summary>
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
-    internal static BO.Config GetConfig() //stage 4
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage7
+    internal static BO.Config GetConfig() //stage4
     => new BO.Config()
     {
         ManagerId = s_dal.Config.ManagerId,
@@ -70,126 +87,148 @@ internal static class AdminManager //stage 4
     };
 
     /// <summary>
-    /// Method for setting current configuration variables values for any BL class that may need it
+    /// Updates configuration values in DAL.
+    /// Only raises observer notifications if a value actually changed.
     /// </summary>
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
-    internal static void SetConfig(BO.Config configuration) //stage 4
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage7
+    internal static void SetConfig(BO.Config configuration) //stage4
     {
-        bool configChanged = false; // stage 5
+        bool configChanged = false; // stage5
 
-        if (s_dal.Config.ManagerId != configuration.ManagerId) // stage 5
+        if (s_dal.Config.ManagerId != configuration.ManagerId)
         {
             s_dal.Config.ManagerId = configuration.ManagerId;
-            configChanged = true; // stage 5
+            configChanged = true;
         }
-        if (s_dal.Config.ManagerPassword != configuration.ManagerPassword) // stage 5
+        if (s_dal.Config.ManagerPassword != configuration.ManagerPassword)
         {
             s_dal.Config.ManagerPassword = configuration.ManagerPassword;
-            configChanged = true; // stage 5
+            configChanged = true;
         }
-        if (s_dal.Config.CompanyAddress != configuration.CompanyAddress) // stage 5
+        if (s_dal.Config.CompanyAddress != configuration.CompanyAddress)
         {
             s_dal.Config.CompanyAddress = configuration.CompanyAddress;
-            configChanged = true; // stage 5
+            configChanged = true;
         }
-        if (s_dal.Config.MaxAirDistanceKm != configuration.MaxAirDistanceKm) // stage 5
+        if (s_dal.Config.MaxAirDistanceKm != configuration.MaxAirDistanceKm)
         {
             s_dal.Config.MaxAirDistanceKm = configuration.MaxAirDistanceKm;
-            configChanged = true; // stage 5
+            configChanged = true;
         }
-        if (s_dal.Config.CarAverageSpeedKmh != configuration.CarAverageSpeedKmh) // stage 5
+        if (s_dal.Config.CarAverageSpeedKmh != configuration.CarAverageSpeedKmh)
         {
             s_dal.Config.CarAverageSpeedKmh = configuration.CarAverageSpeedKmh;
-            configChanged = true; // stage 5
+            configChanged = true;
         }
-        if (s_dal.Config.MotorcycleAverageSpeedKmh != configuration.MotorcycleAverageSpeedKmh) // stage 5
+        if (s_dal.Config.MotorcycleAverageSpeedKmh != configuration.MotorcycleAverageSpeedKmh)
         {
             s_dal.Config.MotorcycleAverageSpeedKmh = configuration.MotorcycleAverageSpeedKmh;
-            configChanged = true; // stage 5
+            configChanged = true;
         }
-        if (s_dal.Config.BicycleAverageSpeedKmh != configuration.BicycleAverageSpeedKmh) // stage 5
+        if (s_dal.Config.BicycleAverageSpeedKmh != configuration.BicycleAverageSpeedKmh)
         {
             s_dal.Config.BicycleAverageSpeedKmh = configuration.BicycleAverageSpeedKmh;
-            configChanged = true; // stage 5
+            configChanged = true;
         }
-        if (s_dal.Config.TruckAverageSpeedKmh != configuration.TruckAverageSpeedKmh) // stage 5
+        if (s_dal.Config.TruckAverageSpeedKmh != configuration.TruckAverageSpeedKmh)
         {
             s_dal.Config.TruckAverageSpeedKmh = configuration.TruckAverageSpeedKmh;
-            configChanged = true; // stage 5
+            configChanged = true;
         }
-        if (s_dal.Config.MaxSupplyRange != configuration.MaxSupplyRange) // stage 5
+        if (s_dal.Config.MaxSupplyRange != configuration.MaxSupplyRange)
         {
             s_dal.Config.MaxSupplyRange = configuration.MaxSupplyRange;
-            configChanged = true; // stage 5
+            configChanged = true;
         }
-        if (s_dal.Config.RiskRange != configuration.RiskRange) // stage 5
+        if (s_dal.Config.RiskRange != configuration.RiskRange)
         {
             s_dal.Config.RiskRange = configuration.RiskRange;
-            configChanged = true; // stage 5
+            configChanged = true;
         }
-        if (s_dal.Config.InactivityRange != configuration.InactivityRange) // stage 5
+        if (s_dal.Config.InactivityRange != configuration.InactivityRange)
         {
             s_dal.Config.InactivityRange = configuration.InactivityRange;
-            configChanged = true; // stage 5
+            configChanged = true;
         }
 
-        //Calling all the observers of configuration update
-        if (configChanged) // stage 5
-            ConfigUpdatedObservers?.Invoke(); // stage 5
+        // Notify PL only if something changed.
+        if (configChanged)
+            ConfigUpdatedObservers?.Invoke();
     }
 
-    internal static void ResetDB() //stage 4-7
-    {
-        lock (BlMutex) //stage 7
-        {
-            s_dal.ResetDB(); //stage 4
-            AdminManager.UpdateClock(AdminManager.Now); //stage 5 - needed since we want the label on Pl to be updated
-            AdminManager.SetConfig(AdminManager.GetConfig()); //stage 5 - needed to update PL 
-        }
-    }
-
-    internal static void InitializeDB() //stage 4-7
-    {
-        lock (BlMutex) //stage 7
-        {
-            DalTest.Initialization.Do(); //stage 4
-            AdminManager.UpdateClock(AdminManager.Now);  //stage 5 - needed since we want the label on Pl to be updated           
-            AdminManager.SetConfig(AdminManager.GetConfig()); //stage 5 - needed for update the PL
-        }
-    }
-
-    #endregion Stage 4-7
-
-    #region Stage 7 base
-
-    /// <summary>    
-    /// Mutex to use from BL methods to get mutual exclusion while the simulator is running
-    /// </summary>
-    internal static readonly object BlMutex = new(); // BlMutex = s_dal; // This field is actually the same as s_dal - it is defined for readability of locks
     /// <summary>
-    /// The thread of the simulator
+    /// Resets DAL storage and triggers UI refresh via clock/config observers.
+    /// </summary>
+    internal static void ResetDB() //stage4-7
+    {
+        lock (BlMutex) //stage7
+        {
+            // DAL reset wipes stored entities and resets configuration counters.
+            s_dal.ResetDB(); //stage4
+
+            // Force observer notifications so PL refreshes clock/config after reset.
+            AdminManager.UpdateClock(AdminManager.Now);
+            AdminManager.SetConfig(AdminManager.GetConfig());
+        }
+    }
+
+    /// <summary>
+    /// Initializes DAL storage with sample data and triggers UI refresh via clock/config observers.
+    /// </summary>
+    internal static void InitializeDB() //stage4-7
+    {
+        lock (BlMutex) //stage7
+        {
+            // Seed DAL with deterministic sample data (used for demos/tests).
+            DalTest.Initialization.Do(); //stage4
+
+            // Force observer notifications so PL refreshes after initialization.
+            AdminManager.UpdateClock(AdminManager.Now);
+            AdminManager.SetConfig(AdminManager.GetConfig());
+        }
+    }
+
+    #endregion Stage4-7
+
+    #region Stage7 base
+
+    /// <summary>
+    /// Global BL mutex for Stage7 simulator support.
+    /// Used to serialize accesses that must not overlap with simulator ticks.
+    /// </summary>
+    internal static readonly object BlMutex = new();
+
+    /// <summary>
+    /// Simulator thread (ticks the system clock once per second).
+    /// When not null => simulator is running.
     /// </summary>
     private static volatile Thread? s_thread;
+
     /// <summary>
-    /// The Interval for clock updating
-    /// in minutes by second (default value is 1, will be set on Start())    
+    /// Clock advance interval (in minutes) applied each simulator tick (once per second).
     /// </summary>
-    private static int s_interval = 1;
+    private static int s_interval =1;
+
     /// <summary>
-    /// The flag that signs whether simulator is running
-    /// 
+    /// Cancellation flag for the simulator loop.
+    /// </summary>
     private static volatile bool s_stop = false;
 
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
+    [MethodImpl(MethodImplOptions.Synchronized)] //stage7
     public static void ThrowOnSimulatorIsRunning()
     {
+        // Used by BL write operations to prevent changing system state while simulator is ticking.
         if (s_thread is not null)
             throw new BO.BlInvalidPerformanceWhileSimulatorRunningException("Cannot perform the operation since Simulator is running");
     }
 
-    /*[MethodImpl(MethodImplOptions.Synchronized)] //stage 7   */
+    /// <summary>
+    /// Starts the simulator.
+    /// Each tick occurs once per second and advances the application clock by `interval` minutes.
+    /// </summary>
     internal static void Start(int interval)
     {
+        // Start simulator only if not already running.
         if (s_thread is null)
         {
             s_interval = interval;
@@ -199,13 +238,16 @@ internal static class AdminManager //stage 4
         }
     }
 
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
+    /// <summary>
+    /// Stops the simulator thread.
+    /// </summary>
     internal static void Stop()
     {
+        // Signal thread to stop and wake it if it is sleeping.
         if (s_thread is not null)
         {
             s_stop = true;
-            s_thread.Interrupt(); //awake a sleeping thread
+            s_thread.Interrupt();
             s_thread.Name = "ClockRunner stopped";
             s_thread = null;
         }
@@ -217,28 +259,27 @@ internal static class AdminManager //stage 4
     {
         while (!s_stop)
         {
+            // One tick: advance the system clock by s_interval minutes.
             UpdateClock(Now.AddMinutes(s_interval));
 
-            //TO_DO: //stage7
-            //Add calls here to any logic simulation that was required in stage7
-            //for example: course registration simulation
-            /*if (_simulateTask is null || _simulateTask.IsCompleted)//stage7
-                _simulateTask = Task.Run(() => StudentManager.SimulateCourseRegistrationAndGrade());
-            */
-            //etc...
+            // Periodic logic is triggered by UpdateClock as well; this extra call is kept from stage scaffolding.
             _ = Task.Run(() => CourierManager.DeactivateInactiveCouriers());
 
-            //stage7: couriers routine simulation (once per second, non-overlapping)
+            // Stage7 simulation: run courier routine once per second, but never overlap executions.
             if (_simulateTask is null || _simulateTask.IsCompleted)
                 _simulateTask = Task.Run(() => CourierManager.SimulateCourierRoutineAsync());
 
             try
             {
-                Thread.Sleep(1000); //1 second
+                // Simulator runs at1Hz (one tick per second).
+                Thread.Sleep(1000);
             }
-            catch (ThreadInterruptedException) { }
+            catch (ThreadInterruptedException)
+            {
+                // Expected when Stop() interrupts the sleep.
+            }
         }
     }
 
-    #endregion Stage 7 base
+    #endregion Stage7 base
 }

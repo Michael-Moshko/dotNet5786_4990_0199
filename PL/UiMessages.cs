@@ -7,7 +7,14 @@ namespace PL;
 
 /// <summary>
 /// Centralized helper for user-facing dialogs.
-/// Keeps UI messages consistent and avoids leaking technical details to the client.
+///
+/// Goals:
+/// - Keep UI messages consistent across windows.
+/// - Avoid leaking technical details (stack traces, internal types) to end users.
+/// - Provide small mapping layer from BL exceptions to actionable guidance.
+///
+/// NOTE: This is a simple helper (not a logging framework).
+/// Technical details are written to Debug output only.
 /// </summary>
 internal static class UiMessages
 {
@@ -25,6 +32,7 @@ internal static class UiMessages
 
  /// <summary>
  /// Shows a friendly error to the user and logs the technical details to Debug output.
+ /// This helps developers diagnose issues without exposing internal exceptions to users.
  /// </summary>
  internal static void Error(Exception ex, string userMessage, string title = "Error")
  {
@@ -35,10 +43,14 @@ internal static class UiMessages
 
  /// <summary>
  /// Converts known BL exceptions/messages into clear, user-friendly guidance.
+ ///
+ /// Guidance:
+ /// - Prefer mapping by exception type (stable) over parsing message text.
+ /// - Use message parsing only as a fallback for mixed legacy exceptions.
  /// </summary>
  internal static string ToUserMessage(Exception ex)
  {
- // Prefer mapping by exception type (strongest signal)
+ // Prefer mapping by exception type (strongest and most stable signal).
  if (ex is BO.BlBadAddress)
  return "We couldn't recognize the address. Please check the address (street, number, city) and try again.";
 
@@ -54,7 +66,7 @@ internal static class UiMessages
  return "Sign in failed. Please check your User ID and password and try again.";
  }
 
- // Address / map / geocoding type errors (message-based)
+ // Address / map / geocoding type errors (message-based fallback).
  if (msg.Contains("geocode", StringComparison.OrdinalIgnoreCase) ||
  msg.Contains("geocod", StringComparison.OrdinalIgnoreCase) ||
  msg.Contains("Could not geocode", StringComparison.OrdinalIgnoreCase) ||
@@ -64,7 +76,7 @@ internal static class UiMessages
  return "We couldn't recognize the address. Please check the address (street, number, city) and try again.";
  }
 
- // Extract values from common BL messages to help the user understand what was wrong
+ // Extract values from common BL messages to help the user understand what was wrong.
  // Examples:
  // - "Invalid Israeli ID:123"
  // - "Invalid Israeli phone number format:050..."
@@ -105,7 +117,7 @@ internal static class UiMessages
  if (msg.Contains("exceeds system limit", StringComparison.OrdinalIgnoreCase))
  return "The value you entered is above the allowed limit. Please lower it and try again.";
 
- // Fallback: show original message if it looks user-facing, otherwise generic.
+ // Fallback: if message looks user-facing, show it; otherwise show generic.
  if (!string.IsNullOrWhiteSpace(msg) && msg.Length <=160 && !LooksTechnical(msg))
  return msg;
 
@@ -122,7 +134,7 @@ internal static class UiMessages
 
  private static bool LooksTechnical(string msg)
  {
- // Avoid showing messages that look like developer/debug output.
+ // Heuristics to avoid showing developer-centric messages.
  return msg.Contains("Exception", StringComparison.OrdinalIgnoreCase) ||
  msg.Contains("Stack", StringComparison.OrdinalIgnoreCase) ||
  msg.Contains("System.", StringComparison.OrdinalIgnoreCase) ||

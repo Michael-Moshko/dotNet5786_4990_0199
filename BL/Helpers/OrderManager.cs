@@ -5,11 +5,24 @@ using DO;
 
 namespace Helpers;
 
+/// <summary>
+/// Internal BL manager for order and delivery business logic.
+///
+/// Key design decisions:
+/// - Order "status" is NOT stored on the order entity; it is derived from delivery history.
+/// - Read/list operations MUST NOT call external services (geocoding/OSRM). Those are performed only on Add/Update.
+/// - Uses `AdminManager.BlMutex` (Stage7) to serialize DAL access while simulator is running.
+/// - Uses `Observers` (Stage5) to notify PL to refresh lists/details when deliveries/orders change.
+/// </summary>
 internal static class OrderManager
 {
-    internal static ObserverManager Observers = new(); //stage5 
+    internal static ObserverManager Observers = new(); //stage5
     private static IDal s_dal = DalApi.Factory.Get; //stage4
 
+    /// <summary>
+    /// Remaining time until order deadline (OrderTime + MaxSupplyRange), relative to the system clock (DAL clock).
+    /// Returns zero for closed orders.
+    /// </summary>
     private static TimeSpan CalculateTimeRemaining(int orderId)
     {
         lock (AdminManager.BlMutex) //stage7
@@ -18,23 +31,34 @@ internal static class OrderManager
             if (order is null)
                 return TimeSpan.Zero;
 
-            // Lifecycle status derived from last delivery (handles re-opened orders)
+            // Order status is derived from the most recent delivery.
             var lifecycle = CalculateOrderLifecycleStatus(orderId);
+
+            // Closed orders: no remaining time is displayed.
             if (lifecycle is BO.OrderStatus.Delivered or BO.OrderStatus.RefusedByCustomer or BO.OrderStatus.Cancelled)
                 return TimeSpan.Zero;
 
-            // Deadline is always based on order creation time
-            DateTime maxSupplyTime = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
+            // Business rule: deadline is based on order creation time + MaxSupplyRange.
+            DateTime deadline = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
+
+            // IMPORTANT: use the system clock (can be simulated), not DateTime.Now.
             DateTime now = s_dal.Config.Clock;
 
-            var remaining = maxSupplyTime - now;
+            // Clamp negative values to zero so UI won't show negative remaining time.
+            var remaining = deadline - now;
             return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
         }
     }
 
+    /// <summary>
+    /// Computes the user-facing lifecycle status of an order based on its delivery history.
+    /// </summary>
     private static BO.OrderStatus CalculateOrderLifecycleStatus(int orderId)
     {
-        // Order lifecycle is derived from the most recent delivery attempt.
+        // Lifecycle is derived from the most recent delivery attempt:
+        // - No deliveries => Open
+        // - Last delivery without EndDeliveryTime => InTreatment
+        // - Otherwise => closed status, with a rule that certain failures reopen the order
         var deliveries = s_dal.Delivery
             .ReadAll(d => d.OrderId == orderId)
             .OrderBy(d => d.StartDeliveryTime)
@@ -48,7 +72,7 @@ internal static class OrderManager
         if (last.EndDeliveryTime is null)
             return BO.OrderStatus.InTreatment;
 
-        // closed delivery attempt
+        // Closed delivery attempt.
         return last.Status switch
         {
             DO.OrderStatus.Delivered => BO.OrderStatus.Delivered,
@@ -62,18 +86,23 @@ internal static class OrderManager
         };
     }
 
+    /// <summary>
+    /// Returns full order details for the order screen.
+    /// NOTE: this method must stay offline (no external geocoding/OSRM calls).
+    /// </summary>
     internal static BO.Order GetOrderDetails(int orderId, int requesterId)
     {
         lock (AdminManager.BlMutex) //stage7
         {
-            DO.Order doOrder;
-            doOrder = s_dal.Order.Read(orderId) ?? throw new BO.BlDoesNotExistException($"Order with id={orderId} does not exist");
+            DO.Order doOrder = s_dal.Order.Read(orderId)
+                ?? throw new BO.BlDoesNotExistException($"Order with id={orderId} does not exist");
 
             // IMPORTANT: Do NOT call external geocoding APIs on read/list operations.
-            // Coordinates are calculated only on AddOrder or when the order address changes in UpdateOrderDetails.
+            // Coordinates are calculated only on AddOrder or when the order address changes.
             double latitude = doOrder.Latitude;
             double longitude = doOrder.Longitude;
 
+            // The most recent delivery is used to compute schedule status.
             var lastDelivery = s_dal.Delivery.ReadAll(d => d.OrderId == orderId)
                 .OrderBy(d => d.StartDeliveryTime)
                 .LastOrDefault();
@@ -91,18 +120,29 @@ internal static class OrderManager
                 CustomerName = doOrder.CustomerName,
                 IsBreakable = doOrder.IsBreakable,
                 Weight = doOrder.Weight,
+
+                // Haversine (air) distance from company to order.
                 AirDistance = Tools.CalculateAirDistance(
                     doOrder.Latitude,
                     doOrder.Longitude,
-                    s_dal.Config.Latitude ?? 0,
-                    s_dal.Config.Longitude ?? 0),
+                    s_dal.Config.Latitude ??0,
+                    s_dal.Config.Longitude ??0),
+
+                // Only relevant when an active delivery exists.
                 EstimateDeliveryTime = CalculateEstimatedDeliveryTime(orderId),
                 MaxDeliveryTime = CalculateMaxDeliveryTime(orderId),
+
                 OrderStatus = CalculateOrderLifecycleStatus(orderId),
+
+                // If no deliveries exist, default to OnTime.
                 ScheduleStatus = lastDelivery != null
-                    ? (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(lastDelivery)
-                    : BO.ScheduleStatus.OnTime, // Default for orders without deliveries
+                    ? CourierManager.CalculateScheduleStatusForDelivery(lastDelivery)
+                    : BO.ScheduleStatus.OnTime,
+
+                // Remaining time until deadline (OrderTime + MaxSupplyRange).
                 TimeLeft = CalculateTimeRemaining(orderId),
+
+                // Delivery history list for this order.
                 DeliveriesOfThisOrder = GetDeliveriesForOrder(orderId),
             };
         }
@@ -110,15 +150,22 @@ internal static class OrderManager
 
     internal static void DeleteOrder(int orderId, int requesterId)
     {
+        // Business decision: orders are not physically deleted (keeps history/auditability).
         throw new BO.BlInvalidActionException("Orders cannot be deleted from the system.");
     }
 
     internal static void AddOrder(BO.Order order, int requesterId)
         => AddOrderAsync(order, requesterId).GetAwaiter().GetResult();
 
+    /// <summary>
+    /// Adds a new order.
+    /// This is the place where external calls are allowed:
+    /// - geocoding to get coordinates
+    /// - route distance caching (walk/drive) for offline future calculations
+    /// </summary>
     internal static async Task AddOrderAsync(BO.Order order, int requesterId)
     {
-        // ALWAYS get fresh coordinates from address - don't trust incoming coordinates
+        // Always geocode on add to ensure DAL coordinates match the address.
         var coordinates = await Tools.GetCoordinatesFromAddressAsync(order.Address).ConfigureAwait(false);
 
         if (coordinates is null)
@@ -126,7 +173,7 @@ internal static class OrderManager
             throw new BO.BlInvalidValueException($"Could not geocode address: {order.Address}. Please verify the address is valid.");
         }
 
-        // Pre-calc route distances once (nullable on failure)
+        // Pre-calc route distances once (nullable on failure) so later list/details logic can stay offline.
         double? walkKm = null;
         double? driveKm = null;
         if (s_dal.Config.Latitude is double companyLat && s_dal.Config.Longitude is double companyLon)
@@ -139,10 +186,10 @@ internal static class OrderManager
 
         DO.Order doOrder = new()
         {
-            Id = 0, // Changed from 8 to 0 for auto-generation
+            Id =0, //0 => auto-generated by DAL
             OrderTime = order.OrderOpenTime,
-            Latitude = coordinates.Value.Latitude,  // Use API coordinates
-            Longitude = coordinates.Value.Longitude, // Use API coordinates
+            Latitude = coordinates.Value.Latitude, // Persist API coordinates
+            Longitude = coordinates.Value.Longitude,
             Address = order.Address,
             Description = order.Description,
             OrderType = (DO.OrderType)order.OrderType,
@@ -156,52 +203,55 @@ internal static class OrderManager
 
         try
         {
-            lock (AdminManager.BlMutex) //stage 7            
+            lock (AdminManager.BlMutex) //stage7
                 s_dal.Order.Create(doOrder);
         }
         catch (DO.DalAlreadyExistsException ex)
         {
+            // Wrap DAL exception as BL exception.
             throw new BO.BlAlreadyExistsException($"Order with ID {order.OrderId} already exists", ex);
         }
         catch (Exception ex)
         {
             throw new BO.BlInvalidActionException($"Failed to create order: {ex.Message}", ex);
         }
-        Observers.NotifyListUpdated(); //stage 5
+
+        // Notify list observers so order lists refresh.
+        Observers.NotifyListUpdated();
     }
 
+    /// <summary>
+    /// Assigns an order to a courier by creating a new delivery attempt.
+    /// </summary>
     internal static void ChooseOrderForTreatment(int requesterId, int courierId, int orderId)
     {
         lock (AdminManager.BlMutex) //stage7
         {
-            // Step1: Validate that the order exists
+            // Validate order exists.
             _ = s_dal.Order.Read(orderId)
                    ?? throw new BO.BlDoesNotExistException($"Order with id={orderId} does not exist");
 
-            // Step2: Validate that the courier exists
+            // Validate courier exists.
             var courier = s_dal.Courier.ReadAll()
                          .FirstOrDefault(c => c.Id == courierId)
                          ?? throw new BO.BlDoesNotExistException($"Courier with id={courierId} does not exist");
 
-            // Step3: Determine lifecycle status (business meaning)
+            // Validate pickable state using derived lifecycle.
             var lifecycle = CalculateOrderLifecycleStatus(orderId);
-
-            // Step4: Validate pickable state
             if (lifecycle == BO.OrderStatus.InTreatment)
                 throw new BO.BlInvalidActionException($"Order with id={orderId} is already in treatment and cannot be selected");
 
             if (lifecycle is BO.OrderStatus.Delivered or BO.OrderStatus.Cancelled or BO.OrderStatus.RefusedByCustomer)
                 throw new BO.BlInvalidActionException($"Order with id={orderId} is already closed and cannot be selected for treatment");
 
-            // Step5: Get current system time from AdminManager
+            // Use system time (DAL clock).
             DateTime now = AdminManager.Now;
 
-            // Step6: Calculate actual route distance based on courier vehicle type
+            // Use cached walk/drive distance when available; selection flow does not call external OSRM.
             double? actualDistance = CalculateActualRouteDistance(courierId, orderId);
 
-            // Step7: Create a new delivery record with the order and courier
             var newDelivery = new DO.Delivery(
-                Id: 0,
+                Id:0,
                 OrderId: orderId,
                 CourierId: courierId,
                 shippingType: (DO.VehicleType)courier.CourierType,
@@ -210,7 +260,6 @@ internal static class OrderManager
                 DelvieryDistance: actualDistance,
                 Status: null);
 
-            // Step8: Attempt to create the delivery in the data layer
             try
             {
                 s_dal.Delivery.Create(newDelivery);
@@ -327,70 +376,28 @@ internal static class OrderManager
 
     internal static int[] GetOrderSummary()
     {
-        // Array size: 5 OrderStatus values × 3 ScheduleStatus values = 15
+        // Array size:5 OrderStatus values ×3 ScheduleStatus values =15
         int[] summary = new int[15];
 
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
             // Get all orders
             var allOrders = s_dal.Order.ReadAll();
 
-            // Group orders by their OrderStatus and ScheduleStatus combination
-            var groupedOrders = allOrders
-                .Select(order =>
-                {
-                    var deliveries = s_dal.Delivery
-                        .ReadAll(d => d.OrderId == order.Id)
-                        .OrderBy(d => d.StartDeliveryTime)
-                        .ToList();
-
-                    var lastDelivery = deliveries.LastOrDefault();
-
-                    var orderStatus = (BO.OrderStatus)CourierManager.CalculateOrderStatus(order.Id);
-                    var scheduleStatus = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatusForDelivery(lastDelivery!);
-
-                    return new { OrderStatus = orderStatus, ScheduleStatus = scheduleStatus };
-                })
-                .GroupBy(x => new { x.OrderStatus, x.ScheduleStatus });
-
-            // Populate the summary array from grouped results
-            foreach (var group in groupedOrders)
+            foreach (var order in allOrders)
             {
-                int orderStatusIndex = (int)group.Key.OrderStatus;
-                int scheduleStatusIndex = (int)group.Key.ScheduleStatus;
-                int arrayIndex = (orderStatusIndex * 3) + scheduleStatusIndex;
+                var orderStatus = CalculateOrderLifecycleStatus(order.Id);
+                var scheduleStatus = CalculateScheduleStatusForOrderList(order.Id);
 
-                summary[arrayIndex] = group.Count();
+                int orderStatusIndex = (int)orderStatus;
+                int scheduleStatusIndex = (int)scheduleStatus;
+                int arrayIndex = (orderStatusIndex *3) + scheduleStatusIndex;
+
+                if (arrayIndex >=0 && arrayIndex < summary.Length)
+                    summary[arrayIndex]++;
             }
 
             return summary;
-        }
-    }
-
-    private static TimeSpan CalculateCompletionTime(int orderId)
-    {
-        lock (AdminManager.BlMutex) //stage 7
-        {
-            // Get the order
-            var order = s_dal.Order.Read(orderId);
-            if (order is null)
-                return TimeSpan.Zero;
-
-            var lifecycle = CalculateOrderLifecycleStatus(orderId);
-            if (lifecycle is BO.OrderStatus.Open or BO.OrderStatus.InTreatment)
-                return TimeSpan.Zero;
-
-            // Closed -> compute last delivery end time - order creation time
-            var lastDelivery = s_dal.Delivery
-                .ReadAll(d => d.OrderId == orderId)
-                .OrderBy(d => d.StartDeliveryTime)
-                .LastOrDefault();
-
-            if (lastDelivery?.EndDeliveryTime is not DateTime end)
-                return TimeSpan.Zero;
-
-            var completion = end - order.OrderTime;
-            return completion > TimeSpan.Zero ? completion : TimeSpan.Zero;
         }
     }
 
@@ -410,24 +417,98 @@ internal static class OrderManager
             var last = deliveries.LastOrDefault();
             var lifecycle = CalculateOrderLifecycleStatus(orderId);
 
-            DateTime maxSupplyTime = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
+            DateTime deadline = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
+            DateTime now = s_dal.Config.Clock;
 
-            // CASE A: CLOSED
+            // CLOSED: status is about whether the order met the deadline.
+            // If delivery exists, use its end time; otherwise treat as on time.
             if (lifecycle is BO.OrderStatus.Delivered or BO.OrderStatus.RefusedByCustomer or BO.OrderStatus.Cancelled)
             {
-                if (last?.EndDeliveryTime is not DateTime end)
+                var end = last?.EndDeliveryTime;
+                if (end is null)
                     return BO.ScheduleStatus.OnTime;
 
-                return end > maxSupplyTime ? BO.ScheduleStatus.Late : BO.ScheduleStatus.OnTime;
+                return end.Value > deadline ? BO.ScheduleStatus.Late : BO.ScheduleStatus.OnTime;
             }
 
-            // CASE B/C: OPEN or IN TREATMENT (incl. re-opened orders)
-            DateTime now = s_dal.Config.Clock;
-            if (now > maxSupplyTime)
+            // OPEN / IN TREATMENT: determine if it's late already, otherwise whether it's in risk.
+            if (now > deadline)
                 return BO.ScheduleStatus.Late;
 
-            var remaining = maxSupplyTime - now;
-            return remaining < s_dal.Config.RiskRange ? BO.ScheduleStatus.InRisk : BO.ScheduleStatus.OnTime;
+            var timeLeft = deadline - now;
+
+            // Estimate travel time for *this* order:
+            // - If order is currently in treatment => we know the courier type from the active delivery
+            // - If order is open (no active delivery) => use the cached walk/drive distance and assume fastest realistic option:
+            // treat DriveDistance as the relevant one when available, otherwise WalkDistance.
+            TimeSpan estTravel = TimeSpan.Zero;
+
+            // In treatment: estimate remaining based on active courier vehicle + cached distance; fallback to air distance.
+            if (lifecycle == BO.OrderStatus.InTreatment && last is not null && last.EndDeliveryTime is null)
+            {
+                estTravel = EstimateDurationForVehicle(last.shippingType, order) ?? TimeSpan.Zero;
+            }
+            else
+            {
+                // Open: estimate as walking if only walk distance exists; otherwise driving.
+                // (This keeps it simple and matches "walk distance => walk risk time, else vehicle calc".)
+                var useVehicle = order.DriveDistanceKm.HasValue ? DO.VehicleType.Car : DO.VehicleType.Bike;
+                estTravel = EstimateDurationForVehicle(useVehicle, order) ?? TimeSpan.Zero;
+            }
+
+            // Risk rule:
+            // OnTime: enough buffer beyond risk zone.
+            // InRisk: remaining time is within (estimated travel + RiskRange).
+            // Late already handled above.
+            var riskThreshold = estTravel + s_dal.Config.RiskRange;
+            return timeLeft <= riskThreshold ? BO.ScheduleStatus.InRisk : BO.ScheduleStatus.OnTime;
+        }
+    }
+
+    private static TimeSpan? EstimateDurationForVehicle(DO.VehicleType vehicleType, DO.Order order)
+    {
+        // prefer cached route distance by "walking" vs "driving"
+        double? distanceKm = vehicleType == DO.VehicleType.Bike
+            ? order.WalkDistanceKm
+            : order.DriveDistanceKm;
+
+        // fallback to air distance (no OSRM calls here)
+        if (!distanceKm.HasValue || distanceKm.Value <=0)
+        {
+            try
+            {
+                distanceKm = Tools.CalculateAirDistance(order.Latitude, order.Longitude, s_dal.Config.Latitude, s_dal.Config.Longitude);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        double speedKmh = vehicleType switch
+        {
+            DO.VehicleType.Car => s_dal.Config.CarAverageSpeedKmh,
+            DO.VehicleType.Motorcycle => s_dal.Config.MotorcycleAverageSpeedKmh,
+            DO.VehicleType.Bike => s_dal.Config.BicycleAverageSpeedKmh,
+            DO.VehicleType.Truck => s_dal.Config.TruckAverageSpeedKmh,
+            _ => s_dal.Config.BicycleAverageSpeedKmh
+        };
+
+        if (speedKmh <=0)
+            return null;
+
+        return TimeSpan.FromHours(distanceKm.Value / speedKmh);
+    }
+
+    internal static IEnumerable<BO.OrderInList> GetAllOrdersList()
+    {
+        lock (AdminManager.BlMutex) //stage 7
+        {
+            // Read all orders from DAL
+            var allOrders = s_dal.Order.ReadAll();
+
+            // Convert to OrderInList using the existing helper method
+            return ConvertToOrderInList(allOrders);
         }
     }
 
@@ -733,7 +814,6 @@ internal static class OrderManager
             DelvieryDistance = distance
         };
 
-
         // Step7: Update the delivery in the data layer
         try
         {
@@ -749,17 +829,6 @@ internal static class OrderManager
         }
 
         Observers.NotifyItemUpdated(updatedDelivery.Id); //stage 5
-    }
-    internal static IEnumerable<BO.OrderInList> GetAllOrdersList()
-    {
-        lock (AdminManager.BlMutex) //stage 7
-        {
-            // Read all orders from DAL
-            var allOrders = s_dal.Order.ReadAll();
-
-            // Convert to OrderInList using the existing helper method
-            return ConvertToOrderInList(allOrders);
-        }
     }
     internal static IEnumerable<BO.ClosedDeliveryInList> GetClosedDeliveriesForCourier(int courierId)
     {
@@ -795,151 +864,6 @@ internal static class OrderManager
                     DeliveryDistanceByCourier = delivery.DelvieryDistance ?? 0.0
                 };
             });
-        }
-    }
-    private static TimeSpan? EstimateDurationForCourier(DO.VehicleType courierType, DO.Order order)
-    {
-        // Pick cached distance by courier type
-        double? distanceKm = courierType == DO.VehicleType.Bike
-            ? order.WalkDistanceKm
-            : order.DriveDistanceKm;
-
-        // If we don't have cached route distance (and we must not call OSRM here), fall back to air distance.
-        if (!distanceKm.HasValue || distanceKm.Value <= 0)
-        {
-            try
-            {
-                lock (AdminManager.BlMutex) //stage 7
-                {
-                    distanceKm = Tools.CalculateAirDistance(
-                    order.Latitude,
-                    order.Longitude,
-                    s_dal.Config.Latitude,
-                    s_dal.Config.Longitude);
-                }
-            }
-            catch
-            {
-                return null;
-            }
-        }
-        lock (AdminManager.BlMutex) //stage 7
-        {
-            double speedKmh = courierType switch
-            {
-                DO.VehicleType.Car => s_dal.Config.CarAverageSpeedKmh,
-                DO.VehicleType.Motorcycle => s_dal.Config.MotorcycleAverageSpeedKmh,
-                DO.VehicleType.Bike => s_dal.Config.BicycleAverageSpeedKmh,
-                DO.VehicleType.Truck => s_dal.Config.TruckAverageSpeedKmh,
-                _ => s_dal.Config.BicycleAverageSpeedKmh
-            };
-
-            if (speedKmh <= 0)
-                return null;
-
-            return TimeSpan.FromHours(distanceKm.Value / speedKmh);
-        }
-    }
-
-    internal static IEnumerable<BO.OpenOrderInList> GetOpenOrdersForCourierSelection(
-        int courierId,
-        bool onlyWithinPersonalMaxDistance)
-    {
-        // Step1: Get courier details
-        lock (AdminManager.BlMutex) //stage 7
-        {
-            var courier = s_dal.Courier.ReadAll()
-            .FirstOrDefault(c => c.Id == courierId)
-            ?? throw new BO.BlDoesNotExistException($"Courier with id={courierId} does not exist");
-
-            // Step 2: Read all orders
-            var allOrders = s_dal.Order.ReadAll();
-
-            // Step 3: Filter orders that are selectable ("open for picking") according to project rules:
-            // - Delivered / RefusedByCustomer / Cancelled => order is closed => NOT pickable.
-            // - CustomerUnfound => delivery closed, order re-opens => pickable.
-            // - DeliveryFailed => delivery closed immediately, order stays open => pickable.
-            // - Active delivery (EndDeliveryTime == null) => order in progress => NOT pickable.
-            // - No delivery exists yet => pickable.
-            var openOrders = allOrders.Where(order =>
-            {
-                var deliveries = s_dal.Delivery
-                    .ReadAll(d => d.OrderId == order.Id)
-                    .OrderBy(d => d.StartDeliveryTime)
-                    .ToList();
-
-                var lastDelivery = deliveries.LastOrDefault();
-
-                // never assigned yet
-                if (lastDelivery is null)
-                    return true;
-
-                // currently being delivered
-                if (lastDelivery.EndDeliveryTime is null)
-                    return false;
-
-                // delivery already closed: must have a status to decide
-                if (lastDelivery.Status is null)
-                    return false;
-
-                // re-pickable outcomes only
-                return lastDelivery.Status.Value is DO.OrderStatus.CustomerUnfound or DO.OrderStatus.DeliveryFailed;
-            });
-
-            // Step 4: Filter by courier's max distance if required
-            if (onlyWithinPersonalMaxDistance && courier.MaxDistance.HasValue)
-            {
-                openOrders = openOrders.Where(order =>
-                {
-                    double airDistance = Tools.CalculateAirDistance(
-                        order.Latitude,
-                        order.Longitude,
-                        s_dal.Config.Latitude ?? 0,
-                        s_dal.Config.Longitude ?? 0);
-
-                    return airDistance <= courier.MaxDistance.Value;
-                });
-            }
-
-            // Step 5: materialize once
-            var openOrdersList = openOrders.ToList();
-
-            return openOrdersList.Select(order =>
-            {
-                double airDistance = Tools.CalculateAirDistance(
-                    order.Latitude,
-                    order.Longitude,
-                    s_dal.Config.Latitude ?? 0,
-                    s_dal.Config.Longitude ?? 0);
-
-                DateTime maxDeliveryTime = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
-                DateTime now = AdminManager.Now;
-                TimeSpan timeLeft = maxDeliveryTime - now;
-                timeLeft = timeLeft > TimeSpan.Zero ? timeLeft : TimeSpan.Zero;
-
-                double? cachedByCourier = courier.CourierType == DO.VehicleType.Bike
-                    ? order.WalkDistanceKm
-                    : order.DriveDistanceKm;
-
-                // Estimate travel time based on cached route distance + average speed
-                TimeSpan? estimate = EstimateDurationForCourier(courier.CourierType, order);
-
-                return new BO.OpenOrderInList
-                {
-                    OrderId = order.Id,
-                    CourierId = courierId,
-                    OrderType = (BO.OrderType)order.OrderType,
-                    DeliveryAddress = order.Address,
-                    DeliveryAirDistance = airDistance,
-                    DeliveryDistanceByCourier = cachedByCourier,
-                    ActualTimeEstimate = estimate,
-                    ScheduleStatusNow = (BO.ScheduleStatus)CourierManager.CalculateScheduleStatus(order.OrderTime),
-                    HowManyTimeLeft = timeLeft,
-                    LongestDeliveryTime = maxDeliveryTime,
-                    Weight = order.Weight,
-                    IsBreakable = order.IsBreakable
-                };
-            }).ToList();
         }
     }
     private static double? CalculateActualRouteDistance(int courierId, int orderId)
@@ -1074,6 +998,145 @@ internal static class OrderManager
             //8. Notify observers (order lifecycle is derived from deliveries)
             Observers.NotifyItemUpdated(delivery.OrderId);
             Observers.NotifyListUpdated();
+        }
+    }
+
+    internal static IEnumerable<BO.OpenOrderInList> GetOpenOrdersForCourierSelection(
+     int courierId,
+     bool onlyWithinPersonalMaxDistance)
+    {
+        // Step1: Get courier details
+        lock (AdminManager.BlMutex) //stage7
+        {
+            var courier = s_dal.Courier.ReadAll()
+            .FirstOrDefault(c => c.Id == courierId)
+            ?? throw new BO.BlDoesNotExistException($"Courier with id={courierId} does not exist");
+
+            // Step2: Read all orders
+            var allOrders = s_dal.Order.ReadAll();
+
+            // Step3: selectable open orders (same rules as before)
+            var openOrders = allOrders.Where(order =>
+            {
+                var deliveries = s_dal.Delivery
+                .ReadAll(d => d.OrderId == order.Id)
+                .OrderBy(d => d.StartDeliveryTime)
+                .ToList();
+
+                var lastDelivery = deliveries.LastOrDefault();
+
+                if (lastDelivery is null)
+                    return true;
+
+                if (lastDelivery.EndDeliveryTime is null)
+                    return false;
+
+                if (lastDelivery.Status is null)
+                    return false;
+
+                return lastDelivery.Status.Value is DO.OrderStatus.CustomerUnfound or DO.OrderStatus.DeliveryFailed;
+            });
+
+            // Step4: Filter by courier's max distance if required
+            if (onlyWithinPersonalMaxDistance && courier.MaxDistance.HasValue)
+            {
+                openOrders = openOrders.Where(order =>
+                {
+                    double airDistance = Tools.CalculateAirDistance(
+                    order.Latitude,
+                    order.Longitude,
+                    s_dal.Config.Latitude ??0,
+                    s_dal.Config.Longitude ??0);
+
+                    return airDistance <= courier.MaxDistance.Value;
+                });
+            }
+
+            var openOrdersList = openOrders.ToList();
+
+            return openOrdersList.Select(order =>
+            {
+                double airDistance = Tools.CalculateAirDistance(
+                order.Latitude,
+                order.Longitude,
+                s_dal.Config.Latitude ??0,
+                s_dal.Config.Longitude ??0);
+
+                DateTime deadline = order.OrderTime.Add(s_dal.Config.MaxSupplyRange);
+                DateTime now = AdminManager.Now;
+                TimeSpan timeLeft = deadline - now;
+                timeLeft = timeLeft > TimeSpan.Zero ? timeLeft : TimeSpan.Zero;
+
+                double? cachedByCourier = courier.CourierType == DO.VehicleType.Bike
+                ? order.WalkDistanceKm
+                : order.DriveDistanceKm;
+
+                // Estimate travel time based on cached route distance + average speed
+                TimeSpan? estimate = EstimateDurationForVehicle(courier.CourierType, order);
+
+                // Use the same schedule calc logic for open list as order list (time-to-complete vs time left)
+                var schedule = CalculateScheduleStatusForOrderList(order.Id);
+
+                return new BO.OpenOrderInList
+                {
+                    OrderId = order.Id,
+                    CourierId = courierId,
+                    OrderType = (BO.OrderType)order.OrderType,
+                    DeliveryAddress = order.Address,
+                    DeliveryAirDistance = airDistance,
+                    DeliveryDistanceByCourier = cachedByCourier,
+                    ActualTimeEstimate = estimate,
+                    ScheduleStatusNow = schedule,
+                    HowManyTimeLeft = timeLeft,
+                    LongestDeliveryTime = deadline,
+                    Weight = order.Weight,
+                    IsBreakable = order.IsBreakable
+                };
+            }).ToList();
+        }
+    }
+
+    private static TimeSpan CalculateCompletionTime(int orderId)
+    {
+        lock (AdminManager.BlMutex) //stage7
+        {
+            var order = s_dal.Order.Read(orderId);
+            if (order is null)
+                return TimeSpan.Zero;
+
+            var lifecycle = CalculateOrderLifecycleStatus(orderId);
+
+            // Closed: time from order creation to completion
+            if (lifecycle is BO.OrderStatus.Delivered or BO.OrderStatus.RefusedByCustomer or BO.OrderStatus.Cancelled)
+            {
+                var lastDelivery = s_dal.Delivery
+                .ReadAll(d => d.OrderId == orderId)
+                .OrderBy(d => d.StartDeliveryTime)
+                .LastOrDefault();
+
+                if (lastDelivery?.EndDeliveryTime is not DateTime end)
+                    return TimeSpan.Zero;
+
+                var completion = end - order.OrderTime;
+                return completion > TimeSpan.Zero ? completion : TimeSpan.Zero;
+            }
+
+            // Open (no active delivery yet): completion time is not applicable => show0
+            if (lifecycle == BO.OrderStatus.Open)
+                return TimeSpan.Zero;
+
+            // In treatment: elapsed time since the delivery started
+            var activeDelivery = s_dal.Delivery
+                .ReadAll(d => d.OrderId == orderId)
+                .OrderBy(d => d.StartDeliveryTime)
+                .LastOrDefault(d => d.EndDeliveryTime is null);
+
+            if (activeDelivery is null)
+                return TimeSpan.Zero;
+
+            DateTime now = s_dal.Config.Clock;
+            var elapsed = now - activeDelivery.StartDeliveryTime;
+            return elapsed > TimeSpan.Zero ? elapsed : TimeSpan.Zero;
         }
     }
 }
