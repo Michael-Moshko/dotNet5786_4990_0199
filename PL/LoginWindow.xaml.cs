@@ -25,28 +25,35 @@ namespace PL
     {
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
-        // ----------------- Bindable state -----------------
+        // ----------------- Bindable state (DependencyProperties) -----------------
 
         /// <summary>
-        /// Bound to the UserId TextBox. Stored as string and validated/parses on connect.
+        /// Bound to the UserId TextBox.
+        /// Implemented as a DependencyProperty so TwoWay binding works reliably with DataContext=self.
         /// </summary>
-        public string UserIdText { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Holds current password text.
-        /// When masked (`PasswordBox`) is active, we sync this in `PwdBox_PasswordChanged`.
-        /// </summary>
-        public string PasswordText { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Controls which password input control is visible.
-        /// Masked input is the default.
-        /// </summary>
-        public Visibility PasswordBoxVisibility
+        public string UserIdText
         {
-            get => (Visibility)GetValue(PasswordBoxVisibilityProperty);
-            set => SetValue(PasswordBoxVisibilityProperty, value);
+            get => (string)GetValue(UserIdTextProperty);
+            set => SetValue(UserIdTextProperty, value);
         }
+
+        public static readonly DependencyProperty UserIdTextProperty =
+            DependencyProperty.Register(nameof(UserIdText), typeof(string), typeof(LoginWindow), new PropertyMetadata(string.Empty));
+
+        /// <summary>
+        /// Bound to the visible password TextBox.
+        /// When masked mode is active, `PwdBox_PasswordChanged` keeps this in sync.
+        /// </summary>
+        public string PasswordText
+        {
+            get => (string)GetValue(PasswordTextProperty);
+            set => SetValue(PasswordTextProperty, value);
+        }
+
+        public static readonly DependencyProperty PasswordTextProperty =
+            DependencyProperty.Register(nameof(PasswordText), typeof(string), typeof(LoginWindow), new PropertyMetadata(string.Empty));
+
+        // ----------------- Password visibility state -----------------
 
         public static readonly DependencyProperty PasswordBoxVisibilityProperty =
             DependencyProperty.Register(
@@ -55,13 +62,10 @@ namespace PL
                 typeof(LoginWindow),
                 new PropertyMetadata(Visibility.Visible));
 
-        /// <summary>
-        /// Controls visibility of the plain-text password TextBox.
-        /// </summary>
-        public Visibility PasswordTextBoxVisibility
+        public Visibility PasswordBoxVisibility
         {
-            get => (Visibility)GetValue(PasswordTextBoxVisibilityProperty);
-            set => SetValue(PasswordTextBoxVisibilityProperty, value);
+            get => (Visibility)GetValue(PasswordBoxVisibilityProperty);
+            set => SetValue(PasswordBoxVisibilityProperty, value);
         }
 
         public static readonly DependencyProperty PasswordTextBoxVisibilityProperty =
@@ -70,6 +74,12 @@ namespace PL
                 typeof(Visibility),
                 typeof(LoginWindow),
                 new PropertyMetadata(Visibility.Collapsed));
+
+        public Visibility PasswordTextBoxVisibility
+        {
+            get => (Visibility)GetValue(PasswordTextBoxVisibilityProperty);
+            set => SetValue(PasswordTextBoxVisibilityProperty, value);
+        }
 
         // Current mode of the password viewport.
         private bool _isPasswordVisible;

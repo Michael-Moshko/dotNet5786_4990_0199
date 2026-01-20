@@ -63,7 +63,15 @@ namespace PL.Courier
         public BO.Courier? CurrentCourier
         {
             get { return (BO.Courier?)GetValue(CurrentCourierProperty); }
-            set { SetValue(CurrentCourierProperty, value); }
+            set
+            {
+                SetValue(CurrentCourierProperty, value);
+
+                // BO.Courier doesn't necessarily implement INotifyPropertyChanged.
+                // Nested bindings (CurrentCourier.*) refresh reliably when the reference is replaced.
+                // This call ensures the UI re-reads values even if BL returns the same instance.
+                BindingOperations.GetBindingExpressionBase(this, CurrentCourierProperty)?.UpdateTarget();
+            }
         }
 
         // Tooltip for the ID field (changes between Add/Update mode).

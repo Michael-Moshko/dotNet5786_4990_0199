@@ -403,7 +403,7 @@ internal static class CourierManager
     /// </summary>
     internal static void AddNewCourier(BO.Courier courier)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
             // Check if courier with same ID already exists
             var existingCourier = s_dal.Courier.ReadAll()
@@ -414,38 +414,8 @@ internal static class CourierManager
                 throw new BO.BlAlreadyExistsException($"Courier with ID {courier.Id} already exists");
             }
 
-            // Validate Israeli ID (must be 9 digits and pass checksum)
-            if (!Tools.IsValidIsraeliId(courier.Id))
-            {
-                throw new BO.BlInvalidValueException($"Invalid Israeli ID: {courier.Id}");
-            }
-
-            // Validate Israeli phone number (starts with 0, exactly 10 digits)
-            if (!Tools.IsValidIsraeliPhone(courier.Phone))
-            {
-                throw new BO.BlInvalidValueException($"Invalid Israeli phone number format: {courier.Phone}. Must start with 0 and contain exactly 10 digits");
-            }
-
-            // Validate email format
-            if (!Tools.IsValidEmail(courier.Email))
-            {
-                throw new BO.BlInvalidValueException($"Invalid email format: {courier.Email}");
-            }
-
-            // Validate max distance
-            if (courier.MaxDistance.HasValue)
-            {
-                if (courier.MaxDistance.Value < 0)
-                {
-                    throw new BO.BlInvalidValueException("Maximum distance cannot be negative");
-                }
-
-                var configMaxDistance = s_dal.Config.MaxAirDistanceKm;
-                if (configMaxDistance.HasValue && courier.MaxDistance.Value > configMaxDistance.Value)
-                {
-                    throw new BO.BlInvalidValueException($"Maximum distance ({courier.MaxDistance.Value} km) exceeds system limit ({configMaxDistance.Value} km)");
-                }
-            }
+            // Centralized validation (required fields + formats + config limits).
+            Tools.ValidateCourierForAddOrUpdate(courier, s_dal, isAddMode: true);
 
             // Validate password presence and strength
             if (string.IsNullOrWhiteSpace(courier.Password))
@@ -454,7 +424,7 @@ internal static class CourierManager
             }
             if (!IsPasswordSecure(courier.Password))
             {
-                throw new BO.BlInvalidValueException("Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character");
+                throw new BO.BlInvalidValueException("Password must be at least8 characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character");
             }
 
             // Encode password before storing in DAL
@@ -497,7 +467,7 @@ internal static class CourierManager
     /// </summary>
     internal static void UpdateCourier(int requesterId, int courierId, BO.Courier courier)
     {
-        lock (AdminManager.BlMutex) //stage 7
+        lock (AdminManager.BlMutex) //stage7
         {
             // Verify courier exists
             var existingCourier = s_dal.Courier.ReadAll()
@@ -528,6 +498,10 @@ internal static class CourierManager
             {
                 throw new BO.BlInvalidActionException("Couriers cannot modify their own IsActive status");
             }
+
+            // Centralized validation (required fields + formats + config limits).
+            // In update mode we do not validate/checksum the ID again.
+            Tools.ValidateCourierForAddOrUpdate(courier, s_dal, isAddMode: false);
 
             // Validate phone number
             if (!Tools.IsValidIsraeliPhone(courier.Phone))

@@ -8,7 +8,7 @@ using System.Net.Http;
 using System.Text.Json;
 
 namespace Helpers;
-public static class Tools
+public static partial class Tools
 {
  /// <summary>
  /// Reflection-based dump of public properties.
@@ -605,5 +605,112 @@ public static class Tools
  }
 
  return true;
+ }
+ /// <summary>
+ /// Validates a courier object according to business rules and configured limits.
+ ///
+ /// Throws:
+ /// - `BO.BlNullPropertyException` for missing required data
+ /// - `BO.BlInvalidValueException` for invalid formats/ranges
+ ///
+ /// Notes:
+ /// - Uses Israeli format validators already present in this class.
+ /// - Enforces `Config.MaxAirDistanceKm` when provided.
+ /// </summary>
+ internal static void ValidateCourierForAddOrUpdate(BO.Courier courier, DalApi.IDal dal, bool isAddMode)
+ {
+ if (courier is null)
+ throw new BO.BlNullPropertyException("Courier is required");
+
+ // Required fields
+ if (courier.Id <=0)
+ throw new BO.BlInvalidValueException("Courier ID must be a positive number");
+
+ if (string.IsNullOrWhiteSpace(courier.Name))
+ throw new BO.BlNullPropertyException("Courier name is required");
+
+ if (string.IsNullOrWhiteSpace(courier.Phone))
+ throw new BO.BlNullPropertyException("Courier phone is required");
+
+ if (string.IsNullOrWhiteSpace(courier.Email))
+ throw new BO.BlNullPropertyException("Courier email is required");
+
+ // Format validation
+ if (isAddMode && !IsValidIsraeliId(courier.Id))
+ throw new BO.BlInvalidValueException($"Invalid Israeli ID: {courier.Id}");
+
+ if (!IsValidIsraeliPhone(courier.Phone))
+ throw new BO.BlInvalidValueException($"Invalid Israeli phone number format: {courier.Phone}. Must start with0 and contain exactly10 digits");
+
+ if (!IsValidEmail(courier.Email))
+ throw new BO.BlInvalidValueException($"Invalid email format: {courier.Email}");
+
+ // MaxDistance rules (nullable)
+ if (courier.MaxDistance.HasValue)
+ {
+ if (courier.MaxDistance.Value <0)
+ throw new BO.BlInvalidValueException("Maximum distance cannot be negative");
+
+ var configMax = dal.Config.MaxAirDistanceKm;
+ if (configMax.HasValue && courier.MaxDistance.Value > configMax.Value)
+ throw new BO.BlInvalidValueException($"Maximum distance ({courier.MaxDistance.Value} km) exceeds system limit ({configMax.Value} km)");
+ }
+
+ // Vehicle speeds are config-driven; validate config is sane to avoid divide-by-zero later.
+ if (dal.Config.CarAverageSpeedKmh <=0 ||
+ dal.Config.MotorcycleAverageSpeedKmh <=0 ||
+ dal.Config.BicycleAverageSpeedKmh <=0 ||
+ dal.Config.TruckAverageSpeedKmh <=0)
+ {
+ throw new BO.BlInvalidValueException("System configuration contains invalid average speed values (must be >0)");
+ }
+ }
+
+ /// <summary>
+ /// Validates an order object according to business rules and current configuration.
+ ///
+ /// Throws:
+ /// - `BO.BlNullPropertyException` for missing required data
+ /// - `BO.BlInvalidValueException` for invalid formats/ranges
+ ///
+ /// Notes:
+ /// - Does NOT call external services.
+ /// - Address validity beyond "non-empty" is checked by geocoding in `OrderManager`.
+ /// </summary>
+ internal static void ValidateOrderForAddOrUpdate(BO.Order order, DalApi.IDal dal)
+ {
+ if (order is null)
+ throw new BO.BlNullPropertyException("Order is required");
+
+ // Required fields
+ if (order.OrderOpenTime == default)
+ throw new BO.BlNullPropertyException("Order time is required");
+
+ if (string.IsNullOrWhiteSpace(order.CustomerName))
+ throw new BO.BlNullPropertyException("Customer name is required");
+
+ if (string.IsNullOrWhiteSpace(order.CustomerPhone))
+ throw new BO.BlNullPropertyException("Customer phone is required");
+
+ if (string.IsNullOrWhiteSpace(order.Address))
+ throw new BO.BlNullPropertyException("Delivery address is required");
+
+ // Formats
+ if (!IsValidIsraeliPhone(order.CustomerPhone))
+ throw new BO.BlInvalidValueException($"Invalid customer phone number format: {order.CustomerPhone}. Must start with0 and contain exactly10 digits");
+
+ // Ranges
+ if (order.Weight <0)
+ throw new BO.BlInvalidValueException("Weight cannot be negative");
+
+ // Config sanity checks (used for schedule / ETA logic)
+ if (dal.Config.MaxSupplyRange <= TimeSpan.Zero)
+ throw new BO.BlInvalidValueException("System configuration MaxSupplyRange must be >0");
+
+ if (dal.Config.RiskRange < TimeSpan.Zero)
+ throw new BO.BlInvalidValueException("System configuration RiskRange cannot be negative");
+
+ if (dal.Config.Latitude is null || dal.Config.Longitude is null)
+ throw new BO.BlInvalidValueException("Company coordinates are not configured. Please set CompanyAddress (and ensure it can be geocoded) then try again.");
  }
 }

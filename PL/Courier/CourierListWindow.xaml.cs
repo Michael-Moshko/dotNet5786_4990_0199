@@ -31,8 +31,22 @@ namespace PL.Courier
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
         private int _requesterId;
 
-        // Bound to the selected item in the UI (used for opening details windows).
-        public BO.CourierInList? SelectedCourier { get; set; }
+        /// <summary>
+        /// Bound to the selected item in the UI (used for opening details windows).
+        /// Implemented as a DependencyProperty so SelectedItem TwoWay binding is reliable.
+        /// </summary>
+        public BO.CourierInList? SelectedCourier
+        {
+            get => (BO.CourierInList?)GetValue(SelectedCourierProperty);
+            set => SetValue(SelectedCourierProperty, value);
+        }
+
+        public static readonly DependencyProperty SelectedCourierProperty =
+            DependencyProperty.Register(
+                nameof(SelectedCourier),
+                typeof(BO.CourierInList),
+                typeof(CourierListWindow),
+                new PropertyMetadata(null));
 
         /// <summary>
         /// Constructor for CourierListWindow

@@ -2,6 +2,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using PL.Helpers; //stage7
 
@@ -58,7 +59,15 @@ namespace PL.Order
         public BO.Order? CurrentOrder
         {
             get { return (BO.Order?)GetValue(CurrentOrderProperty); }
-            set { SetValue(CurrentOrderProperty, value); }
+            set
+            {
+                SetValue(CurrentOrderProperty, value);
+
+                // BO.Order doesn't necessarily implement INotifyPropertyChanged.
+                // Nested bindings (CurrentOrder.*) refresh reliably when the reference is replaced.
+                // This ensures the UI re-reads values even if BL returns the same instance.
+                BindingOperations.GetBindingExpressionBase(this, CurrentOrderProperty)?.UpdateTarget();
+            }
         }
 
         /// <summary>

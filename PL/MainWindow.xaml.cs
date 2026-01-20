@@ -68,7 +68,16 @@ namespace PL
         public BO.Config Configuration
         {
             get { return (BO.Config)GetValue(ConfigurationProperty); }
-            set { SetValue(ConfigurationProperty, value); }
+            set
+            {
+                SetValue(ConfigurationProperty, value);
+
+                // `BO.Config` does not necessarily implement INotifyPropertyChanged.
+                // With DataContext=self and nested bindings (Configuration.*), WPF updates reliably
+                // when the Configuration reference is replaced. This call ensures bindings refresh
+                // even if the same instance is reused by BL.
+                BindingOperations.GetBindingExpressionBase(this, ConfigurationProperty)?.UpdateTarget();
+            }
         }
 
         public static readonly DependencyProperty ConfigurationProperty =
@@ -145,6 +154,9 @@ namespace PL
             CurrentSystemTime = s_bl.Admin.GetClock();
             Configuration = s_bl.Admin.GetConfig();
 
+            // Ensure current UI shows the latest config values.
+            BindingOperations.GetBindingExpressionBase(this, ConfigurationProperty)?.UpdateTarget();
+
             // If the login window passed a manager id, keep it.
             // Otherwise fall back to the configured ManagerId.
             if (_managerId ==0)
@@ -215,6 +227,9 @@ namespace PL
             _ = Dispatcher.BeginInvoke(async () =>
             {
                 Configuration = s_bl.Admin.GetConfig();
+
+                // Force refresh of nested Configuration.* bindings.
+                BindingOperations.GetBindingExpressionBase(this, ConfigurationProperty)?.UpdateTarget();
 
                 // Only update manager id from config if no explicit requester id was provided.
                 if (_managerId ==0)

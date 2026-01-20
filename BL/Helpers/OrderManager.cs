@@ -165,6 +165,9 @@ internal static class OrderManager
     /// </summary>
     internal static async Task AddOrderAsync(BO.Order order, int requesterId)
     {
+        // Validate required fields and config-dependent constraints (no external calls).
+        Tools.ValidateOrderForAddOrUpdate(order, s_dal);
+
         // Always geocode on add to ensure DAL coordinates match the address.
         var coordinates = await Tools.GetCoordinatesFromAddressAsync(order.Address).ConfigureAwait(false);
 
@@ -550,6 +553,9 @@ internal static class OrderManager
 
     internal static async Task UpdateOrderDetailsAsync(BO.Order order, int requesterId)
     {
+        // Validate required fields and config-dependent constraints (no external calls).
+        Tools.ValidateOrderForAddOrUpdate(order, s_dal);
+
         // Step1: Validate that the order exists       
         var existingOrder = s_dal.Order.Read(order.OrderId)
         ?? throw new BO.BlDoesNotExistException($"Order with id={order.OrderId} does not exist");

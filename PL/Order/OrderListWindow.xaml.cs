@@ -30,7 +30,22 @@ namespace PL.Order
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
         private int _requesterId;
 
-        public BO.OrderInList? SelectedOrder { get; set; }
+        /// <summary>
+        /// Bound to the selected item in the UI (used for opening details windows).
+        /// Implemented as a DependencyProperty so SelectedItem TwoWay binding is reliable.
+        /// </summary>
+        public BO.OrderInList? SelectedOrder
+        {
+            get => (BO.OrderInList?)GetValue(SelectedOrderProperty);
+            set => SetValue(SelectedOrderProperty, value);
+        }
+
+        public static readonly DependencyProperty SelectedOrderProperty =
+            DependencyProperty.Register(
+                nameof(SelectedOrder),
+                typeof(BO.OrderInList),
+                typeof(OrderListWindow),
+                new PropertyMetadata(null));
 
         /// <summary>
         /// Constructor for OrderListWindow
