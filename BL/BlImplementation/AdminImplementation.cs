@@ -3,13 +3,27 @@ using Helpers;
 using BO;
 
 /// <summary>
-/// BL facade implementation for administrative operations.
-///
-/// This class is the concrete implementation of `BlApi.IAdmin`.
-/// It delegates all state-changing operations to `AdminManager` so that:
-/// - simulator rules are enforced (Stage7)
-/// - observers are notified (Stage5)
-/// - DAL clock/config are used consistently
+/// Business Logic implementation for administrative operations.
+/// 
+/// This class provides the concrete implementation of <see cref="BlApi.IAdmin"/> interface.
+/// It serves as a facade that delegates all administrative operations to <see cref="AdminManager"/>,
+/// ensuring that:
+/// <list type="bullet">
+///   <item>Simulator state is validated before state-changing operations (Stage 7)</item>
+///   <item>Observer notifications are properly triggered for clock and configuration changes (Stage 5)</item>
+///   <item>DAL clock and configuration are accessed consistently through a centralized manager</item>
+/// </list>
+/// 
+/// Key responsibilities:
+/// <list type="bullet">
+///   <item><b>Database Management:</b> Reset and initialize database through <see cref="ResetDB"/> and <see cref="InitializeDB"/></item>
+///   <item><b>Clock Management:</b> Get, advance, and reset the application clock with observer notifications</item>
+///   <item><b>Configuration Management:</b> Get and update system configuration with observer notifications</item>
+///   <item><b>Observer Pattern:</b> Register/unregister observers for clock and configuration changes</item>
+///   <item><b>Simulator Control:</b> Start and stop the background clock simulator (Stage 7)</item>
+/// </list>
+/// 
+/// All write operations are blocked while the simulator is running to prevent race conditions.
 /// </summary>
 internal class AdminImplementation : IAdmin
 {

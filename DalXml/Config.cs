@@ -158,7 +158,7 @@ internal static class Config
         ManagerId = 12345;
         ManagerPassword = "manager1234";
 
-        CompanyAddress = "jaffa, 100, jerusalem, israel";
+        CompanyAddress = "Jaffa100, Jerusalem";
         Latitude = 31.786167934785087;
         Longitude = 35.2126803;
         MaxAirDistanceKm = 170;
@@ -169,9 +169,9 @@ internal static class Config
         TruckAverageSpeedKmh = 40.0;
 
         // Ranges
-        MaxSupplyRange = TimeSpan.FromHours(4);
-        RiskRange = TimeSpan.FromHours(1);
-        InactivityRange = TimeSpan.FromDays(7);
+        MaxSupplyRange = TimeSpan.FromDays(1);
+        RiskRange = TimeSpan.FromHours(6);
+        InactivityRange = TimeSpan.FromDays(4);
 
         // RSA keys are generated lazily by BL when first needed.
         RsaPrivateKeyPem = string.Empty;

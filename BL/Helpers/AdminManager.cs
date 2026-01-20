@@ -93,6 +93,10 @@ internal static class AdminManager //stage4
     [MethodImpl(MethodImplOptions.Synchronized)] //stage7
     internal static void SetConfig(BO.Config configuration) //stage4
     {
+        // Validate manager-provided config BEFORE applying it.
+        // This does not change the existing persistence logic; it only prevents invalid updates.
+        Tools.ValidateConfigForUpdate(configuration, s_dal);
+
         bool configChanged = false; // stage5
 
         if (s_dal.Config.ManagerId != configuration.ManagerId)
@@ -207,7 +211,7 @@ internal static class AdminManager //stage4
     /// <summary>
     /// Clock advance interval (in minutes) applied each simulator tick (once per second).
     /// </summary>
-    private static int s_interval =1;
+    private static int s_interval = 1;
 
     /// <summary>
     /// Cancellation flag for the simulator loop.

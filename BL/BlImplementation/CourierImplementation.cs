@@ -3,13 +3,37 @@ using Helpers;
 namespace BlImplementation;
 
 /// <summary>
-/// BL facade implementation for courier-related operations.
-///
-/// Role:
-/// - Validates basic input
-/// - Enforces simulator restriction for write operations (Stage7)
-/// - Delegates business logic to `CourierManager`
+/// Facade implementation for courier-related operations in the Business Logic layer.
+/// 
+/// <para><b>Responsibilities:</b></para>
+/// <list type="bullet">
+/// <item><description>Validates input parameters before delegating to managers</description></item>
+/// <item><description>Enforces simulator runtime restrictions on write operations</description></item>
+/// <item><description>Delegates core business logic to <c>CourierManager</c></description></item>
+/// <item><description>Handles list sorting and filtering for UI presentation</description></item>
+/// <item><description>Implements observer pattern for real-time updates (Stage5)</description></item>
+/// </list>
+/// 
+/// <para><b>Key Operations:</b></para>
+/// <list type="bullet">
+/// <item><description><b>Authentication:</b> Login validation via <c>TryToEnterTheSystem</c></description></item>
+/// <item><description><b>CRUD:</b> Add, retrieve, update, delete couriers with authorization checks</description></item>
+/// <item><description><b>Queries:</b> Get filtered/sorted courier lists</description></item>
+/// <item><description><b>Security:</b> Password changes with validation and encoding</description></item>
+/// <item><description><b>Observability:</b> Subscribe/unsubscribe to entity and list changes</description></item>
+/// </list>
+/// 
+/// <para><b>Design Notes:</b></para>
+/// <list type="bullet">
+/// <item><description>Read operations (e.g., <c>GetAllCouriers</c>, <c>TryToEnterTheSystem</c>) bypass simulator checks</description></item>
+/// <item><description>Write operations (add/update/delete/password change) throw if simulator is active</description></item>
+/// <item><description>Sorting logic resides at facade level for separation of concerns</description></item>
+/// </list>
 /// </summary>
+/// <remarks>
+/// This class acts as the primary entry point from the Presentation Layer for all courier-related workflows.
+/// It enforces business rules and delegates data access operations to <c>CourierManager</c>.
+/// </remarks>
 internal class CourierImplementation : ICourier
 {
     public void ChangePassword(int courierID, string? password)

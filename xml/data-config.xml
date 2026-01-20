@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <config>
   <NextOrderId>160</NextOrderId>
-  <NextDeliveryId>160</NextDeliveryId>
-  <Clock>18/01/2026 10:28:13</Clock>
+  <NextDeliveryId>138</NextDeliveryId>
+  <Clock>20/01/2026 19:09:48</Clock>
   <ManagerId>12345</ManagerId>
   <ManagerPassword>manager1234</ManagerPassword>
-  <CompanyAddress>jaffa, 100, jerusalem, israel</CompanyAddress>
+  <CompanyAddress>Jaffa100, Jerusalem</CompanyAddress>
   <Latitude>31.786167934785087</Latitude>
   <Longitude>35.2126803</Longitude>
   <MaxAirDistanceKm>170</MaxAirDistanceKm>
@@ -13,42 +13,42 @@
   <MotorcycleAverageSpeedKmh>60</MotorcycleAverageSpeedKmh>
   <BicycleAverageSpeedKmh>15</BicycleAverageSpeedKmh>
   <TruckAverageSpeedKmh>40</TruckAverageSpeedKmh>
-  <MaxSupplyRange>04:00:00</MaxSupplyRange>
-  <RiskRange>01:00:00</RiskRange>
-  <InactivityRange>7.00:00:00</InactivityRange>
+  <MaxSupplyRange>1.00:00:00</MaxSupplyRange>
+  <RiskRange>06:00:00</RiskRange>
+  <InactivityRange>4.00:00:00</InactivityRange>
   <RsaPrivateKeyPem>-----BEGIN RSA PRIVATE KEY-----
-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
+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
 -----END RSA PRIVATE KEY-----</RsaPrivateKeyPem>
   <RsaPublicKeyPem>-----BEGIN RSA PUBLIC KEY-----
-MIIBCgKCAQEA4Fs6Thpz1RbWh6MaT4bN+m6t7cS2icRV1DcYryV/juLm8eBCFNcL
-2dJtdfBmq2FNbthJlI+tm+UmSUlUOyjW768tn5WAWKjqusPSgxtAghh0bZCAcsM8
-l6CRa76c/pjziE5ft+Wwi/XzyENiLpaOJU/atgqqkwz5RR/IpGIZwiNeEOE7J/Yc
-4PdkyeDor2mSDEjoRxmZIdBDE7Xp0slXP7AoN4XsjoOyau0M9LlB4CG2NI2WOlmg
-km2fr/Fjj9Kbh16y1m1gfsQb5iEx22AUIgXwqO5lWqi8s3+SK+pg8ym8o9sy01HC
-MEUUnT1aLj/AO3FSMjCyZfWSHRKd1KqS4QIDAQAB
+MIIBCgKCAQEA0+Jb6VKm9ipoelQFsP8bZf1dd4rGaXuoAcUfF5zpFKapfmtBU2vm
+T6GgnOP7oSycIkLwWsek2jU6g2uWKOKzdOfaip2XW29pRsVw2z3BEghnMGHJdol2
+9Du50wZjhS8BmxvMXE/at0sda6cCXI13qQL23e8DcBhSX2dYWrlvn2kSNZc3BaeB
+unNbNXc68Lakg5RbPrxPmsgsFMn6N6IzjZrO6Ux/Eg1PHmNYTBhCbw4TJn3W4RZu
+jw38wyXBw59GxoH71YWXljdri8230OZkrBp+QQqNrL8kcmp8BRjvmPosniKNUiiw
+ItVbuwFNTgOu3ZO2nG+NRsTRoLfKc1qAEQIDAQAB
 -----END RSA PUBLIC KEY-----</RsaPublicKeyPem>
 </config>

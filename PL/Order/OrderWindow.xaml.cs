@@ -255,33 +255,34 @@ namespace PL.Order
         /// In update mode this keeps the status/history in sync while the simulator runs or other actions occur.
         /// </summary>
         private readonly ObserverMutex _orderObserverMutex = new(); //stage7
- private void OrderObserver()
- {
- #region Stage7 (for multithreading)
- // Throttle repeated observer callbacks and avoid overlapping refreshes.
- if (_orderObserverMutex.CheckAndSetLoadInProgressOrRestartRequired())
- return;
 
- _ = Dispatcher.BeginInvoke(async () =>
- {
- if (CurrentOrder?.OrderId is int id && id !=0)
- {
- try
- {
- CurrentOrder = s_bl.Order.GetOrderDetails(id, _requesterId);
- }
- catch (BO.BlDoesNotExistException)
- {
- UiMessages.Info("This order was deleted.", "Order");
- Close();
- }
- }
+private void OrderObserver()
+{
+    #region Stage7 (for multithreading)
+    // Throttle repeated observer callbacks and avoid overlapping refreshes.
+    if (_orderObserverMutex.CheckAndSetLoadInProgressOrRestartRequired())
+        return;
 
- if (await _orderObserverMutex.UnsetLoadInProgressAndCheckRestartRequested())
- OrderObserver();
- });
- #endregion Stage7 (for multithreading)
- }
+    _ = Dispatcher.BeginInvoke(async () =>
+    {
+        if (CurrentOrder?.OrderId is int id && id != 0)
+        {
+            try
+            {
+                CurrentOrder = s_bl.Order.GetOrderDetails(id, _requesterId);
+            }
+            catch (BO.BlDoesNotExistException)
+            {
+                UiMessages.Info("This order was deleted.", "Order");
+                Close();
+            }
+        }
+
+        if (await _orderObserverMutex.UnsetLoadInProgressAndCheckRestartRequested())
+            OrderObserver();
+    });
+    #endregion Stage7 (for multithreading)
+}
 
         /// <summary>
         /// Detaches order observer when the window closes.

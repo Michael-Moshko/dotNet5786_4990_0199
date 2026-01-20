@@ -19,11 +19,11 @@ internal class CourierImplementation : ICourier
     [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Create(Courier item)
     {
-        List<Courier> Courses = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
-        if (Courses.Exists(it => it.Id == item.Id))
+        List<Courier> Couriers = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
+        if (Couriers.Exists(it => it.Id == item.Id))
             throw new DalAlreadyExistsException($"Courier with ID={item.Id} already exists");
-        Courses.Add(item);
-        XMLTools.SaveListToXMLSerializer(Courses, Config.s_couriers_xml);
+        Couriers.Add(item);
+        XMLTools.SaveListToXMLSerializer(Couriers, Config.s_couriers_xml);
     }
 
     /// <summary>
@@ -34,10 +34,10 @@ internal class CourierImplementation : ICourier
     [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Delete(int id)
     {
-        List<Courier> Courses = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
-        if (Courses.RemoveAll(it => it.Id == id) == 0)
+        List<Courier> Couriers = XMLTools.LoadListFromXMLSerializer<Courier>(Config.s_couriers_xml);
+        if (Couriers.RemoveAll(it => it.Id == id) == 0)
             throw new DalDoesNotFoundException($"Course with ID={id} does Not exist");
-        XMLTools.SaveListToXMLSerializer(Courses, Config.s_couriers_xml);
+        XMLTools.SaveListToXMLSerializer(Couriers, Config.s_couriers_xml);
     }
 
     /// <summary>

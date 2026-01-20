@@ -103,7 +103,7 @@ internal static class Config
 
         // Default manager credentials used by tests.
         ManagerId = 12345;
-        ManagerPassword = "manager123";
+        ManagerPassword = "manager1234";
 
         // Default company location.
         CompanyAddress = "Jaffa100, Jerusalem";
