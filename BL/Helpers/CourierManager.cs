@@ -1,4 +1,4 @@
-﻿using DalApi;
+using DalApi;
 namespace Helpers;
 
 /// <summary>
@@ -83,8 +83,8 @@ internal static class CourierManager
             var courierDeliveries = allDeliveries
                 .Where(d => d.CourierId == courierId && d.Status == DO.OrderStatus.Delivered);
 
-            int deliveredOnTime =0;
-            int deliveredLate =0;
+            int deliveredOnTime = 0;
+            int deliveredLate = 0;
 
             // NOTE: foreach used here because we accumulate two counters (could be LINQ too).
             foreach (var delivery in courierDeliveries)
@@ -216,7 +216,7 @@ internal static class CourierManager
                 DeliveryAirDistance = Tools.CalculateAirDistance(order.Latitude, order.Longitude, s_dal.Config.Latitude, s_dal.Config.Longitude),
 
                 // If DAL did not store distance, treat as0 for UI.
-                DeliveryDistanceByCourier = deliveryInProgress.DelvieryDistance ??0.0,
+                DeliveryDistanceByCourier = deliveryInProgress.DelvieryDistance ?? 0.0,
 
                 DeliverName = order.CustomerName,
                 DeliverPhone = order.CustomerPhone,
@@ -258,7 +258,7 @@ internal static class CourierManager
                 _ => throw new BO.BlWrongEnumException($"Unknown vehicle type: {vehicleType}")
             };
 
-            if (averageSpeedKmh <=0)
+            if (averageSpeedKmh <= 0)
                 throw new BO.BlInvalidValueException($"Invalid average speed configured for {vehicleType}");
 
             var travelTimeHours = airDistance / averageSpeedKmh;

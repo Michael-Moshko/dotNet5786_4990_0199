@@ -1,10 +1,10 @@
-﻿namespace Dal;
-using DalApi;
-using DO;
+namespace Dal;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
+using DalApi;
+using DO;
 
 //I used copilot for the readAll and create methods
 
@@ -22,23 +22,23 @@ internal class OrderImplementation : IOrder
     [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
     public void Create(Order item)
     {
-            DO.Order newOrder = new()
-            {
-                Id = Config.NextOrderId,
-                OrderTime = item.OrderTime,
-                Latitude = item.Latitude,
-                Longitude = item.Longitude,
-                Address = item.Address,
-                Description = item.Description,
-                OrderType = item.OrderType,
-                CustomerPhone = item.CustomerPhone,
-                CustomerName = item.CustomerName,
-                IsBreakable = item.IsBreakable,
-                Weight = item.Weight,
-                WalkDistanceKm = item.WalkDistanceKm,
-                DriveDistanceKm = item.DriveDistanceKm
-            };
-        
+        DO.Order newOrder = new()
+        {
+            Id = Config.NextOrderId,
+            OrderTime = item.OrderTime,
+            Latitude = item.Latitude,
+            Longitude = item.Longitude,
+            Address = item.Address,
+            Description = item.Description,
+            OrderType = item.OrderType,
+            CustomerPhone = item.CustomerPhone,
+            CustomerName = item.CustomerName,
+            IsBreakable = item.IsBreakable,
+            Weight = item.Weight,
+            WalkDistanceKm = item.WalkDistanceKm,
+            DriveDistanceKm = item.DriveDistanceKm
+        };
+
         List<Order> Orders = XMLTools.LoadListFromXMLSerializer<Order>(Config.s_orders_xml);
         if (Orders.Exists(it => it.Id == newOrder.Id))
             throw new DalAlreadyExistsException($"Order with ID={newOrder.Id} already exists");

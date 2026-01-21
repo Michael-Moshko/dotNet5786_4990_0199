@@ -1,0 +1,48 @@
+# top-most EditorConfig file
+root = true
+
+# All files
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+indent_style = space
+indent_size =4
+trim_trailing_whitespace = true
+
+# C# files
+[*.cs]
+# Indentation
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_indent_labels = one_less_than_current
+
+# Newline preferences
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+
+# 'var' preferences
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = true:suggestion
+
+# Expression-bodied members
+csharp_style_expression_bodied_methods = false:suggestion
+csharp_style_expression_bodied_properties = when_on_single_line:suggestion
+
+# Braces
+csharp_prefer_braces = true:suggestion
+
+# Using directives
+dotnet_sort_system_directives_first = true
+
+# Diagnostics (keep as suggestions; don't break build)
+# You can raise these to warning/error later if desired.
+dotnet_analyzer_diagnostic.severity = suggestion
+
+# WPF XAML files
+[*.xaml]
+indent_style = space
+indent_size =4

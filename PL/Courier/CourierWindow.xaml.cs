@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -152,7 +152,7 @@ namespace PL.Courier
             BO.DeliveryEndStatus.DeliveryFailed,
         };
 
-        public CourierWindow() : this(316586785,316586785,true) // default demo courier
+        public CourierWindow() : this(316586785, 316586785, true) // default demo courier
         {
         }
 
@@ -162,12 +162,12 @@ namespace PL.Courier
         /// <param name="id">Courier ID (0 for Add mode, non-zero for Update mode)</param>
         /// <param name="requesterId">ID of the user making the request (0 = auto-determine)</param>
         /// <param name="isCourierMode">True if courier is accessing their own profile, False if admin is managing</param>
-        public CourierWindow(int id =0, int requesterId =0, bool isCourierMode = false)
+        public CourierWindow(int id = 0, int requesterId = 0, bool isCourierMode = false)
         {
             _courierId = id;
 
             // Auto-determine requester id: if opening self in update mode and requesterId not provided, default to courier id.
-            _requesterId = (id !=0 && requesterId ==0) ? id : requesterId;
+            _requesterId = (id != 0 && requesterId == 0) ? id : requesterId;
 
             IsCourierMode = isCourierMode;
 
@@ -182,11 +182,11 @@ namespace PL.Courier
                 if (cmbDeliveryStatus != null)
                 {
                     cmbDeliveryStatus.ItemsSource = s_allowedCourierEndStatuses;
-                    cmbDeliveryStatus.SelectedIndex =0;
+                    cmbDeliveryStatus.SelectedIndex = 0;
                 }
             }
 
-            if (id ==0)
+            if (id == 0)
             {
                 // Add Mode
                 ButtonText = "✓ Add Courier";
@@ -195,7 +195,7 @@ namespace PL.Courier
                 // Create minimal object for binding. BL performs validation on save.
                 CurrentCourier = new BO.Courier
                 {
-                    Id =0,
+                    Id = 0,
                     IsActive = true,
                     StartWorkTime = s_bl.Admin.GetClock(),
                     VehicleType = BO.VehicleType.Bike

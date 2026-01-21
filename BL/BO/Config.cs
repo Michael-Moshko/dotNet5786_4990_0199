@@ -1,4 +1,4 @@
-﻿namespace BO;
+namespace BO;
 
 /// <summary>
 /// Represents the system configuration settings for the delivery management system.

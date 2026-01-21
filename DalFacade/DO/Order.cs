@@ -1,4 +1,4 @@
-﻿namespace DO
+namespace DO
 {
     /// <summary>
     /// Order entity stored in DAL.

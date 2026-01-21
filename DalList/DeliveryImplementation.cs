@@ -1,9 +1,9 @@
-﻿namespace Dal;
-using DalApi;
-using DO;
+namespace Dal;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using DalApi;
+using DO;
 
 /// <summary>
 /// Implementation of the IDelivery interface for managing deliveries.

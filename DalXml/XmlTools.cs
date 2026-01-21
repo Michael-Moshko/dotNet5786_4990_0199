@@ -1,9 +1,9 @@
-﻿namespace Dal;
+namespace Dal;
 
-using DO;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
+using DO;
 
 /// <summary>
 /// Provides static utility methods for XML file operations including serialization, 
@@ -46,7 +46,7 @@ static class XMLTools
             throw new DalXMLFileLoadCreateException($"fail to create xml file: {s_xmlDir + xmlFilePath}, {ex.Message}");
         }
     }
-    
+
     /// <summary>
     /// Deserializes a generic list from an XML file using XmlSerializer.
     /// </summary>
@@ -92,7 +92,7 @@ static class XMLTools
             throw new DalXMLFileLoadCreateException($"fail to create xml file: {s_xmlDir + xmlFilePath}, {ex.Message}");
         }
     }
-    
+
     /// <summary>
     /// Loads an XElement from an XML file. Creates a new file with an empty root element if it doesn't exist.
     /// </summary>
@@ -196,7 +196,7 @@ static class XMLTools
         TimeSpan ts = TimeSpan.Parse((string?)root.Element(elemName) ?? throw new FormatException($"can't convert: {xmlFileName}, {elemName}"));
         return ts;
     }
-    
+
     /// <summary>
     /// Sets an integer value in a configuration XML file. Creates the element if it doesn't exist.
     /// </summary>
@@ -231,7 +231,7 @@ static class XMLTools
             root.Add(new XElement(elemName, (elemVal).ToString()));
         XMLTools.SaveListToXMLElement(root, xmlFileName);
     }
-    
+
     /// <summary>
     /// Sets a string value in a configuration XML file. Creates the element if it doesn't exist.
     /// </summary>
@@ -248,7 +248,7 @@ static class XMLTools
             root.Add(new XElement(elemName, elemVal ?? string.Empty));
         XMLTools.SaveListToXMLElement(root, xmlFileName);
     }
-    
+
     /// <summary>
     /// Sets a double value in a configuration XML file. Creates the element if it doesn't exist.
     /// </summary>
@@ -265,7 +265,7 @@ static class XMLTools
             root.Add(new XElement(elemName, elemVal?.ToString() ?? string.Empty));
         XMLTools.SaveListToXMLElement(root, xmlFileName);
     }
-    
+
     /// <summary>
     /// Sets a TimeSpan value in a configuration XML file. Creates the element if it doesn't exist.
     /// </summary>
@@ -294,7 +294,7 @@ static class XMLTools
     /// <returns>The parsed enum value, or null if parsing fails.</returns>
     public static T? ToEnumNullable<T>(this XElement element, string name) where T : struct, Enum =>
         Enum.TryParse<T>((string?)element.Element(name), out var result) ? (T?)result : null;
-    
+
     /// <summary>
     /// Extension method to parse a DateTime value from an XElement child element.
     /// </summary>
@@ -303,7 +303,7 @@ static class XMLTools
     /// <returns>The parsed DateTime value, or null if parsing fails.</returns>
     public static DateTime? ToDateTimeNullable(this XElement element, string name) =>
         DateTime.TryParse((string?)element.Element(name), out var result) ? (DateTime?)result : null;
-    
+
     /// <summary>
     /// Extension method to parse a double value from an XElement child element.
     /// </summary>
@@ -312,7 +312,7 @@ static class XMLTools
     /// <returns>The parsed double value, or null if parsing fails.</returns>
     public static double? ToDoubleNullable(this XElement element, string name) =>
         double.TryParse((string?)element.Element(name), out var result) ? (double?)result : null;
-    
+
     /// <summary>
     /// Extension method to parse an integer value from an XElement child element.
     /// </summary>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -104,7 +104,7 @@ namespace PL.Order
 
         private static void OnOrderSortByChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-        if (d is OrderListWindow window)
+            if (d is OrderListWindow window)
             {
                 window.UpdateOrderList();
             }
@@ -191,14 +191,14 @@ namespace PL.Order
                 UiMessages.Error(ex,
         "You don't have permission to view orders.",
     "Orders");
-     Close();
-      }
-    catch (Exception ex)
-       {
-    UiMessages.Error(ex,
-      "We couldn't load the orders list. Please try again.",
-         "Orders");
-      }
+                Close();
+            }
+            catch (Exception ex)
+            {
+                UiMessages.Error(ex,
+                  "We couldn't load the orders list. Please try again.",
+                     "Orders");
+            }
         }
 
         private void cmbStatusFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)

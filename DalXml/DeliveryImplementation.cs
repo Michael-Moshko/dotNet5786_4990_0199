@@ -1,10 +1,10 @@
-﻿namespace Dal;
-using DalApi;
-using DO;
+namespace Dal;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
+using DalApi;
+using DO;
 
 //I used copilot for the readAll and create methods
 

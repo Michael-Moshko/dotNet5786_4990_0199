@@ -11,11 +11,11 @@ namespace PL;
 /// </summary>
 public sealed class CourierDeliveryEndStatusCollection : IEnumerable
 {
- private static readonly IReadOnlyList<BO.DeliveryEndStatus> s_statuses =
- Enum.GetValues(typeof(BO.DeliveryEndStatus))
- .Cast<BO.DeliveryEndStatus>()
- .Where(s => s != BO.DeliveryEndStatus.Cancelled)
- .ToList();
+    private static readonly IReadOnlyList<BO.DeliveryEndStatus> s_statuses =
+    Enum.GetValues(typeof(BO.DeliveryEndStatus))
+    .Cast<BO.DeliveryEndStatus>()
+    .Where(s => s != BO.DeliveryEndStatus.Cancelled)
+    .ToList();
 
- public IEnumerator GetEnumerator() => s_statuses.GetEnumerator();
+    public IEnumerator GetEnumerator() => s_statuses.GetEnumerator();
 }

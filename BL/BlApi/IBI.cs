@@ -1,4 +1,4 @@
-﻿namespace BlApi;
+namespace BlApi;
 
 /// <summary>
 /// Root BL facade interface.

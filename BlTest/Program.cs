@@ -1,7 +1,7 @@
-﻿using BlApi;
+using System.Globalization;
+using BlApi;
 using BO;
 using DalApi;
-using System.Globalization;
 namespace BlTest;
 /// <summary>
 /// Console application for testing the Business Logic (BL) layer implementation.

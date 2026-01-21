@@ -1,4 +1,4 @@
-﻿using BlApi;
+using BlApi;
 using Helpers;
 namespace BlImplementation;
 
@@ -64,13 +64,13 @@ internal class CourierImplementation : ICourier
     {
         // Read-only list; BL manager applies sorting/derived stats.
         var allCouriersInList = CourierManager.CreateEnumerableForCourierInList();
-        
+
         // Optional activity filter.
         if (IsActive.HasValue)
         {
             allCouriersInList = allCouriersInList.Where(c => c.IsActive == IsActive.Value);
         }
-        
+
         // Sorting is done here at facade level for list UI.
         return courierInListSortBy switch
         {

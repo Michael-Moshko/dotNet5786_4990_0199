@@ -1,4 +1,4 @@
-﻿namespace BlApi;
+namespace BlApi;
 
 /// <summary>
 /// Observer registration contract (Stage5).

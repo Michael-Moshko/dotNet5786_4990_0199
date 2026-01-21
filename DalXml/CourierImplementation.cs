@@ -1,10 +1,10 @@
-﻿namespace Dal;
-using DalApi;
-using DO;
+namespace Dal;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
+using DalApi;
+using DO;
 
 ///  <summary>
 /// Implementation of courier data access operations using XML serialization.
@@ -122,6 +122,6 @@ internal class CourierImplementation : ICourier
             StartWorkTime = s.ToDateTimeNullable("StartWorkTime") ?? DateTime.MinValue,
             MaxDistance = (double?)s.Element("MaxDistance"),
             IsActive = (bool?)s.Element("IsActive") ?? false
-        }; 
+        };
     }
 }

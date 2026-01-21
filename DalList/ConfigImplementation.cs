@@ -1,6 +1,6 @@
-﻿namespace Dal;
-using DalApi;
+namespace Dal;
 using System.Runtime.CompilerServices;
+using DalApi;
 
 internal class ConfigImplementation : IConfig
 {
@@ -134,8 +134,8 @@ internal class ConfigImplementation : IConfig
     /// Gets or sets the RSA private key in PEM format (used by BL reversible encryption).
     /// </summary>
     public string? RsaPrivateKeyPem
-    {        
-        get => Config.RsaPrivateKeyPem;    
+    {
+        get => Config.RsaPrivateKeyPem;
         set => Config.RsaPrivateKeyPem = value;
     }
 
@@ -144,7 +144,7 @@ internal class ConfigImplementation : IConfig
     /// </summary>
     public string? RsaPublicKeyPem
     {
-        get => Config.RsaPublicKeyPem;   
+        get => Config.RsaPublicKeyPem;
         set => Config.RsaPublicKeyPem = value;
     }
 

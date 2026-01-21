@@ -1,7 +1,7 @@
-﻿namespace DalTest;
+namespace DalTest;
+using Dal;
 using DalApi;
 using DO;
-using Dal;
 
 public static class Initialization
 {
@@ -20,7 +20,7 @@ public static class Initialization
     private const int OrdersToGenerate = 60;
 
     // Deterministic "check courier" for manual testing (always created on InitializeDB).
-    private const int CheckCourierId =123456789;
+    private const int CheckCourierId = 123456789;
     private const string CheckCourierPassword = "Courier1!";
 
     /// <summary>
@@ -260,12 +260,12 @@ public static class Initialization
             if (companyLat.HasValue && companyLon.HasValue)
             {
                 // Use air distance as a stable, deterministic fallback at init time.
-                var airKm = HaversineDistance(companyLat.Value, companyLon.Value, lat, lon) /1000.0;
+                var airKm = HaversineDistance(companyLat.Value, companyLon.Value, lat, lon) / 1000.0;
 
                 // Approximation: actual routes are longer than air distance.
                 // Keep it simple and deterministic.
-                walkKm = airKm *1.25;
-                driveKm = airKm *1.10;
+                walkKm = airKm * 1.25;
+                driveKm = airKm * 1.10;
             }
 
             var order = new Order(
@@ -378,7 +378,7 @@ public static class Initialization
         };
 
         // Create a small fixed set of couriers (IDs are randomized but unique)
-        for (int i =0; i < fullNames.Length; i++)
+        for (int i = 0; i < fullNames.Length; i++)
         {
             int id;
             do
@@ -444,9 +444,9 @@ public static class Initialization
             }
 
             // Pick a courier that can reach (fallback to any).
-            double distanceToShopKm = HaversineDistance(ShopLatitude, ShopLongitude, order.Latitude, order.Longitude) /1000.0;
-            var possible = allCouriers.Where(c => c.IsActive && (c.MaxDistance ??0) >= distanceToShopKm).ToList();
-            var assigned = possible.Count >0 ? possible[s_rand.Next(possible.Count)] : allCouriers[s_rand.Next(allCouriers.Count)];
+            double distanceToShopKm = HaversineDistance(ShopLatitude, ShopLongitude, order.Latitude, order.Longitude) / 1000.0;
+            var possible = allCouriers.Where(c => c.IsActive && (c.MaxDistance ?? 0) >= distanceToShopKm).ToList();
+            var assigned = possible.Count > 0 ? possible[s_rand.Next(possible.Count)] : allCouriers[s_rand.Next(allCouriers.Count)];
 
             // Delivery starts at some point after order time.
             DateTime startDeliveryTime = RandomDateTime(order.OrderTime, Max(order.OrderTime, now));
@@ -458,7 +458,7 @@ public static class Initialization
             if (roll < 0.45) //0.30 +0.15
             {
                 var inProgressDelivery = new Delivery(
-                    Id:0, // auto-id
+                    Id: 0, // auto-id
                     OrderId: order.Id,
                     CourierId: assigned.Id,
                     shippingType: assigned.CourierType,
@@ -478,16 +478,16 @@ public static class Initialization
             // EndDeliveryTime depends on status, so reports look plausible.
             DateTime? endDeliveryTime = status switch
             {
-                OrderStatus.Delivered => startDeliveryTime.AddMinutes(s_rand.Next(10,240)),
-                OrderStatus.Cancelled => startDeliveryTime.AddMinutes(s_rand.Next(1,30)),
-                OrderStatus.CustomerUnfound => startDeliveryTime.AddMinutes(s_rand.Next(10,120)),
-                OrderStatus.RefusedByCustomer => startDeliveryTime.AddMinutes(s_rand.Next(10,120)),
-                OrderStatus.DeliveryFailed => startDeliveryTime.AddMinutes(s_rand.Next(10,120)),
+                OrderStatus.Delivered => startDeliveryTime.AddMinutes(s_rand.Next(10, 240)),
+                OrderStatus.Cancelled => startDeliveryTime.AddMinutes(s_rand.Next(1, 30)),
+                OrderStatus.CustomerUnfound => startDeliveryTime.AddMinutes(s_rand.Next(10, 120)),
+                OrderStatus.RefusedByCustomer => startDeliveryTime.AddMinutes(s_rand.Next(10, 120)),
+                OrderStatus.DeliveryFailed => startDeliveryTime.AddMinutes(s_rand.Next(10, 120)),
                 _ => startDeliveryTime.AddMinutes(30)
             };
 
             var delivery = new Delivery(
-                Id:0,
+                Id: 0,
                 OrderId: order.Id,
                 CourierId: assigned.Id,
                 shippingType: assigned.CourierType,
@@ -525,7 +525,7 @@ public static class Initialization
             Email: "check.courier@example.com",
             CourierType: VehicleType.Bike,
             StartWorkTime: s_dal!.Config.Clock.AddDays(-1),
-            MaxDistance:10.0,
+            MaxDistance: 10.0,
             IsActive: true);
 
         try
@@ -544,14 +544,14 @@ public static class Initialization
         // Distribution of the remaining 55% of orders:
         // 40% Delivered (40/55 ≈ 73%)
         // 5% Cancelled (5/55 ≈ 9%)
-      // 5% CustomerUnfound (5/55 ≈ 9%)
-   // 3% RefusedByCustomer (3/55 ≈ 5.5%)
+        // 5% CustomerUnfound (5/55 ≈ 9%)
+        // 3% RefusedByCustomer (3/55 ≈ 5.5%)
         // 2% DeliveryFailed (2/55 ≈ 3.5%)
-        
+
         int v = s_rand.Next(0, 55);
         if (v < 40) return OrderStatus.Delivered;
         if (v < 45) return OrderStatus.Cancelled;
-    if (v < 50) return OrderStatus.CustomerUnfound;
+        if (v < 50) return OrderStatus.CustomerUnfound;
         if (v < 53) return OrderStatus.RefusedByCustomer;
         return OrderStatus.DeliveryFailed;
     }

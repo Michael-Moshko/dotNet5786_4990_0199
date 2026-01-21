@@ -1,4 +1,4 @@
-﻿namespace BO;
+namespace BO;
 
 #region BlBoExceptions
 
@@ -13,7 +13,7 @@ public class BlDoesNotExistException : Exception
     /// </summary>
     /// <param name="message">The message that describes the error.</param>
     public BlDoesNotExistException(string? message) : base(message) { }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BlDoesNotExistException"/> class with a specified error message and a reference to the inner exception.
     /// </summary>
@@ -56,7 +56,7 @@ public class BlAlreadyExistsException : Exception
     /// </summary>
     /// <param name="message">The message that describes the error.</param>
     public BlAlreadyExistsException(string? message) : base(message) { }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BlAlreadyExistsException"/> class with a specified error message and a reference to the inner exception.
     /// </summary>
@@ -77,7 +77,7 @@ public class BlInvalidEntityException : Exception
     /// </summary>
     /// <param name="message">The message that describes the error.</param>
     public BlInvalidEntityException(string? message) : base(message) { }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BlInvalidEntityException"/> class with a specified error message and a reference to the inner exception.
     /// </summary>
@@ -98,7 +98,7 @@ public class BlSendEmailException : Exception
     /// </summary>
     /// <param name="message">The message that describes the error.</param>
     public BlSendEmailException(string? message) : base(message) { }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BlSendEmailException"/> class with a specified error message and a reference to the inner exception.
     /// </summary>
@@ -119,7 +119,7 @@ public class BlInvalidActionException : Exception
     /// </summary>
     /// <param name="message">The message that describes the error.</param>
     public BlInvalidActionException(string? message) : base(message) { }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BlInvalidActionException"/> class with a specified error message and a reference to the inner exception.
     /// </summary>
@@ -144,7 +144,7 @@ public class BlNullPropertyException : Exception
     /// </summary>
     /// <param name="message">The message that describes the error.</param>
     public BlNullPropertyException(string? message) : base(message) { }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BlNullPropertyException"/> class with a specified error message and a reference to the inner exception.
     /// </summary>
@@ -165,7 +165,7 @@ public class BlInvalidValueException : Exception
     /// </summary>
     /// <param name="message">The message that describes the error.</param>
     public BlInvalidValueException(string? message) : base(message) { }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BlInvalidValueException"/> class with a specified error message and a reference to the inner exception.
     /// </summary>
@@ -186,7 +186,7 @@ public class BlWrongEnumException : Exception
     /// </summary>
     /// <param name="message">The message that describes the error.</param>
     public BlWrongEnumException(string? message) : base(message) { }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BlWrongEnumException"/> class with a specified error message and a reference to the inner exception.
     /// </summary>
@@ -206,13 +206,13 @@ internal class BlTemporaryNotAvailableException : Exception
     /// Initializes a new instance of the <see cref="BlTemporaryNotAvailableException"/> class.
     /// </summary>
     public BlTemporaryNotAvailableException() { }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BlTemporaryNotAvailableException"/> class with a specified error message.
     /// </summary>
     /// <param name="message">The message that describes the error.</param>
     public BlTemporaryNotAvailableException(string? message) : base(message) { }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BlTemporaryNotAvailableException"/> class with a specified error message and a reference to the inner exception.
     /// </summary>
@@ -231,13 +231,13 @@ public class BlBadAddress : Exception
     /// Initializes a new instance of the <see cref="BlBadAddress"/> class.
     /// </summary>
     public BlBadAddress() : base() { }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BlBadAddress"/> class with a specified error message.
     /// </summary>
     /// <param name="message">The message that describes the error.</param>
     public BlBadAddress(string? message) : base(message) { }
-    
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BlBadAddress"/> class with a specified error message and a reference to the inner exception.
     /// </summary>

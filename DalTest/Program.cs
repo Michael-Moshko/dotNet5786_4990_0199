@@ -1,7 +1,7 @@
-﻿namespace DalTest;
+namespace DalTest;
 using System.Globalization;
-using DalApi;
 using Dal;
+using DalApi;
 using DO;
 /// <summary>
 /// Console application for testing the Data Access Layer (DAL) implementation.
@@ -181,15 +181,15 @@ internal class Program
         20) Reset configuration
         0)  Back
         --------------------");
-        var choice = (ConfigMenu)ReadInt("Choose: ", 0, 20);
-        if (choice == ConfigMenu.Back) return;
+            var choice = (ConfigMenu)ReadInt("Choose: ", 0, 20);
+            if (choice == ConfigMenu.Back) return;
 
             try
             {
                 switch (choice)
                 {
                     case ConfigMenu.ShowClock:
-                        Console.WriteLine(s_dal!.Config.Clock); 
+                        Console.WriteLine(s_dal!.Config.Clock);
                         break;
 
                     case ConfigMenu.SetClockExact:
@@ -330,7 +330,7 @@ internal class Program
 
                     case ConfigMenu.ResetAll:
                         Console.WriteLine("Resetting configuration");
-                        s_dal!.Config.Reset();     
+                        s_dal!.Config.Reset();
                         Console.WriteLine("Done.");
                         break;
                 }

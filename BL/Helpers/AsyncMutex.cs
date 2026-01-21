@@ -1,4 +1,4 @@
-﻿namespace Helpers;
+namespace Helpers;
 
 /// <summary>
 /// Minimal non-blocking mutex used to prevent overlapping async/background operations.

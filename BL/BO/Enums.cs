@@ -1,4 +1,4 @@
-﻿namespace BO;
+namespace BO;
 
 /// <summary>
 /// Represents the types of vehicles available for delivery operations.
@@ -9,17 +9,17 @@ public enum VehicleType
     /// Bicycle for small, lightweight deliveries.
     /// </summary>
     Bike,
-    
+
     /// <summary>
     /// Motorcycle for medium-sized deliveries.
     /// </summary>
     Motorcycle,
-    
+
     /// <summary>
     /// Car for standard deliveries.
     /// </summary>
     Car,
-    
+
     /// <summary>
     /// Truck for large or bulk deliveries.
     /// </summary>
@@ -31,20 +31,20 @@ public enum VehicleType
 /// </summary>
 public enum OrderStatus
 {
- /// <summary>Order has been placed but not yet assigned to a courier.</summary>
- Open,
+    /// <summary>Order has been placed but not yet assigned to a courier.</summary>
+    Open,
 
- /// <summary>Order is currently being handled by a courier.</summary>
- InTreatment,
+    /// <summary>Order is currently being handled by a courier.</summary>
+    InTreatment,
 
- /// <summary>Order was cancelled.</summary>
- Cancelled,
+    /// <summary>Order was cancelled.</summary>
+    Cancelled,
 
- /// <summary>Order was successfully delivered.</summary>
- Delivered,
+    /// <summary>Order was successfully delivered.</summary>
+    Delivered,
 
- /// <summary>Customer refused to accept the delivery.</summary>
- RefusedByCustomer
+    /// <summary>Customer refused to accept the delivery.</summary>
+    RefusedByCustomer
 }
 
 /// <summary>
@@ -53,11 +53,11 @@ public enum OrderStatus
 /// </summary>
 public enum DeliveryEndStatus
 {
- Delivered,
- Cancelled,
- CustomerUnfound,
- RefusedByCustomer,
- DeliveryFailed
+    Delivered,
+    Cancelled,
+    CustomerUnfound,
+    RefusedByCustomer,
+    DeliveryFailed
 }
 
 /// <summary>
@@ -69,27 +69,27 @@ public enum OrderType
     /// Cooking pots and similar items.
     /// </summary>
     Pots,
-    
+
     /// <summary>
     /// Pans and frying equipment.
     /// </summary>
     Pans,
-    
+
     /// <summary>
     /// Knives, forks, spoons, and other eating utensils.
     /// </summary>
     Cutlery,
-    
+
     /// <summary>
     /// Drinking glasses, cups, and related items.
     /// </summary>
     Glassware,
-    
+
     /// <summary>
     /// Fabric items such as tablecloths and napkins.
     /// </summary>
     Textiles,
-    
+
     /// <summary>
     /// Electronic kitchen appliances and devices.
     /// </summary>
@@ -105,12 +105,12 @@ public enum ScheduleStatus
     /// Delivery is proceeding according to schedule.
     /// </summary>
     OnTime,
-    
+
     /// <summary>
     /// Delivery is at risk of being late but not yet delayed.
     /// </summary>
     InRisk,
-    
+
     /// <summary>
     /// Delivery is behind schedule.
     /// </summary>
@@ -119,16 +119,16 @@ public enum ScheduleStatus
 
 public enum TimeUnit
 {
- /// <summary>Advance clock by one minute.</summary>
- MINUTE,
- /// <summary>Advance clock by one hour.</summary>
- HOUR,
- /// <summary>Advance clock by one day.</summary>
- DAY,
- /// <summary>Advance clock by one month.</summary>
- MONTH,
- /// <summary>Advance clock by one year.</summary>
- YEAR
+    /// <summary>Advance clock by one minute.</summary>
+    MINUTE,
+    /// <summary>Advance clock by one hour.</summary>
+    HOUR,
+    /// <summary>Advance clock by one day.</summary>
+    DAY,
+    /// <summary>Advance clock by one month.</summary>
+    MONTH,
+    /// <summary>Advance clock by one year.</summary>
+    YEAR
 }
 
 /// <summary>
@@ -137,11 +137,11 @@ public enum TimeUnit
 /// </summary>
 public enum OrderInListFilterBy
 {
- OrderId,
- DeliveryId,
- OrderType,
- OrderStatus,
- ScheduleStatus,
+    OrderId,
+    DeliveryId,
+    OrderType,
+    OrderStatus,
+    ScheduleStatus,
 }
 
 /// <summary>
@@ -149,13 +149,13 @@ public enum OrderInListFilterBy
 /// </summary>
 public enum OrderInListSortBy
 {
- OrderId,
- DeliveryId,
- OrderType,
- AirDistance,
- OrderStatus,
- ScheduleStatus,
- TimeLeft,
+    OrderId,
+    DeliveryId,
+    OrderType,
+    AirDistance,
+    OrderStatus,
+    ScheduleStatus,
+    TimeLeft,
 }
 
 /// <summary>
@@ -163,13 +163,13 @@ public enum OrderInListSortBy
 /// </summary>
 public enum CourierInListSortBy
 {
- CourierId,
- CourierName,
- VehicleType,
- IsActive,
- TotalOrdersDeliveredInTime,
- TotalOrdersDeliveredLate,
- IdOfOrderInDelivery
+    CourierId,
+    CourierName,
+    VehicleType,
+    IsActive,
+    TotalOrdersDeliveredInTime,
+    TotalOrdersDeliveredLate,
+    IdOfOrderInDelivery
 }
 
 /// <summary>
@@ -177,13 +177,13 @@ public enum CourierInListSortBy
 /// </summary>
 public enum ClosedDeliveryInListSortBy
 {
- DeliveryId,
- OrderId,
- OrderType,
- CourierType,
- DeliveryDistanceByCourier,
- DeliveryTotalTime,
- OrderEndStatus
+    DeliveryId,
+    OrderId,
+    OrderType,
+    CourierType,
+    DeliveryDistanceByCourier,
+    DeliveryTotalTime,
+    OrderEndStatus
 }
 
 /// <summary>
@@ -191,14 +191,14 @@ public enum ClosedDeliveryInListSortBy
 /// </summary>
 public enum OpenOrderInListSortBy
 {
- CourierId,
- OrderId,
- OrderType,
- ActualDistance,
- AirDistance,
- IsBreakable,
- ScheduleStatusNow,
- ActualTimeEstimate
+    CourierId,
+    OrderId,
+    OrderType,
+    ActualDistance,
+    AirDistance,
+    IsBreakable,
+    ScheduleStatusNow,
+    ActualTimeEstimate
 }
 
 /// <summary>
@@ -207,11 +207,11 @@ public enum OpenOrderInListSortBy
 /// </summary>
 public enum HowTheOrderIsDone
 {
- Opened,
- InProgress,
- Delivered,
- RefusedToTake,
- Cancelled
+    Opened,
+    InProgress,
+    Delivered,
+    RefusedToTake,
+    Cancelled
 }
 
 /// <summary>
@@ -219,8 +219,8 @@ public enum HowTheOrderIsDone
 /// </summary>
 public enum CourierFilterBy
 {
- AllCouriers,
- ActiveCouriers,
- InactiveCouriers
+    AllCouriers,
+    ActiveCouriers,
+    InactiveCouriers
 }
 

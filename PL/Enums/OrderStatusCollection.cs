@@ -13,8 +13,8 @@ namespace PL;
 /// </summary>
 public sealed class OrderStatusCollection : IEnumerable
 {
- private static readonly IReadOnlyList<BO.OrderStatus> s_statuses =
- Enum.GetValues(typeof(BO.OrderStatus)).Cast<BO.OrderStatus>().ToList();
+    private static readonly IReadOnlyList<BO.OrderStatus> s_statuses =
+    Enum.GetValues(typeof(BO.OrderStatus)).Cast<BO.OrderStatus>().ToList();
 
- public IEnumerator GetEnumerator() => s_statuses.GetEnumerator();
+    public IEnumerator GetEnumerator() => s_statuses.GetEnumerator();
 }

@@ -1,4 +1,4 @@
-﻿namespace DO;
+namespace DO;
 
 /// <summary>
 /// Delivery attempt record.
@@ -19,7 +19,7 @@ public record class Delivery
     int Id,              // Unique identifier (primary key)
     int OrderId,         // ID of the order being delivered
     int CourierId,       // ID of the courier assigned to the delivery
-   
+
     VehicleType shippingType,   // Type of vehicle used for this delivery
     DateTime StartDeliveryTime, // Time when delivery started
     DateTime? EndDeliveryTime,  // Time when delivery ended (nullable)
@@ -27,7 +27,7 @@ public record class Delivery
 
     OrderStatus? Status          // Current status of the delivery (e.g., Delivered, Failed)
 )
-{   
+{
     /// <summary>
     /// Parameterless ctor for serializers.
     /// Initializes with placeholder values.

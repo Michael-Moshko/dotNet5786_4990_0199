@@ -1,4 +1,4 @@
-﻿namespace BlImplementation;
+namespace BlImplementation;
 using BlApi;
 
 /// <summary>

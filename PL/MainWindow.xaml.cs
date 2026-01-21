@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Configuration;
 using System.Data;
 using System.Linq;
@@ -12,8 +12,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using PL.Courier;
-using PL.Order;
 using PL.Helpers; //stage7
+using PL.Order;
 
 namespace PL
 {
@@ -159,7 +159,7 @@ namespace PL
 
             // If the login window passed a manager id, keep it.
             // Otherwise fall back to the configured ManagerId.
-            if (_managerId ==0)
+            if (_managerId == 0)
             {
                 _managerId = Configuration.ManagerId;
             }
@@ -172,8 +172,8 @@ namespace PL
             LoadOrderSummary();
 
             // Defensive: interval should never be <=0.
-            if (Interval <=0)
-                Interval =1;
+            if (Interval <= 0)
+                Interval = 1;
         }
 
         /// <summary>
@@ -232,7 +232,7 @@ namespace PL
                 BindingOperations.GetBindingExpressionBase(this, ConfigurationProperty)?.UpdateTarget();
 
                 // Only update manager id from config if no explicit requester id was provided.
-                if (_managerId ==0)
+                if (_managerId == 0)
                 {
                     _managerId = Configuration.ManagerId;
                 }
@@ -358,7 +358,7 @@ namespace PL
             // UI-level guard: prevent updating when required fields are missing.
             // This does not change the persistence logic; it only provides a friendlier message.
             var missing = global::Helpers.Tools.GetMissingConfigFields(Configuration).ToList();
-            if (missing.Count >0)
+            if (missing.Count > 0)
             {
                 UiMessages.Warning(
                     "Missing or invalid configuration values:\n\n- " + string.Join("\n- ", missing) +
@@ -506,7 +506,7 @@ namespace PL
                 return;
 
             var parts = tag.Split(',');
-            if (parts.Length !=2)
+            if (parts.Length != 2)
                 return;
 
             if (!int.TryParse(parts[0], out int orderStatusIndex) ||

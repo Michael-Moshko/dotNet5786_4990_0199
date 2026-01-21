@@ -1,9 +1,9 @@
-﻿namespace Dal;
-using DalApi;
-using DO;
+namespace Dal;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using DalApi;
+using DO;
 
 /// <summary>
 /// Implementation of the IOrder interface for managing orders in a static list-based data store.
@@ -29,7 +29,7 @@ internal class OrderImplementation : IOrder
     public void Create(Order item)
     {
         // Auto-generate ID if it's0
-        if (item.Id ==0)
+        if (item.Id == 0)
         {
             item = item with { Id = Config.NextOrderId };
         }

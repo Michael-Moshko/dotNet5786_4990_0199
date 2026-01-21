@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -218,8 +218,8 @@ namespace PL.Order
                 string companyAddress = string.IsNullOrWhiteSpace(config.CompanyAddress) ? "Jerusalem, Israel" : config.CompanyAddress;
 
                 // Default company coords (used if company address cannot be geocoded).
-                double companyLat =31.7683;
-                double companyLon =35.2137;
+                double companyLat = 31.7683;
+                double companyLon = 35.2137;
 
                 // Geocode company location (optional; failures fall back to defaults).
                 var companyCoords = await global::Helpers.Tools.GetCoordinatesFromAddressAsync(companyAddress);
@@ -230,8 +230,8 @@ namespace PL.Order
                 }
 
                 // Order location is by lat/lon; if not available yet, fall back to company.
-                double orderLat = CurrentOrder.Latitude !=0 ? CurrentOrder.Latitude : companyLat;
-                double orderLon = CurrentOrder.Longitude !=0 ? CurrentOrder.Longitude : companyLon;
+                double orderLat = CurrentOrder.Latitude != 0 ? CurrentOrder.Latitude : companyLat;
+                double orderLon = CurrentOrder.Longitude != 0 ? CurrentOrder.Longitude : companyLon;
                 string orderAddress = string.IsNullOrWhiteSpace(CurrentOrder.Address) ? "(No order address)" : CurrentOrder.Address;
 
                 // Generate local HTML with Leaflet map (offline rendering in WebView).
@@ -256,33 +256,33 @@ namespace PL.Order
         /// </summary>
         private readonly ObserverMutex _orderObserverMutex = new(); //stage7
 
-private void OrderObserver()
-{
-    #region Stage7 (for multithreading)
-    // Throttle repeated observer callbacks and avoid overlapping refreshes.
-    if (_orderObserverMutex.CheckAndSetLoadInProgressOrRestartRequired())
-        return;
-
-    _ = Dispatcher.BeginInvoke(async () =>
-    {
-        if (CurrentOrder?.OrderId is int id && id != 0)
+        private void OrderObserver()
         {
-            try
-            {
-                CurrentOrder = s_bl.Order.GetOrderDetails(id, _requesterId);
-            }
-            catch (BO.BlDoesNotExistException)
-            {
-                UiMessages.Info("This order was deleted.", "Order");
-                Close();
-            }
-        }
+            #region Stage7 (for multithreading)
+            // Throttle repeated observer callbacks and avoid overlapping refreshes.
+            if (_orderObserverMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
 
-        if (await _orderObserverMutex.UnsetLoadInProgressAndCheckRestartRequested())
-            OrderObserver();
-    });
-    #endregion Stage7 (for multithreading)
-}
+            _ = Dispatcher.BeginInvoke(async () =>
+            {
+                if (CurrentOrder?.OrderId is int id && id != 0)
+                {
+                    try
+                    {
+                        CurrentOrder = s_bl.Order.GetOrderDetails(id, _requesterId);
+                    }
+                    catch (BO.BlDoesNotExistException)
+                    {
+                        UiMessages.Info("This order was deleted.", "Order");
+                        Close();
+                    }
+                }
+
+                if (await _orderObserverMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    OrderObserver();
+            });
+            #endregion Stage7 (for multithreading)
+        }
 
         /// <summary>
         /// Detaches order observer when the window closes.

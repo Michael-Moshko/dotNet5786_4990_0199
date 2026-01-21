@@ -1,4 +1,4 @@
-﻿namespace DO;
+namespace DO;
 
 /// <summary>
 /// Defines the available vehicle types used in delivery operations.

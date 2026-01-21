@@ -1,4 +1,4 @@
-﻿namespace DO;
+namespace DO;
 
 /// <summary>
 /// DAL-layer exceptions.

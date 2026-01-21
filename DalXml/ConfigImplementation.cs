@@ -1,4 +1,4 @@
-﻿namespace Dal;
+namespace Dal;
 using DalApi;
 /// <summary>
 /// Implementation of <see cref="IConfig"/> that delegates all configuration property access
@@ -30,7 +30,7 @@ internal class ConfigImplementation : IConfig
     public string? ManagerPassword
     {
         get => Config.ManagerPassword;
-        set => Config.ManagerPassword = value !;
+        set => Config.ManagerPassword = value!;
     }
 
     /// <summary>
@@ -138,7 +138,7 @@ internal class ConfigImplementation : IConfig
     public string? RsaPrivateKeyPem
     {
         get => Config.RsaPrivateKeyPem;
-        set => Config.RsaPrivateKeyPem = value;             
+        set => Config.RsaPrivateKeyPem = value;
     }
 
     /// <summary>

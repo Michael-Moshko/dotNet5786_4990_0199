@@ -1,4 +1,4 @@
-﻿namespace DalApi;
+namespace DalApi;
 
 /// <summary>
 /// Root DAL facade interface.
