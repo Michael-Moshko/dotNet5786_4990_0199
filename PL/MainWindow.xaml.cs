@@ -355,8 +355,39 @@ namespace PL
 
         private void BtnUpdateConfiguration_Click(object sender, RoutedEventArgs e)
         {
+            // UI-level guard: prevent updating when required fields are missing.
+            // This does not change the persistence logic; it only provides a friendlier message.
+            var missing = global::Helpers.Tools.GetMissingConfigFields(Configuration).ToList();
+            if (missing.Count >0)
+            {
+                UiMessages.Warning(
+                    "Missing or invalid configuration values:\n\n- " + string.Join("\n- ", missing) +
+                    "\n\nPlease fill all required fields and try again.",
+                    "Invalid configuration");
+                return;
+            }
+
             // Persist config edits to BL/DAL.
-            s_bl.Admin.SetConfig(Configuration);
+            try
+            {
+                s_bl.Admin.SetConfig(Configuration);
+                UiMessages.Info("Configuration updated successfully.", "Configuration");
+            }
+            catch (BO.BlInvalidValueException ex)
+            {
+                // Validation problems (missing/invalid values)
+                UiMessages.Warning(ex.Message, "Invalid configuration");
+            }
+            catch (BO.BlNullPropertyException ex)
+            {
+                // Missing required properties
+                UiMessages.Warning(ex.Message, "Invalid configuration");
+            }
+            catch (Exception ex)
+            {
+                // Any other failure (DAL/IO/etc.)
+                UiMessages.Error(ex, "Configuration update failed. Please try again.", "Configuration");
+            }
         }
 
         /// <summary>

@@ -782,4 +782,54 @@ try
  }
  }
  }
+
+ /// <summary>
+ /// UI helper: returns a list of configuration fields that are missing or invalid.
+ ///
+ /// Motivation:
+ /// - In WPF binding, clearing a numeric textbox often results in0.
+ /// - The UI wants to show a friendly "missing values" list before calling BL SetConfig.
+ ///
+ /// This method does NOT mutate state and does NOT change existing business rules.
+ /// </summary>
+ public static IEnumerable<string> GetMissingConfigFields(BO.Config? config)
+ {
+ if (config is null)
+ return new[] { "Configuration" };
+
+ var missing = new List<string>();
+
+ // Required manager credentials
+ if (config.ManagerId <=0)
+ missing.Add("Manager ID");
+ if (string.IsNullOrWhiteSpace(config.ManagerPassword))
+ missing.Add("Manager Password");
+
+ // Speeds
+ if (config.CarAverageSpeedKmh <=0)
+ missing.Add("Car Average Speed (km/h)");
+ if (config.MotorcycleAverageSpeedKmh <=0)
+ missing.Add("Motorcycle Average Speed (km/h)");
+ if (config.BicycleAverageSpeedKmh <=0)
+ missing.Add("Bicycle Average Speed (km/h)");
+ if (config.TruckAverageSpeedKmh <=0)
+ missing.Add("Truck Average Speed (km/h)");
+
+ // Ranges
+ if (config.MaxSupplyRange <= TimeSpan.Zero)
+ missing.Add("Max Supply Range");
+ if (config.RiskRange < TimeSpan.Zero)
+ missing.Add("Risk Range");
+ if (config.InactivityRange < TimeSpan.Zero)
+ missing.Add("Inactivity Range");
+
+ // Nullable max distance: if user entered0, treat as invalid
+ if (config.MaxAirDistanceKm.HasValue && config.MaxAirDistanceKm.Value <=0)
+ missing.Add("Max Air Distance (km)");
+
+ // CompanyAddress can be empty (allowed), so not treated as missing here.
+ // Company coordinates validation is handled in ValidateConfigForUpdate.
+
+ return missing;
+ }
 }

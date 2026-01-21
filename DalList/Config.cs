@@ -47,7 +47,7 @@ internal static class Config
     /// The system manager's password.
     /// May be stored as plain text (legacy) or RSA-encrypted Base64 (new).
     /// </summary>
-    internal static string ManagerPassword;
+    internal static string ManagerPassword = string.Empty;
 
     /// <summary>The company's physical address (used for geocoding and UI map display).</summary>
     internal static string? CompanyAddress = null;
