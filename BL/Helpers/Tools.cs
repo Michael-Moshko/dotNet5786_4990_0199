@@ -154,15 +154,18 @@ public static partial class Tools
     // Cache for OSRM route-distance calls (km). Task<double?> so concurrent callers share one request.
     private static readonly ConcurrentDictionary<DistanceCacheKey, Task<double?>> s_routeDistanceCache = new();
 
+    private const string GeocodingApiKey = "צריך פה להכניס מפתח";
+
     /// <summary>
     /// Geocodes an address into coordinates using maps.co.
-    /// Returns null on failure (network, no results, invalid response).
+    /// Returns null when no API key is configured or geocoding fails.
     /// </summary>
     public static async Task<(double Latitude, double Longitude)?> GetCoordinatesFromAddressAsync(
     string address,
-    string apiKey = "692dc97aa2d9b253356967bkm6c6a92")
+    string apiKey = GeocodingApiKey)
     {
-        if (string.IsNullOrWhiteSpace(address))
+        if (string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(apiKey) ||
+            apiKey == "צריך פה להכניס מפתח")
             return null;
 
         string encodedAddress = Uri.EscapeDataString(address);
@@ -319,7 +322,7 @@ public static partial class Tools
     // They block the calling thread; do NOT call them from UI threads.
 
     [Obsolete("Use GetCoordinatesFromAddressAsync instead")]
-    public static (double Latitude, double Longitude)? GetCoordinatesFromAddress(string address, string apiKey = "692dc97aa2d9b253356967bkm6c6a92")
+    public static (double Latitude, double Longitude)? GetCoordinatesFromAddress(string address, string apiKey = GeocodingApiKey)
         => GetCoordinatesFromAddressAsync(address, apiKey).GetAwaiter().GetResult();
 
     [Obsolete("Use GetRouteDistancesAsync instead")]
