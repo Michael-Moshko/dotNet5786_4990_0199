@@ -8,7 +8,7 @@
 		<OutputPath>$(SolutionDir)\bin\</OutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
-		<UseCommonOutputDirectory>true</UseCommonOutputDirectory>
+		<UseCommonOutputDirectory>false</UseCommonOutputDirectory>
 		<Platforms>AnyCPU;x64</Platforms>
 	</PropertyGroup>
 	<ItemGroup>
@@ -16,17 +16,6 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\BL\BL.csproj" />
-	</ItemGroup>
-	<ItemGroup>
-	  <None Update="Microsoft.Web.WebView2.Core.dll">
-	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  </None>
-	  <None Update="Microsoft.Web.WebView2.Wpf.dll">
-	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  </None>
-	  <None Update="WebView2Loader.dll">
-	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  </None>
 	</ItemGroup>
 	<PropertyGroup>
   <WebView2CopyWebView2RuntimeDlls>true</WebView2CopyWebView2RuntimeDlls>
